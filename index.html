@@ -498,7 +498,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261128073227',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261128185307',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -538,7 +538,7 @@ function menuLoopTick(){if(!AC)return;const want=musicOn&&BOOTDONE&&!$('#menu').
  if(want&&MENU.buf&&!MENU.src){if(!MENU.g){MENU.g=AC.createGain();MENU.g.gain.value=0;MENU.g.connect(AC.destination)}const s=AC.createBufferSource();s.buffer=MENU.buf;s.loop=true;s.loopStart=3.0;s.loopEnd=MENU.buf.duration;s.connect(MENU.g);s.start();MENU.src=s}
  if(MENU.g){const t=want?.1375:0;MENU.g.gain.value+=(t-MENU.g.gain.value)*(want?.04:.08);if(!want&&MENU.src&&MENU.g.gain.value<.01){try{MENU.src.stop()}catch(e){}MENU.src=null}}}
 function music(){menuLoopTick();const want=musicOn&&G&&!G.demo&&!G.over&&!G.paused&&!!G.lg;if(!want){if(!BGM.paused)BGM.pause();return}
- musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=me&&inMarket(me)?'music/heavenly-market.mp3':G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=(ROT.includes(src)||src==='music/dig-down.mp3')?30:0}
+ musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=me&&inMarket(me)?'music/heavenly-market.mp3':G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
  if(BGM._start&&BGM.readyState>=1){try{BGM.currentTime=BGM._start}catch(e){}BGM._start=0}
  if(BGM.paused&&performance.now()-bgmT>1500){bgmT=performance.now();try{const r=BGM.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 function unlockMusic(){try{bgmSrc=SONGS[0];BGM.src=V(SONGS[0]);const r=BGM.play();if(r&&r.then)r.then(()=>{if(!G||G.demo)BGM.pause()}).catch(()=>{})}catch(e){}}
@@ -919,7 +919,7 @@ function readInput(p,dt){
  if(p.i===0&&renderer.xr.isPresenting){const s=renderer.xr.getSession();const pr=p.vrPrev||(p.vrPrev={});const now={};
   if(s)for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes,sx=ax.length>=4?ax[2]:ax[0]||0,sy=ax.length>=4?ax[3]:ax[1]||0,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
    if(src.handedness==='left'){o.mx=dz(sx);o.mz=-dz(sy);now.lt=b(0);now.x=b(4)||b(5);now.lg=b(1)}else{if(COMF.turn==='smooth')o.lx=dz(sx)*2.2*dt;else if(Math.abs(sx)>.7){if(!p.snap){o.lx=Math.sign(sx)*(COMF.turn==='snap45'?PI/4:PI/6);p.snap=true}}else p.snap=false;o.fire=b(0);now.g=b(1);now.a=b(4);now.b=b(5)}}
-  o.a1=now.g&&!pr.g;o.a2=now.lt&&!pr.lt;o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;p.vrPrev=now;return o}
+  o.a1=now.g&&!pr.g;o.a2=now.lt&&!pr.lt;if(valkDual(p))o.fire2=!!now.lt;o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;p.vrPrev=now;return o}
  if(c==='km'){o.mz=(keys.KeyW?1:0)-(keys.KeyS?1:0);o.mx=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   o.lx=mouse.dx*.0024+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*2.4*dt;o.ly=mouse.dy*.0024+((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0))*1.5*dt;
   o.fire=mouse.l||!!keys.ControlLeft;o.a1=pressed.has('Space')||mouse.rp;o.a2=pressed.has('KeyF')||pressed.has('KeyQ')||mouse.mp;o.pot=pressed.has('KeyR');o.eat=pressed.has('KeyE');o.dash=pressed.has('ShiftLeft')||pressed.has('ShiftRight')}
@@ -1011,11 +1011,19 @@ function aim0(p){if(p.net){const y=p.aimYaw!==undefined?p.aimYaw:p.yaw;let dx=-M
 // VR: shots leave from your hand itself (unless the hand is poking into a wall)
 function handShot(p){let ox=_v2.x+_v.x*.12,oz=_v2.z+_v.z*.12;if(blockedAt(ox,oz,.15)){ox=p.x+_v.x*.5;oz=p.z+_v.z*.5}return{dx:_v.x,dz:_v.z,ox,oy:clamp(_v2.y,.6,2),oz}}
 function shoot(p,kind,ang,o){const a=aim(p),c=Math.cos(ang),s=Math.sin(ang),dy=clamp(a.dy||0,-.97,.97),hz=Math.sqrt(1-dy*dy),dx=(a.dx*c-a.dz*s)*hz,dz2=(a.dx*s+a.dz*c)*hz;G.proj.push(Object.assign({kind,x:a.ox,y:a.oy,z:a.oz,vx:dx*o.speed,vz:dz2*o.speed,vy:dy*o.speed,owner:p,hit:null,spin:Math.random()*6,tint:p.H.tint[p.tier-1],glow:p.H.glow[p.tier-1],tier:p.tier},o))}
+// VR Valkyrie from power 3: a dagger in each hand, each trigger throws from its own hand (two blades a hand at full power)
+function valkDual(p){return p.hero==='valkyrie'&&p.tier>=3&&(p.net?!!p.netVR:(p.i===0&&p.local&&renderer.xr.isPresenting&&!!XR.left))}
+function fireLeft(p){const t=p.tier,haste=p.buff==='haste'&&p.buffT>0?.62:1,n=t>=5?2:1,spd=22+t*5;let dx,dz,dy=0,ox,oy,oz;
+ if(p.net){const y=p.aimYaw2!==undefined?p.aimYaw2:p.yaw;dx=-Math.sin(y);dz=-Math.cos(y);dy=p.aim3d?Math.sin(p.aimPitch2||0):0;ox=p.x+dx*.5+dz*.3;oz=p.z+dz*.5-dx*.3;oy=p.H.eye-.45}
+ else{XR.left.getWorldQuaternion(_q);_v.set(0,0,-1).applyQuaternion(_q);const l3=_v.length()||1;dy=p.aim3d?_v.y/l3:0;_v.y=0;if(_v.lengthSq()<1e-4)return;_v.normalize();dx=_v.x;dz=_v.z;XR.left.getWorldPosition(_v2);ox=_v2.x+dx*.12;oz=_v2.z+dz*.12;oy=clamp(_v2.y,.6,2);if(blockedAt(ox,oz,.15)){ox=p.x+dx*.5;oz=p.z+dz*.5}}
+ const hz=Math.sqrt(1-clamp(dy,-.97,.97)**2);
+ for(let k=0;k<n;k++){const a=(k-(n-1)/2)*.08,c=Math.cos(a),sn=Math.sin(a),vx=(dx*c-dz*sn)*hz,vz=(dx*sn+dz*c)*hz;G.proj.push({kind:'knife',x:ox,y:oy,z:oz,vx:vx*spd,vz:vz*spd,vy:dy*spd,owner:p,hit:null,spin:Math.random()*6,tint:p.H.tint[t-1],glow:p.H.glow[t-1],tier:t,speed:spd,dmg:2+t*.6,pierce:t>=4?1:0,life:(16+t*7)/spd,r:.55,knock:3,scale:1})}
+ p.cool2=Math.max(.14,.32-t*.035)*haste;p.animL=1;sfx('knife')}
 function fire(p){const t=p.tier,haste=p.buff==='haste'&&p.buffT>0?.62:1;
  if(p.hero==='barbarian'){const o={speed:17+t*2,dmg:7+t*3,pierce:t,life:1.6+t*.15,r:.75+t*.08,knock:9,stun:.7,scale:1+t*.1};shoot(p,'axe',0,o);if(t>=5){shoot(p,'axe',.12,Object.assign({},o));shoot(p,'axe',-.12,Object.assign({},o))}p.cool=p.H.rate*haste;sfx('axe')}
  else if(p.hero==='elf'){const n=[1,1,2,3,5][t-1];for(let k=0;k<n;k++)shoot(p,'arrow',(k-(n-1)/2)*.09,{speed:46,dmg:1.3+t*.4,pierce:t>=4?1:0,life:.9,r:.5,knock:2,scale:1});p.cool=Math.max(.09,p.H.rate-.012*t)*haste;p.draw=0;sfx('arrow')}
  else if(p.hero==='wizard'){if(p.mana<2){pmsg(p,'Out of magic: swing the staff to win it back');p.cool=.5;return}p.mana-=2;const n=[1,2,3,3,5][t-1],pi=[0,0,1,3,4][t-1];for(let k=0;k<n;k++)shoot(p,'bolt',(k-(n-1)/2)*.07,{speed:36,dmg:1.6+t*.45,pierce:pi,life:.9,r:.5+t*.05,knock:1.5,scale:1+t*.15});p.cool=p.H.rate*haste;sfx('magic')}
- else{const n=t>=5?3:t>=3?2:1,spd=22+t*5;for(let k=0;k<n;k++)shoot(p,'knife',(k-(n-1)/2)*.08,{speed:spd,dmg:2+t*.6,pierce:t>=4?1:0,life:(16+t*7)/spd,r:.55,knock:3,scale:1});p.cool=Math.max(.14,.32-t*.035)*haste;sfx('knife')}
+ else{const n=valkDual(p)?(t>=5?2:1):t>=5?3:t>=3?2:1,spd=22+t*5;for(let k=0;k<n;k++)shoot(p,'knife',(k-(n-1)/2)*.08,{speed:spd,dmg:2+t*.6,pierce:t>=4?1:0,life:(16+t*7)/spd,r:.55,knock:3,scale:1});p.cool=Math.max(.14,.32-t*.035)*haste;sfx('knife')}
  p.anim=1}
 // every hero can dash: Elf farthest, Valkyrie a little less, Barbarian a little less again; the Wizard blinks the Valkyrie's distance
 const DASHK={elf:1,valkyrie:.9,barbarian:.8,wizard:.9};
@@ -1056,10 +1064,10 @@ function updatePlayer(p,dt){
  if(!p.alive){syncPlayer(p,vr,dt);return}
  const client=G.net==='client';let inp;
  if(p.net){const m=p.netMe||{};inp={mx:0,mz:0,lx:0,ly:0,fire:!!m.f,a1:false,a2:false,pot:false,eat:false};if((m.fc|0)>(p.nc.fc|0)){p.fireLatch=true;p.nc.fc=m.fc|0}if(p.fireLatch&&p.cool<=0){inp.fire=true;p.fireLatch=false}
-  for(const [k,f] of [['a1','a1'],['a2','a2'],['pt','pot'],['ea','eat']]){const v=m[k]|0;if(v>p.nc[k]){inp[f]=true}p.nc[k]=v}if(p.pfz>0)icy(inp);if(inMarket(p))calm(inp);p.aimPitch=typeof m.ap==='number'?clamp(m.ap,-1.3,1.3):0;
+  for(const [k,f] of [['a1','a1'],['a2','a2'],['pt','pot'],['ea','eat']]){const v=m[k]|0;if(v>p.nc[k]){inp[f]=true}p.nc[k]=v}if(p.pfz>0)icy(inp);if(inMarket(p))calm(inp);p.aimPitch=typeof m.ap==='number'?clamp(m.ap,-1.3,1.3):0;p.netVR=!!m.vr;inp.fire2=!!m.f2;p.aimYaw2=typeof m.ay2==='number'?m.ay2:undefined;p.aimPitch2=typeof m.ap2==='number'?clamp(m.ap2,-1.3,1.3):0;
   if(m.s===G.seed&&typeof m.x==='number'){p.x=clamp(m.x,0,G.W*T);p.z=clamp(m.z,0,G.H*T);p.yaw=+m.y||0;p.aimYaw=typeof m.ay==='number'?m.ay:p.yaw;p.moving=m.mv?1:0;p.assist=!!m.as}else if(p.spawn){p.x=p.spawn.x;p.z=p.spawn.z}}
  else{inp=readInput(p,dt);if(p.pfz>0)icy(inp);if(inMarket(p))calm(inp);if(inp.dash)doDash(p);p.yaw-=inp.lx;p.pitch=clamp(p.pitch-inp.ly,-1.2,1.2);p.sway+=(clamp(inp.lx*6,-.25,.25)-p.sway)*Math.min(1,dt*10)}
- p.cool-=dt;p.cd1-=dt;p.cd2-=dt;p.cdD=(p.cdD||0)-dt;if(p.buffT>0){p.buffT-=dt;if(p.buffT<=0){p.buff=null;if(p.charms>0&&!client&&p.alive){p.charms--;useCharm(p)}}}
+ p.cool-=dt;p.cool2=(p.cool2||0)-dt;p.animL=Math.max(0,(p.animL||0)-dt*4);p.cd1-=dt;p.cd2-=dt;p.cdD=(p.cdD||0)-dt;if(p.buffT>0){p.buffT-=dt;if(p.buffT<=0){p.buff=null;if(p.charms>0&&!client&&p.alive){p.charms--;useCharm(p)}}}
  if(!p.net){
  let fx,fz;if(vr){p.cam.getWorldDirection(_v);_v.y=0;if(_v.lengthSq()<1e-4)_v.set(0,0,-1);_v.normalize();fx=_v.x;fz=_v.z}else{const f=fwd(p);fx=f.x;fz=f.z}
  const rx=-fz,rz=fx;let mx=fx*inp.mz+rx*inp.mx,mz=fz*inp.mz+rz*inp.mx;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}p.mvx=mx;p.mvz=mz;p.moving+=((ml>.1?1:0)-p.moving)*Math.min(1,dt*8);
@@ -1072,7 +1080,7 @@ function updatePlayer(p,dt){
  for(const g of G.gens){const dx=p.x-g.x,dz2=p.z-g.z,d=Math.hypot(dx,dz2),m=H.rad+1.05;if(d<m&&d>1e-4){p.x=g.x+dx/d*m;p.z=g.z+dz2/d*m}}
  if(ml>.1)p.bob+=dt*sp*2.2;}
  if(client){clientLocal(p,inp,dt);syncPlayer(p,vr,dt);return}
- if(inp.fire&&p.cool<=0)fire(p);if(inp.a1)ability1(p);if(inp.a2)ability2(p);if(inp.pot)usePotion(p);if(inp.eat)eat(p);
+ if(inp.fire&&p.cool<=0)fire(p);if(inp.fire2&&(p.cool2||0)<=0&&valkDual(p))fireLeft(p);if(inp.a1)ability1(p);if(inp.a2)ability2(p);if(inp.pot)usePotion(p);if(inp.eat)eat(p);
  if(G.time-p.lastHit>(H.sec==='shield'?2.5:3.5))p.shield=Math.min(p.smax,p.shield+p.smax*(H.sec==='shield'?.16:.1)*dt);
  if(H.sec==='shield'){if(G.time-p.lastHit>4)p.hp=Math.min(p.max,p.hp+4*growth()*dt)}
  else if(G.transT<=0&&!inMarket(p))p.hp-=1.5*clamp(p.max/H.hp,.5,1)*dt;
@@ -1371,7 +1379,7 @@ function applySnap(s){if(!s||typeof s!=='object')return;
  for(const f of Array.isArray(s.F)?s.F:[]){if(!Array.isArray(f))continue;if(f[0]===0){burst(f[1]/4,f[2]/4,f[3]/4,f[4]|0,Math.min(40,f[5]|0),5);sfx('kill')}else{ring(f[1]/4,f[3]/4,Math.min(30,f[5]|0),f[4]|0);sfx('slam')}}
  if(s.ov&&!G.over){G.over=true;if(document.pointerLockElement)document.exitPointerLock();showTouch();showOver('Game over','The party has fallen.')}}
 function showOver(t,sub){$('#vrReady').hidden=true;if(renderer.xr.isPresenting){try{renderer.xr.getSession().end()}catch(e){}}$('#over h2').textContent=t;$('#overSub').textContent=sub;$('#finalScores').innerHTML=players.map(p=>`<tr><td style="color:${p.H.css}">${p.H.name}${p.ai?' (ally)':''} · ${esc(p.H.tiers[p.tier-1])}</td><td>${p.score.toLocaleString()} gold · ${p.kills} foes</td></tr>`).join('');$('#over').hidden=false;$('#againBtn').focus()}
-function clientLocal(p,inp,dt){if(inp.fire&&!p.netFire)NET.cnt.fc=(NET.cnt.fc|0)+1;p.netFire=inp.fire;
+function clientLocal(p,inp,dt){if(inp.fire&&!p.netFire)NET.cnt.fc=(NET.cnt.fc|0)+1;p.netFire=inp.fire;p.netFire2=!!inp.fire2;if(inp.fire2&&(p.cool2||0)<=0&&valkDual(p)){p.animL=1;p.cool2=Math.max(.14,.32-p.tier*.035);sfx('knife')}
  if(inp.fire&&p.cool<=0&&!(p.hero==='wizard'&&p.mana<2)){p.anim=1;p.cool=p.H.rate*(p.buff==='haste'&&p.buffT>0?.62:1);if(p.hero==='elf')p.draw=0;sfx({barbarian:'axe',elf:'arrow',wizard:'magic',valkyrie:'knife'}[p.hero])}
  if(inp.a1){NET.cnt.a1++;if(p.cd1<=0){if(p.hero==='elf'){const m=Math.hypot(p.mvx,p.mvz),f=fwd(p);p.dx=m>.1?p.mvx/m:f.x;p.dz=m>.1?p.mvz/m:f.z;p.dash=.22;p.dashSp=28;sfx('dash')}if(p.hero==='barbarian'){p.shake=.5;rumble(p,350,1)}if(p.hero==='valkyrie')p.anim=1;if(p.hero==='wizard'&&p.mana>=25)p.healAt=performance.now()}}
  if(inp.a2){NET.cnt.a2++;if(p.hero==='wizard'){p.anim2=1;p.staffAt=performance.now();sfx('swing')}}
@@ -1385,7 +1393,7 @@ function clientUpdate(dt){const nr=NET.nr;let hp=null;
 
  if(nr&&(NET.sendT-=dt)<=0){NET.sendT=.05;const p=players[0];let ay=p.yaw,y=p.yaw,ap=p.pitch;
   if(renderer.xr.isPresenting){p.cam.getWorldDirection(_v);y=ay=Math.atan2(-_v.x,-_v.z);ap=Math.asin(clamp(_v.y,-1,1));if(vrHandAim(p)&&VRART.on&&XR.right){vrAimVec(p,_v);if(Math.hypot(_v.x,_v.z)>.01){ay=Math.atan2(-_v.x,-_v.z);ap=Math.asin(clamp(_v.y/(_v.length()||1),-1,1))}}else if(XR.right&&!VRART.on){XR.right.getWorldQuaternion(_q);_v.set(0,0,-1).applyQuaternion(_q);if(Math.hypot(_v.x,_v.z)>.01){ay=Math.atan2(-_v.x,-_v.z);ap=Math.asin(clamp(_v.y,-1,1))}}}
-  try{const r=nr.presence({me:{id:NET.myId,h:p.hero,dv:DEV,s:G.seed,x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+y.toFixed(3),ay:+ay.toFixed(3),ap:+ap.toFixed(3),mv:p.moving>.5?1:0,f:p.alive&&p.netFire?1:0,fc:NET.cnt.fc|0,a1:NET.cnt.a1,a2:NET.cnt.a2,pt:NET.cnt.pt,ea:NET.cnt.ea,as:(p.ctrl==='touch'||p.ctrl.startsWith('gp'))?1:0}});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  try{const r=nr.presence({me:{id:NET.myId,h:p.hero,dv:DEV,s:G.seed,x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+y.toFixed(3),ay:+ay.toFixed(3),ap:+ap.toFixed(3),...(valkDual(p)&&XR.left?(()=>{XR.left.getWorldQuaternion(_q);_v.set(0,0,-1).applyQuaternion(_q);return{vr:1,f2:p.alive&&p.netFire2?1:0,ay2:+Math.atan2(-_v.x,-_v.z).toFixed(3),ap2:+Math.asin(clamp(_v.y/(_v.length()||1),-1,1)).toFixed(3)}})():renderer.xr.isPresenting?{vr:1}:{}),mv:p.moving>.5?1:0,f:p.alive&&p.netFire?1:0,fc:NET.cnt.fc|0,a1:NET.cnt.a1,a2:NET.cnt.a2,pt:NET.cnt.pt,ea:NET.cnt.ea,as:(p.ctrl==='touch'||p.ctrl.startsWith('gp'))?1:0}});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
  if(!G.lg)return;
  for(const p of players){if(p.puppet){const k=Math.min(1,dt*12);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;syncPlayer(p,false,dt)}else updatePlayer(p,dt)}
  for(const e of G.enemies){if(e.tx===undefined)continue;const k=Math.min(1,dt*14),ox=e.x,oz=e.z;if(e.ty!==undefined)e.y+=(e.ty-e.y)*k;e.x+=(e.tx-e.x)*k;e.z+=(e.tz-e.z)*k;e.moving+=((Math.hypot(e.x-ox,e.z-oz)>dt*.4?1:0)-e.moving)*Math.min(1,dt*6)}
@@ -1596,7 +1604,7 @@ function valkModelTick(p){const M=HM.valkyrie,a=p.anim;hmAttach(M);
  const snap=a>.6?Math.sin((1-a)/.4*PI):0;M.r.position.set(0,snap*.03,-snap*.12);M.r.rotation.x=-snap*.5;
  const d=M.r.parts.dagger,out=a>.12&&a<.75;d.visible=M.r.parts.hand.visible=!out;if(M.r.parts.empty)M.r.parts.empty.visible=out;
  // tier 3+: she throws two at once, so her left hand holds a mirrored dagger and throws with the right
- const tw=M.l.twin,two=!!tw&&p.tier>=3;M.l.parts.hand.visible=!two;if(tw){tw.visible=two;tw.parts.hand.visible=tw.parts.dagger.visible=!out;if(tw.parts.empty)tw.parts.empty.visible=out}d.material.emissive.setHex(p.tier>=5?0x9fd8ff:p.tier>=3?0xffc070:0xffffff);d.material.emissiveIntensity=p.tier>=3?.8:.4;
+ const tw=M.l.twin,two=!!tw&&p.tier>=3;M.l.parts.hand.visible=!two;if(tw){const aL=valkDual(p)?(p.animL||0):a,outL=aL>.12&&aL<.75;tw.visible=two;tw.parts.hand.visible=tw.parts.dagger.visible=!outL;if(tw.parts.empty)tw.parts.empty.visible=outL}d.material.emissive.setHex(p.tier>=5?0x9fd8ff:p.tier>=3?0xffc070:0xffffff);d.material.emissiveIntensity=p.tier>=3?.8:.4;
  if(two){M.l.position.set(0,snap*.03,-snap*.12);M.l.rotation.x=-snap*.5}else{M.l.position.set(0,Math.sin(p.bob||0)*.006,0);M.l.rotation.x=0}}
 function wizHandsTick(p){p0=p;hmLoad('wizard');if(HM.wizard.state===2){wizModelTick(p);return}if(!WH.hand){const H=WHD.hand,S=WHD.staff;WH.hand=whMesh('vr_hand_r',H.w,H.h,H.g[0],H.g[1],986);WH.staff=whMesh('vr_staff_l',S.w,S.h,S.g[0],S.g[1],986);
   WH.sr=whSleeve(WH.hand,'vr_sleeve_r',H,true);WH.sl=whSleeve(WH.staff,'vr_sleeve_l',S,false)}
