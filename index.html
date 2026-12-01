@@ -499,7 +499,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261130204134',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261130205940',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -942,6 +942,14 @@ function pollPads(){const pads=navigator.getGamepads?navigator.getGamepads():[];
  if(n!==pollPads.n){pollPads.n=n;$('#padNote').textContent=n?`${n} controller${n>1?'s':''} ready (${names.join(', ')})`:'No controllers found yet: press a button on one to wake it.'}}
 
 // ---------- computer allies
+// allies fan out behind the hero they follow: back-left, back-right, then straight back, and fight from there
+function allySlot(p,lead){const al=players.filter(q=>q.ai&&q.alive),k=Math.max(0,al.indexOf(p)),ang=[-.85,.85,0][k%3],r=k<3?3.4:5;
+ const bx=Math.sin(lead.yaw),bz=Math.cos(lead.yaw),c=Math.cos(ang),s=Math.sin(ang),x=lead.x+(bx*c-bz*s)*r,z=lead.z+(bx*s+bz*c)*r;
+ if(!blockedAt(x,z,.6))return[x,z];const x2=lead.x+bx*2.2,z2=lead.z+bz*2.2;return blockedAt(x2,z2,.6)?null:[x2,z2]}
+// heroes keep a little personal space and never stand inside each other
+function heroSpace(){const L=players.filter(q=>q.alive);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),m=a.H.rad+b.H.rad+.35;if(d>=m)continue;
+  const ma=!a.net&&!a.puppet,mb=!b.net&&!b.puppet;if(!ma&&!mb)continue;const ux=d>1e-4?dx/d:1,uz=d>1e-4?dz/d:0,o=m-d,ka=ma?(mb?.5:1):0,kb=mb?(ma?.5:1):0;
+  a.x-=ux*o*ka;a.z-=uz*o*ka;b.x+=ux*o*kb;b.z+=uz*o*kb;if(ka)collide(a,a.H.rad);if(kb)collide(b,b.H.rad)}}
 function aiInput(p,dt){const o={mx:0,mz:0,lx:0,ly:0,fire:false,a1:false,a2:false,pot:false,eat:false};
  const hs=players.filter(q=>!q.ai&&q.alive);let lead=null,ld=1e9;for(const q of hs){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<ld){ld=d;lead=q}}
  const cand=[];let death=null,dd=1e9;
@@ -950,11 +958,11 @@ function aiInput(p,dt){const o={mx:0,mz:0,lx:0,ly:0,fire:false,a1:false,a2:false
  if(!tgt)for(const g of G.gens){const d=Math.hypot(g.x-p.x,g.z-p.z);if(d<15&&d<td&&los(p.x,p.z,g.x,g.z)){tgt=g;td=d}}
  let wx=0,wz=0;
  if(death&&dd<6){wx=p.x-death.x;wz=p.z-death.z;if(dd<2.5&&p.potions>0)o.pot=true}
- else if(lead&&ld>4.5){const W=G.W,ti=Math.floor(p.x/T),tj=Math.floor(p.z/T),d0=(ti>=0&&tj>=0&&ti<W&&tj<G.H)?G.hdist[tj*W+ti]:65535;let tx=lead.x,tz=lead.z;
+ else if(lead&&ld>8){const W=G.W,ti=Math.floor(p.x/T),tj=Math.floor(p.z/T),d0=(ti>=0&&tj>=0&&ti<W&&tj<G.H)?G.hdist[tj*W+ti]:65535;let tx=lead.x,tz=lead.z;
   if(d0>1&&d0<65535){let best=d0,bi=-1,bj=-1;for(const [a,b] of N8){const ni=ti+a,nj=tj+b;if(blk(ni,nj))continue;if(a&&b&&(blk(ti+a,tj)||blk(ti,tj+b)))continue;const v=G.hdist[nj*W+ni];if(v<best){best=v;bi=ni;bj=nj}}if(bi>=0){tx=bi*T+T/2;tz=bj*T+T/2}}
   wx=tx-p.x;wz=tz-p.z}
  else{let it=null,idd=7;for(const i of G.items){if(i.gone)continue;if(i.type==='food'&&p.hp>p.max*.6&&p.pouch>=6)continue;const d=Math.hypot(i.x-p.x,i.z-p.z);if(d<idd&&(!lead||Math.hypot(i.x-lead.x,i.z-lead.z)<10)){idd=d;it=i}}
-  if(it){wx=it.x-p.x;wz=it.z-p.z}else if(tgt&&td<3.2&&p.hero!=='barbarian'){wx=p.x-tgt.x;wz=p.z-tgt.z}else if(lead&&ld>2.5){wx=lead.x-p.x;wz=lead.z-p.z}}
+  if(it){wx=it.x-p.x;wz=it.z-p.z}else if(tgt&&td<3.2&&p.hero!=='barbarian'){wx=p.x-tgt.x;wz=p.z-tgt.z}else if(lead){const s=allySlot(p,lead);if(s&&Math.hypot(s[0]-p.x,s[1]-p.z)>.8){wx=s[0]-p.x;wz=s[1]-p.z}else if(!s&&ld>2.5){wx=lead.x-p.x;wz=lead.z-p.z}}}
  const wl=Math.hypot(wx,wz);if(wl>.01){wx/=wl;wz/=wl}
  let want=p.yaw;if(tgt)want=Math.atan2(-(tgt.x-p.x),-(tgt.z-p.z));else if(wl>.01)want=Math.atan2(-wx,-wz);
  const diff=wrapA(want-p.yaw);o.lx=-clamp(diff,-7*dt,7*dt);
@@ -1185,7 +1193,7 @@ function update(dt){
  if(G.treasure&&G.transT<=0&&!G.over){G.timer-=dt;$('#timer').textContent=Math.max(0,Math.ceil(G.timer))+'s';if(G.timer<=0)timeUp()}
  if((G.flowT-=dt)<=0){computeFlow();G.flowT=.25}
  buildBuckets();
- for(const p of players)updatePlayer(p,dt);
+ for(const p of players)updatePlayer(p,dt);heroSpace();
  spawnFromGens(dt);updateEnemies(dt);updateProj(dt);updateParts(dt);animItems(dt);
  G.enemies=G.enemies.filter(e=>!e.dead);G.proj=G.proj.filter(b=>!b.dead);G.eproj=G.eproj.filter(b=>!b.dead);G.rocks=G.rocks.filter(r=>!r.dead);if(G.items.length>40)G.items=G.items.filter(i=>!i.gone);
  G.flash=Math.max(0,G.flash-dt*2.2);
@@ -1401,7 +1409,7 @@ function clientUpdate(dt){const nr=NET.nr;let hp=null;
   if(renderer.xr.isPresenting){p.cam.getWorldDirection(_v);y=ay=Math.atan2(-_v.x,-_v.z);ap=Math.asin(clamp(_v.y,-1,1));if(vrHandAim(p)&&VRART.on&&XR.right){vrAimVec(p,_v);if(Math.hypot(_v.x,_v.z)>.01){ay=Math.atan2(-_v.x,-_v.z);ap=Math.asin(clamp(_v.y/(_v.length()||1),-1,1))}}else if(XR.right&&!VRART.on){XR.right.getWorldQuaternion(_q);_v.set(0,0,-1).applyQuaternion(_q);if(Math.hypot(_v.x,_v.z)>.01){ay=Math.atan2(-_v.x,-_v.z);ap=Math.asin(clamp(_v.y,-1,1))}}}
   try{const r=nr.presence({me:{id:NET.myId,h:p.hero,dv:DEV,s:G.seed,x:+p.x.toFixed(2),z:+p.z.toFixed(2),y:+y.toFixed(3),ay:+ay.toFixed(3),ap:+ap.toFixed(3),...(valkDual(p)&&XR.left?(()=>{XR.left.getWorldQuaternion(_q);_v.set(0,0,-1).applyQuaternion(_q);return{vr:1,f2:p.alive&&p.netFire2?1:0,ay2:+Math.atan2(-_v.x,-_v.z).toFixed(3),ap2:+Math.asin(clamp(_v.y/(_v.length()||1),-1,1)).toFixed(3)}})():renderer.xr.isPresenting?{vr:1}:{}),mv:p.moving>.5?1:0,f:p.alive&&p.netFire?1:0,fc:NET.cnt.fc|0,a1:NET.cnt.a1,a2:NET.cnt.a2,pt:NET.cnt.pt,ea:NET.cnt.ea,as:(p.ctrl==='touch'||p.ctrl.startsWith('gp'))?1:0}});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
  if(!G.lg)return;
- for(const p of players){if(p.puppet){const k=Math.min(1,dt*12);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;syncPlayer(p,false,dt)}else updatePlayer(p,dt)}
+ for(const p of players){if(p.puppet){const k=Math.min(1,dt*12);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;syncPlayer(p,false,dt)}else updatePlayer(p,dt)}heroSpace();
  for(const e of G.enemies){if(e.tx===undefined)continue;const k=Math.min(1,dt*14),ox=e.x,oz=e.z;if(e.ty!==undefined)e.y+=(e.ty-e.y)*k;e.x+=(e.tx-e.x)*k;e.z+=(e.tz-e.z)*k;e.moving+=((Math.hypot(e.x-ox,e.z-oz)>dt*.4?1:0)-e.moving)*Math.min(1,dt*6)}
  for(const b of G.proj){b.x+=b.vx*dt;b.z+=b.vz*dt;b.spin+=dt*16}
  updateParts(dt);animItems(dt);G.flash=Math.max(0,G.flash-dt*2.2);
