@@ -499,7 +499,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261130234603',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261201074915',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -842,19 +842,24 @@ function fpTick(){for(const p of humans()){const e=p.el;if(!e||!e.fp)continue;co
   const s2='fp/'+(firing?S.staffFire:S.staff)+'.webp';if(e.fp2Src!==s2){e.fp2Src=s2;e.fp2.src=V(s2)}
   e.fp2.style.display=d>.98?'none':'';e.fp2.style.filter=glow?glow.trim():'none';e.fp2.style.transform=`translate(-8%,${(d*88).toFixed(1)}%) rotate(${(-(d*16)+(upS>0&&upH===0?sw/520*10:0)).toFixed(1)}deg)`}}}
 
-const SPR={barbarian:{f:'barbarian',h:2.35},elf:{f:'elf',h:2.25},wizard:{f:'wizard',h:2.45},valkyrie:{f:'valkyrie',h:2.3,atk:'valkyrie_throw'}};
+const SPR={barbarian:{f:'barbarian',h:2.35},elf:{f:'elf',h:2.25},wizard:{f:'wizard',h:2.45},valkyrie:{f:'valkyrie',h:2.3,atk:'valkyrie_throw',xs:{aim:{f:'valkyrie_aim'},open:{f:'valkyrie_open'},run:{f:'valkyrie_run',fw:640,fh:640}}}};
 const SPRTEX={},texLoader=new THREE.TextureLoader();{const _ld=texLoader.load.bind(texLoader);texLoader.load=(u,...a)=>_ld(V(u),...a)}
 function sprTex(name,cb){let e=SPRTEX[name];if(!e){e=SPRTEX[name]={tex:null,cbs:[]};try{texLoader.load('sprites/'+name+'.webp',t=>{t.encoding=THREE.sRGBEncoding;e.tex=t;for(const f of e.cbs)f(t);e.cbs=[]},undefined,()=>{e.cbs=[]})}catch(x){}}if(e.tex)cb(e.tex);else e.cbs.push(cb)}
 function cloneStrip(t){const c=t.clone();c.needsUpdate=true;c.repeat.set(1/8,1);c.wrapS=THREE.ClampToEdgeWrapping;return c}
 function addBillboard(b,hk){const S=SPR[hk],geo=new THREE.PlaneGeometry(S.h/2,S.h);geo.translate(0,S.h/2,0);
  const mk=()=>new THREE.MeshLambertMaterial({alphaTest:.45,side:THREE.DoubleSide});const m=new THREE.Mesh(geo,mk());m.visible=false;m.frustumCulled=false;b.root.add(m);b.bb=m;b.bbMat=m.material;
  sprTex(S.f,t=>{b.bbMat.map=cloneStrip(t);b.bbMat.needsUpdate=true;m.visible=true;b.model.visible=false});
- if(S.atk){b.bbAtkMat=mk();sprTex(S.atk,t=>{b.bbAtkMat.map=cloneStrip(t);b.bbAtkMat.needsUpdate=true;b.atkReady=true})}}
+ if(S.atk){b.bbAtkMat=mk();sprTex(S.atk,t=>{b.bbAtkMat.map=cloneStrip(t);b.bbAtkMat.needsUpdate=true;b.atkReady=true})}
+ // extra poses (some drawn wider or taller than the standing frames, e.g. her cape streaming out as she runs)
+ b.xs={};for(const k in S.xs||{}){const X=S.xs[k],w=S.h*(X.fw||256)/512,h=S.h*(X.fh||512)/512,g=new THREE.PlaneGeometry(w,h);g.translate(0,h/2,0);const xm=new THREE.Mesh(g,mk());xm.visible=false;xm.frustumCulled=false;m.add(xm);b.xs[k]={m:xm,ok:false};sprTex(X.f,t=>{xm.material.map=cloneStrip(t);xm.material.needsUpdate=true;b.xs[k].ok=true})}}
 const _cp=new THREE.Vector3();
 function faceBills(cam){if(G&&G.pools)for(const pl of G.pools){cam.getWorldPosition(_cp);const a=Math.atan2(_cp.x-pl.x,_cp.z-pl.z);pl.angel.rotation.y=a;if(pl.bub)pl.bub.rotation.y=a;const s=Math.round(Math.sin(G.time*.45)*1.3);if(pl.angel.material.map)pl.angel.material.map.offset.x=((s+8)%8)/8}
 cam.getWorldPosition(_cp);for(const p of players){const b=p.body;if(!b.bb||!b.bb.visible)continue;const dx=_cp.x-p.x,dz=_cp.z-p.z,L=Math.hypot(dx,dz)||1;b.bb.rotation.y=Math.atan2(dx,dz);
  const ux=dx/L,uz=dz/L,fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),th=Math.atan2(fx*uz-fz*ux,fx*ux+fz*uz),idx=((Math.round(th/(PI/4)))%8+8)%8;
- const mat=b.atkReady&&p.anim>.2?b.bbAtkMat:b.bbMat;if(b.bb.material!==mat)b.bb.material=mat;if(mat.map)mat.map.offset.x=idx/8}}
+ // pose: wind-up, then the knife forward, then her open hand; running with her cape out; otherwise standing
+ const X=b.xs||{},pick=p.anim>.66&&b.atkReady?'atk':p.anim>.33&&X.aim&&X.aim.ok?'aim':p.anim>.05&&X.open&&X.open.ok?'open':p.anim>.2&&b.atkReady?'atk':p.moving>.5&&X.run&&X.run.ok?'run':'idle';
+ const mat=pick==='atk'?b.bbAtkMat:b.bbMat;if(b.bb.material!==mat)b.bb.material=mat;mat.visible=pick==='atk'||pick==='idle';if(mat.map)mat.map.offset.x=idx/8;
+ for(const k in X){const on=k===pick;X[k].m.visible=on;if(on&&X[k].m.material.map)X[k].m.material.map.offset.x=idx/8}}}
 
 // ---------- your monster sheets, drawn as camera-facing sprites (front, 3/4 and side views)
 const MSPR={ghost:{h:2.6,f:1},grunt:{h:2.55},demon:{h:3.0,f:1},lobber:{h:1.9,f:1},sorcerer:{h:2.75},death:{h:3.15,f:1},gargoyle:{h:2.85,f:1},naga:{h:2.6},eel:{h:1.2,w:2.4},drowned:{h:2.6},drownbrute:{h:2.75},knife:{h:.62,p:1},knife5:{h:.7,p:1},spiderling:{h:2.4},gremlin:{h:1.85,src:'grunt'}};
