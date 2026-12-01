@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261130190513',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261130204134',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -912,7 +912,7 @@ function updatePlayer(p,dt){
 function syncPlayer(p,vr,dt){p.dolly.position.set(p.x,0,p.z);p.dolly.rotation.y=p.yaw;
  if(!vr&&p.local){p.cam.rotation.x=p.pitch;const sh=p.shake*(SAFE.on?.06:.25);p.cam.position.set(rf(-sh,sh),p.H.eye+Math.sin(p.bob)*.05+rf(-sh,sh),0);const f=p.dash>0?88:75;if(Math.abs(p.cam.fov-f)>.1){p.cam.fov+=(f-p.cam.fov)*Math.min(1,dt*12);p.cam.updateProjectionMatrix()}p.vm.root.rotation.y=p.sway;p.vm.root.position.x=Math.sin(p.bob*.5)*.012}
  if(p.local){p.vm.update(p,G.time);p.vm.root.visible=vr||!FP_OK}
- const b=p.body;b.root.position.set(p.x,Math.abs(Math.sin(G.time*8))*.04*p.moving,p.z);b.model.rotation.y=p.yaw+PI;b.anim(p.moving,G.time,p.anim);
+ const b=p.body;b.root.position.set(p.x,Math.abs(Math.sin(G.time*8))*.04*p.moving,p.z);b.model.rotation.y=p.yaw+PI;b.anim(p.moving,G.time,p.anim);if(H3D[p.hero]&&G&&G.lg)h3dTick(p,dt||.016);
  const fl=1+Math.sin(G.time*13+p.i)*.05+Math.sin(G.time*29)*.04;p.light.position.set(p.x+Math.sin(p.yaw+.8)*.3,2.6,p.z+Math.cos(p.yaw+.8)*.3);p.light.intensity=(p.alive?(p.local?1.15:.7):.3)*fl;
  if(p.bubble){p.bubble.position.set(p.x,0,p.z);p.bubble.visible=p.alive}
  if(vr)p.vm.root.visible=!VRART.on;
@@ -1578,6 +1578,58 @@ function wetTick(dt){if(WETTEX&&WETTEX.offset){WETTEX.offset.x=(G.time*.02)%1;WE
  for(const r of G.wetRooms){const x0=r.x*T,z0=r.y*T;if(me&&Math.hypot(me.x-x0-r.w*T/2,me.z-z0-r.h*T/2)>32)continue;
   if(Math.random()<dt*r.w*r.h*.05&&G.parts.length<1300){const x=x0+Math.random()*r.w*T,z=z0+Math.random()*r.h*T;G.parts.push({x,y:WALLH-.3,z,vx:0,vy:-2,vz:0,life:.62,c:0xbfe8f4,g:true});burst(x0+Math.random()*r.w*T,.33,z0+Math.random()*r.h*T,0x9fd0dc,2,1.2)}}
  for(const p of players)if(p.alive&&p.moving>.5&&wetAt(p.x,p.z)&&Math.random()<dt*5)burst(p.x+rf(-.3,.3),.35,p.z+rf(-.3,.3),0xcfefff,3,2)}
+// ---------- 3D heroes (rigged Tripo models with their own animations), seen by the other players. The Barbarian is first.
+const H3D={barbarian:{file:'barb3d',axes:'barb3d_axes',axeTex:['barb_axe1','barb_axe5'],hand:'RightHand',h:2.35,state:0,data:null}};
+const H3UP=/Spine|Neck|Head|Shoulder|Arm|Hand/;
+function b64buf(t){const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+function skParse(buf){const dv=new DataView(buf),jl=dv.getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl)));let o=4+jl;const al=n=>n+((4-n%4)%4),g0=o;
+ const q=new Uint16Array(buf,o,m.nv*3);o+=al(m.nv*6);const uq=new Uint16Array(buf,o,m.nv*2);o+=al(m.nv*4);const idx=new Uint16Array(buf,o,m.ni);o+=al(m.ni*2);const sj=new Uint8Array(buf,o,m.nv*4);o+=al(m.nv*4);const sw=new Uint8Array(buf,o,m.nv*4);
+ const pos=new Float32Array(m.nv*3),uv=new Float32Array(m.nv*2),si=new Uint16Array(m.nv*4),wf=new Float32Array(m.nv*4);
+ for(let i=0;i<m.nv;i++){for(let k=0;k<3;k++)pos[i*3+k]=m.mn[k]+q[i*3+k]/65535*(m.mx[k]-m.mn[k]);uv[i*2]=uq[i*2]/65535;uv[i*2+1]=uq[i*2+1]/65535;let s=0;for(let k=0;k<4;k++){si[i*4+k]=sj[i*4+k];s+=sw[i*4+k]}for(let k=0;k<4;k++)wf[i*4+k]=s?sw[i*4+k]/s:(k?0:1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(wf,4));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
+ const cb=g0+m.geo,clips={};for(const c of m.clips){const nb=c.b.length,map=new Int16Array(m.bones.length).fill(-1);c.b.forEach((bi,k)=>map[bi]=k);clips[c.n]={f:c.f,dur:c.dur,map,q:new Int16Array(buf,cb+c.o,nb*c.f*4),p:new Float32Array(buf,cb+c.po,c.f*3)}}
+ return{m,g,clips,h:m.mx[1]-m.mn[1]}}
+function skQ(c,fps,bi,t,loop,out){const k=c.map[bi];if(k<0)return false;let f=t*fps;if(loop)f%=c.f-1;else f=clamp(f,0,c.f-1.001);const f0=Math.floor(f),a=f-f0,o0=(k*c.f+f0)*4,o1=o0+4,Q=c.q;
+ let x1=Q[o1],y1=Q[o1+1],z1=Q[o1+2],w1=Q[o1+3];if(Q[o0]*x1+Q[o0+1]*y1+Q[o0+2]*z1+Q[o0+3]*w1<0){x1=-x1;y1=-y1;z1=-z1;w1=-w1}
+ out.set(Q[o0]+(x1-Q[o0])*a,Q[o0+1]+(y1-Q[o0+1])*a,Q[o0+2]+(z1-Q[o0+2])*a,Q[o0+3]+(w1-Q[o0+3])*a).normalize();return true}
+function skPel(c,fps,t,loop,o){let f=t*fps;if(loop)f%=c.f-1;else f=clamp(f,0,c.f-1.001);const f0=Math.floor(f),a=f-f0,P=c.p;o[0]=P[f0*3]+(P[f0*3+3]-P[f0*3])*a;o[1]=P[f0*3+1]+(P[f0*3+4]-P[f0*3+1])*a;o[2]=P[f0*3+2]+(P[f0*3+5]-P[f0*3+2])*a;return o}
+function h3dLoad(hk){const H=H3D[hk];if(H.state)return;H.state=1;const get=n=>fetch(V('fp/'+n+'.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(b64buf);
+ Promise.all([get(H.file),get(H.axes)]).then(([b,ax])=>{const D=skParse(b);D.map=texLoader.load('fp/'+H.file+'.jpg');D.map.encoding=THREE.sRGBEncoding;D.axes=wmPart(ax);
+  D.axeMat=H.axeTex.map(n=>{const t=texLoader.load('fp/'+n+'.jpg');t.encoding=THREE.sRGBEncoding;return new THREE.MeshStandardMaterial({map:t,metalness:.55,roughness:.5,emissive:0x221810})});
+  D.up=D.m.bones.map(b=>H3UP.test(b.n));D.hand=D.m.bones.findIndex(b=>b.n===H.hand);H.data=D;H.state=2;H.q1=new THREE.Quaternion();H.q2=new THREE.Quaternion();H.q3=new THREE.Quaternion()}).catch(()=>{H.state=3;setTimeout(()=>{H.state=0},15000)})}
+function h3dMake(hk){const H=H3D[hk],D=H.data,m=D.m,mat=new THREE.MeshStandardMaterial({map:D.map,skinning:true,roughness:.8,metalness:.05,emissive:0x1a1410,emissiveMap:D.map,emissiveIntensity:.35,side:THREE.DoubleSide});
+ const mesh=new THREE.SkinnedMesh(D.g,mat),bones=m.bones.map(b=>{const o=new THREE.Bone();o.name=b.n;o.position.set(b.t[0],b.t[1],b.t[2]);o.quaternion.set(b.q[0],b.q[1],b.q[2],b.q[3]);o.scale.set(b.s[0],b.s[1],b.s[2]);return o});
+ m.bones.forEach((b,i)=>{if(b.p<0)mesh.add(bones[i]);else bones[b.p].add(bones[i])});
+ const inv=[];for(let i=0;i<bones.length;i++)inv.push(new THREE.Matrix4().fromArray(m.ibm,i*16));mesh.bind(new THREE.Skeleton(bones,inv),new THREE.Matrix4());mesh.frustumCulled=false;
+ const ax=['axe1','axe5'].map((n,i)=>{const x=new THREE.Mesh(D.axes[n],D.axeMat[i]);x.frustumCulled=false;x.visible=false;if(D.hand>=0)bones[D.hand].add(x);return x});
+ const g=new THREE.Group();g.add(mesh);g.scale.setScalar(H.h/D.h);return{g,mesh,mat,bones,ax,base:'idle',bt:Math.random()*3,prev:null,pt:0,fade:0,act:null,at:0,asp:1,aup:false,still:0,la:0,la2:0,lh:0,throwN:0,pa:[0,0,0],pb:[0,0,0]}}
+function h3dPlay(R,name,speed,up){R.act=name;R.at=0;R.asp=speed||1;R.aup=!!up}
+function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;if(H.state!==2){h3dLoad(p.hero);return}const b=p.body;
+ if(!b.h3){b.h3=h3dMake(p.hero);b.root.add(b.h3.g);const mk=b.root.layers.mask;b.h3.g.traverse(c=>c.layers.mask=mk)}
+ const R=b.h3,D=H.data,C=D.clips,fps=D.m.fps;if(b.bb)b.bb.visible=false;b.model.visible=false;R.g.rotation.y=p.yaw+PI;R.g.position.y=-b.root.position.y*.8;
+ const mv=p.moving>.15,alive=p.alive;
+ // what just happened: a throw, his power slam, a hit
+ if(alive){if(p.anim>R.la+.3){R.throwN++;h3dPlay(R,R.throwN%2?'throwA':'throwB',(R.throwN%2?C.throwA.dur:C.throwB.dur)/.62,mv)}
+  if(p.anim2>R.la2+.3)h3dPlay(R,'slam',1.35,false);
+  if(p.hurt>R.lh+.3&&(!R.act||/^hit/.test(R.act)))h3dPlay(R,['hit1','hit2','hit3'][Math.floor(Math.random()*3)],1.4,mv)}
+ R.la=p.anim;R.la2=p.anim2;R.lh=p.hurt;
+ // what he's doing underneath
+ let base=!alive?'fall':mv?(p.moving>.6?'run':'walk'):'idle';
+ if(alive&&!mv&&!R.act){R.still+=dt;if(R.still>9&&base==='idle'){base=Math.random()<.5?'fold':'laugh';R.still=-12;R.fid=base}else if(R.fid&&R.still<0)base=R.fid;else R.fid=null}else{R.still=0;R.fid=null}
+ if(!alive)R.act=null;
+ if(base!==R.base){R.prev=R.base;R.pt=R.bt;R.base=base;R.bt=0;R.fade=1}R.bt+=dt*(base==='run'?clamp(p.moving*1.1,.6,1.3):1);R.pt+=dt;R.fade=Math.max(0,R.fade-dt/.2);
+ const A=C[R.base],P=R.fade>0?C[R.prev]:null,la=R.base!=='fall',lp=R.prev!=='fall',X=R.act?C[R.act]:null;
+ let aw=0;if(X){R.at+=dt*R.asp;const e=R.at/X.dur;if(e>=1)R.act=null;else aw=Math.min(1,R.at/.08,(1-e)*X.dur/.12)}
+ const q1=H.q1,q2=H.q2,q3=H.q3,m=D.m;
+ for(let i=0;i<R.bones.length;i++){const bm=m.bones[i];if(!skQ(A,fps,i,R.bt,la,q1))q1.set(bm.q[0],bm.q[1],bm.q[2],bm.q[3]);
+  if(P){if(!skQ(P,fps,i,R.pt,lp,q2))q2.set(bm.q[0],bm.q[1],bm.q[2],bm.q[3]);if(q1.slerp)q1.slerp(q2,R.fade)}
+  if(aw>0&&(!R.aup||D.up[i])){if(!skQ(X,fps,i,R.at,false,q3))q3.set(bm.q[0],bm.q[1],bm.q[2],bm.q[3]);if(q1.slerp)q1.slerp(q3,aw)}
+  R.bones[i].quaternion.copy(q1)}
+ const pa=skPel(A,fps,R.bt,la,R.pa);if(P){const pb=skPel(P,fps,R.pt,lp,R.pb);for(let k=0;k<3;k++)pa[k]+=(pb[k]-pa[k])*R.fade}
+ if(aw>0&&!R.aup){const pb=skPel(X,fps,R.at,false,R.pb);for(let k=0;k<3;k++)pa[k]+=(pb[k]-pa[k])*aw}R.bones[0].position.set(pa[0],pa[1],pa[2]);
+ // the axe leaves his hand as he throws it
+ const thrown=X&&/^throw/.test(R.act)&&R.at/X.dur>.55,t5=p.tier>=5;R.ax[0].visible=!t5&&!thrown;R.ax[1].visible=t5&&!thrown;
+ const fl=p.hurt>.5&&alive;R.mat.emissive.setHex(fl?0x5a1008:0x1a1410)}
 // ---------- flying gremlin rats (after level 31): the first true 3D monster, with a skeleton.
 // They skitter along the floor, climb the walls to perch up in the high corners, then drop and fly at you.
 const RATST=['crawl','climb','perch','fly'];
