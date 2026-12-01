@@ -499,7 +499,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261130171050',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261130185401',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1801,32 +1801,48 @@ function ratAI(e,dt){const D0=EDEF.ratbat;e.atk-=dt;e.flash-=dt;e.t2=(e.t2||0)-d
  if(e.st!=='climb'&&e.st!=='perch')collide(e,D0.r);
  if(!e.pass)for(const w of players){if(w.hero!=='wizard'||!w.alive)continue;const dx=e.x-w.x,dz=e.z-w.z,dd=Math.hypot(dx,dz);if(dd<3.6&&dd>1e-4){e.x=w.x+dx/dd*3.6;e.z=w.z+dz/dd*3.6}}
  e.moving=Math.hypot(e.x-ox,e.z-oz)>dt*.3||e.st==='climb'?1:0}
-// drawing: a pool of skinned meshes given to the rats nearest the camera, posed by hand every frame
-const RAT={state:0,data:null,pool:[],q:null,ax:null,az:null,ay:null};
+// drawing: your Tripo rat, rigged and animated (idle, walk, run, climb, dive, swim, hit, fall). Each rat on screen keeps its own
+// skinned mesh, and the game picks and blends its animations from what the rat is doing.
+const RAT={state:0,data:null,pool:[],q1:null,q2:null};
 function ratLoad(){if(RAT.state)return;RAT.state=1;
- fetch(V('fp/ratbat.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const buf=u.buffer,dv=new DataView(buf),jl=dv.getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl)));let o=4+jl;const al=n=>n+((4-n%4)%4);
+ fetch(V('fp/ratbat2.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const buf=u.buffer,dv=new DataView(buf),jl=dv.getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,jl)));let o=4+jl;const al=n=>n+((4-n%4)%4),g0=o;
   const q=new Uint16Array(buf,o,m.nv*3);o+=al(m.nv*6);const uq=new Uint16Array(buf,o,m.nv*2);o+=al(m.nv*4);const idx=new Uint16Array(buf,o,m.ni);o+=al(m.ni*2);const sj=new Uint8Array(buf,o,m.nv*4);o+=al(m.nv*4);const sw=new Uint8Array(buf,o,m.nv*4);
   const pos=new Float32Array(m.nv*3),uv=new Float32Array(m.nv*2),si=new Uint16Array(m.nv*4),wf=new Float32Array(m.nv*4);
   for(let i=0;i<m.nv;i++){for(let k=0;k<3;k++)pos[i*3+k]=m.mn[k]+q[i*3+k]/65535*(m.mx[k]-m.mn[k]);uv[i*2]=uq[i*2]/65535;uv[i*2+1]=uq[i*2+1]/65535;let s=0;for(let k=0;k<4;k++){si[i*4+k]=sj[i*4+k];s+=sw[i*4+k]}for(let k=0;k<4;k++)wf[i*4+k]=s?sw[i*4+k]/s:(k?0:1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(wf,4));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
-  const map=texLoader.load('fp/ratbat.jpg');map.encoding=THREE.sRGBEncoding;const nm=texLoader.load('fp/ratbat_n.jpg');
-  RAT.data={m,g,map,nm};RAT.q=new THREE.Quaternion();RAT.ax=new THREE.Vector3(1,0,0);RAT.ay=new THREE.Vector3(0,1,0);RAT.az=new THREE.Vector3(0,0,1);RAT.state=2}).catch(()=>{RAT.state=0})}
-function ratMake(){const D=RAT.data,m=D.m,mat=new THREE.MeshStandardMaterial({map:D.map,normalMap:D.nm,skinning:true,roughness:.75,metalness:.05,emissive:0x3a2c28,emissiveMap:D.map,emissiveIntensity:.6,side:THREE.DoubleSide});
- const mesh=new THREE.SkinnedMesh(D.g,mat),bones=m.bones.map(b=>{const o=new THREE.Bone();o.position.set(b.t[0],b.t[1],b.t[2]);o.quaternion.set(b.q[0],b.q[1],b.q[2],b.q[3]);o.scale.set(b.s[0],b.s[1],b.s[2]);return o});
+  const cb=g0+m.geo,clips={};for(const c of m.clips){const nb=c.b.length,map=new Int16Array(m.bones.length).fill(-1);c.b.forEach((bi,k)=>map[bi]=k);clips[c.n]={f:c.f,dur:c.dur,map,q:new Int16Array(buf,cb+c.o,nb*c.f*4),p:new Float32Array(buf,cb+c.po,c.f*3)}}
+  const map=texLoader.load('fp/ratbat2.jpg');map.encoding=THREE.sRGBEncoding;
+  RAT.data={m,g,map,clips};RAT.q1=new THREE.Quaternion();RAT.q2=new THREE.Quaternion();RAT.state=2}).catch(()=>{RAT.state=0})}
+function ratMake(){const D=RAT.data,m=D.m,mat=new THREE.MeshStandardMaterial({map:D.map,skinning:true,roughness:.85,metalness:0,emissive:0x2a1c1a,emissiveMap:D.map,emissiveIntensity:.7,side:THREE.DoubleSide});
+ const mesh=new THREE.SkinnedMesh(D.g,mat),bones=m.bones.map(b=>{const o=new THREE.Bone();o.name=b.n;o.position.set(b.t[0],b.t[1],b.t[2]);o.quaternion.set(b.q[0],b.q[1],b.q[2],b.q[3]);o.scale.set(b.s[0],b.s[1],b.s[2]);return o});
  m.bones.forEach((b,i)=>{if(b.p<0)mesh.add(bones[i]);else bones[b.p].add(bones[i])});
- const inv=[];for(let i=0;i<bones.length;i++)inv.push(new THREE.Matrix4().fromArray(m.ibm,i*16));mesh.bind(new THREE.Skeleton(bones,inv),new THREE.Matrix4());mesh.frustumCulled=false;mesh.rotation.y=-PI/2;
- const g=new THREE.Group();g.rotation.order='YXZ';g.add(mesh);g.scale.set(1.7,1.7,1.7);g.visible=false;scene.add(g);return{g,mesh,mat,bones,bq:bones.map(b=>b.quaternion.clone())}}
-const RB={lArm:13,lFore:14,rArm:34,rFore:35,lLeg:1,rLeg:5,head:32,spine:9};
-function ratPose(R,st,t,ph,mv){const q=RAT.q,b=R.bones,bq=R.bq,rot=(i,ax,a)=>{b[i].quaternion.copy(bq[i]);if(a)b[i].quaternion.multiply(q.setFromAxisAngle(ax,a))};
- if(st==='fly'){const f=Math.sin(t*15+ph);rot(RB.lArm,RAT.ax,.8*f);rot(RB.rArm,RAT.ax,.8*f);rot(RB.lFore,RAT.ax,.45*Math.sin(t*15+ph-.7));rot(RB.rFore,RAT.ax,.45*Math.sin(t*15+ph-.7));rot(RB.lLeg,RAT.az,.5);rot(RB.rLeg,RAT.az,.5);rot(RB.head,RAT.ay,0)}
- else{const w=st==='perch'?Math.sin(t*1.7+ph)*.08:0;rot(RB.lArm,RAT.ax,-1.3+w);rot(RB.rArm,RAT.ax,-1.3+w);rot(RB.lFore,RAT.ax,-1.6);rot(RB.rFore,RAT.ax,-1.6);
-  const s=mv?Math.sin(t*(st==='climb'?16:12)+ph)*.55:0;rot(RB.lLeg,RAT.az,s);rot(RB.rLeg,RAT.az,-s);rot(RB.head,RAT.ay,st==='perch'?Math.sin(t*1.3+ph)*.5:0)}}
+ const inv=[];for(let i=0;i<bones.length;i++)inv.push(new THREE.Matrix4().fromArray(m.ibm,i*16));mesh.bind(new THREE.Skeleton(bones,inv),new THREE.Matrix4());mesh.frustumCulled=false;
+ const g=new THREE.Group();g.add(mesh);g.scale.set(1.4,1.4,1.4);g.visible=false;scene.add(g);return{g,mesh,mat,bones,e:null,cur:'idle',t:0,prev:null,pt:0,fade:0,hitT:0,dieT:0}}
+const RLOOP={idle:1,walk:1,run:1,climb:1,dive:1,swim:1,hit_to_head:0,fall:0};
+// one bone's turn in one clip at time t (looping or holding the last frame)
+function ratQ(c,bi,t,loop,out){const k=c.map[bi];if(k<0)return false;let f=t*RAT.data.m.fps;if(loop)f%=c.f-1;else f=Math.min(f,c.f-1.001);const f0=Math.floor(f),a=f-f0,o0=(k*c.f+f0)*4,o1=o0+4,Q=c.q;
+ let x1=Q[o1],y1=Q[o1+1],z1=Q[o1+2],w1=Q[o1+3];if(Q[o0]*x1+Q[o0+1]*y1+Q[o0+2]*z1+Q[o0+3]*w1<0){x1=-x1;y1=-y1;z1=-z1;w1=-w1}
+ out.set(Q[o0]+(x1-Q[o0])*a,Q[o0+1]+(y1-Q[o0+1])*a,Q[o0+2]+(z1-Q[o0+2])*a,Q[o0+3]+(w1-Q[o0+3])*a).normalize();return true}
+function ratPel(c,t,loop){let f=t*RAT.data.m.fps;if(loop)f%=c.f-1;else f=Math.min(f,c.f-1.001);const f0=Math.floor(f),a=f-f0,P=c.p;return[P[f0*3]+(P[f0*3+3]-P[f0*3])*a,P[f0*3+1]+(P[f0*3+4]-P[f0*3+1])*a,P[f0*3+2]+(P[f0*3+5]-P[f0*3+2])*a]}
+function ratAnim(R,want,dt){const D=RAT.data,C=D.clips,m=D.m;if(want!==R.cur){R.prev=R.cur;R.pt=R.t;R.cur=want;R.t=0;R.fade=1}R.t+=dt;R.pt+=dt;R.fade=Math.max(0,R.fade-dt/.22);
+ const A=C[R.cur],B=R.fade>0?C[R.prev]:null,la=RLOOP[R.cur],lb=RLOOP[R.prev],q1=RAT.q1,q2=RAT.q2;
+ for(let i=0;i<R.bones.length;i++){const bn=R.bones[i],b=m.bones[i];const ha=ratQ(A,i,R.t,la,q1);if(!ha)q1.set(b.q[0],b.q[1],b.q[2],b.q[3]);
+  if(B){const hb=ratQ(B,i,R.pt,lb,q2);if(!hb)q2.set(b.q[0],b.q[1],b.q[2],b.q[3]);if(q1.slerp)q1.slerp(q2,R.fade)}bn.quaternion.copy(q1)}
+ const pa=ratPel(A,R.t,la),pe=R.bones[m.pel];if(B){const pb=ratPel(B,R.pt,lb);for(let k=0;k<3;k++)pa[k]+=(pb[k]-pa[k])*R.fade}pe.position.set(pa[0],pa[1],pa[2])}
 function ratDraw(){const rats=G.enemies.filter(e=>!e.dead&&e.type==='ratbat');if(!rats.length&&!RAT.pool.some(R=>R.g.visible))return;if(rats.length)ratLoad();if(RAT.state!==2)return;
  const cam=players[0]&&players[0].cam;if(cam)cam.getWorldPosition(_v);rats.sort((a,b)=>((a.x-_v.x)**2+(a.z-_v.z)**2)-((b.x-_v.x)**2+(b.z-_v.z)**2));
- const N=Math.min(rats.length,quality==='high'?24:14);while(RAT.pool.length<N)RAT.pool.push(ratMake());const t=G.time;
- RAT.pool.forEach((R,i)=>{const e=rats[i];R.g.visible=!!e&&i<N;if(!R.g.visible)return;const st=e.st||'crawl',y=e.y||0;
-  R.g.position.set(e.x,y+(st==='fly'?Math.sin(t*15+e.ph)*.06:0),e.z);R.g.rotation.y=e.rot||0;R.g.rotation.x=st==='fly'?.45:st==='crawl'&&e.moving?.55:0;
-  ratPose(R,st,t,e.ph||0,e.moving);const fl=e.flash>0,fz=e.frz>0;R.mat.emissive.setHex(fl?0xff3020:fz?0x3a6a90:0x3a2c28)})}
+ const N=Math.min(rats.length,quality==='high'?24:14),want=new Set(rats.slice(0,N)),dt=Math.min(.05,G.time-(RAT.lt||G.time));RAT.lt=G.time;
+ // rats that just died fall out of the air; rats now too far away give up their mesh
+ for(const R of RAT.pool){if(!R.e)continue;const alive=rats.includes(R.e);if(!alive&&!R.dieT){R.dieT=1.6;R.hitT=0}else if(alive&&!want.has(R.e)){R.e=null;R.g.visible=false}}
+ for(const e of want){if(RAT.pool.some(R=>R.e===e&&!R.dieT))continue;let R=RAT.pool.find(R=>!R.e&&!R.dieT);if(!R){if(RAT.pool.length>=N+6)continue;R=ratMake();RAT.pool.push(R)}R.e=e;R.cur='idle';R.t=Math.random()*2;R.fade=0;R.hitT=0}
+ const t=G.time;
+ for(const R of RAT.pool){const e=R.e;if(!e){R.g.visible=false;continue}R.g.visible=true;
+  if(R.dieT){R.dieT-=dt;ratAnim(R,'fall',dt);const k=Math.max(0,R.dieT/1.6);R.g.position.y=Math.max(0,R.g.position.y-dt*3);R.g.scale.setScalar(1.4*(.4+.6*k));if(R.dieT<=0){R.dieT=0;R.e=null;R.g.visible=false;R.g.scale.setScalar(1.4)}continue}
+  const st=e.st||'crawl';R.g.position.set(e.x,e.y||0,e.z);R.g.rotation.y=e.rot||0;
+  if(e.flash>0&&R.hitT<=0)R.hitT=.6;R.hitT-=dt;
+  let near=99;for(const p of players)if(p.alive)near=Math.min(near,Math.hypot(p.x-e.x,p.z-e.z));
+  const want=R.hitT>0?'hit_to_head':st==='climb'?'climb':st==='perch'?'idle':st==='fly'?(near<4.5?'dive':'swim'):e.moving?'run':'idle';
+  ratAnim(R,want,dt);const fl=e.flash>0,fz=e.frz>0;R.mat.emissive.setHex(fl?0xff3020:fz?0x3a6a90:0x2a1c1a)}}
 // ---------- carrying limits (raised in the heavenly market)
 const CAPS={pot:[9,18,27,1e9],food:[6,12,18,1e9],charm:[2,4,6,1e9]};
 const potCap=p=>CAPS.pot[p.carry|0],foodCap=p=>CAPS.food[p.carry|0],charmCap=p=>CAPS.charm[p.carry|0],capTxt=n=>n>=1e9?'∞':n;
