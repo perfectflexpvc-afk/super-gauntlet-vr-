@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Super Gauntlet VR · Play counter</title>
+<style>
+:root{--gold:#ffc35a;--ink:#f2e6cf;--dim:#a8977a;--line:rgba(255,200,120,.22);--card:rgba(30,20,12,.85)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#2a1a0e,#0b0705 70%);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:24px 16px 48px}
+.wrap{max-width:900px;margin:0 auto}h1{font:800 clamp(26px,5vw,44px)/1.1 Georgia,serif;color:var(--gold);margin:0 0 4px;text-align:center}
+.sub{text-align:center;color:var(--dim);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.tile b{display:block;font:800 34px/1.1 Georgia,serif;color:#fff}.tile span{color:var(--dim);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}h2{font:700 19px Georgia,serif;color:var(--gold);margin:0 0 12px}
+.row{display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:10px;margin:6px 0;font-size:14px}.bar{height:14px;border-radius:7px;background:linear-gradient(90deg,#c8741e,#ffc35a)}.track{background:rgba(255,255,255,.06);border-radius:7px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+form{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}input{background:#140d08;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:16px;min-width:220px}
+button{background:#c8741e;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:16px;cursor:pointer}button.alt{background:transparent;border:1px solid var(--line);color:var(--dim)}
+.err{color:#ff9a7a;text-align:center;margin-top:10px}.note{color:var(--dim);font-size:13px;margin-top:20px;text-align:center}
+</style></head><body><div class="wrap">
+<h1>Super Gauntlet VR</h1><p class="sub">Play counter</p>
+<div id="login"><form id="f"><input id="k" type="password" placeholder="Your stats key" autocomplete="off"><button>Show my numbers</button></form><div class="err" id="err"></div></div>
+<div id="out" hidden></div>
+<p class="note">Counts devices, not people: one person on a phone and a headset counts twice. Plays inside claude.ai aren't counted.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s),fmt=n=>(n||0).toLocaleString();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function bars(obj,label,order){const keys=order||Object.keys(obj);const max=Math.max(1,...keys.map(k=>obj[k]||0));
+ return keys.map(k=>`<div class="row"><div>${esc(label?label(k):k)}</div><div class="track"><div class="bar" style="width:${Math.max(2,(obj[k]||0)/max*100)}%"></div></div><div class="num">${fmt(obj[k])}</div></div>`).join('')}
+function lastDays(obj,n){const out={};for(let i=n-1;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);out[d]=obj[d]||0}return out}
+function show(s){const today=new Date().toISOString().slice(0,10);
+ const lv=Object.keys(s.levels||{}).map(Number).sort((a,b)=>a-b),reach={};
+ // how many runs got at least this deep
+ for(const l of lv)reach[l]=lv.filter(x=>x>=l).reduce((a,x)=>a+s.levels[x],0);
+ const marks=[5,10,16,20,23,30,31,40].filter(m=>m<=Math.max(s.deepest,5)),rm={};for(const m of marks){let c=0;for(const l of lv)if(l>=m)c+=s.levels[l];rm['Level '+m]=c}
+ const nm={barbarian:'Barbarian',valkyrie:'Valkyrie',elf:'Elf',wizard:'Wizard'},md={solo:'Solo',couch:'Same screen',online:'Online'};
+ const d14=lastDays(s.days||{},14);
+ $('#out').innerHTML=`<div class="grid">
+ <div class="tile"><b>${fmt(s.players)}</b><span>different players (devices)</span></div>
+ <div class="tile"><b>${fmt(s.plays)}</b><span>games played in total</span></div>
+ <div class="tile"><b>${fmt((s.days||{})[today])}</b><span>games played today</span></div>
+ <div class="tile"><b>${fmt(s.deepest)}</b><span>deepest level anyone reached</span></div>
+ <div class="tile"><b>${fmt(s.vrPlays)}</b><span>games started in VR</span></div></div>
+ <section><h2>Games played, last 14 days</h2>${bars(d14,k=>new Date(k+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</section>
+ <section><h2>Heroes picked</h2>${bars(s.heroes||{},k=>nm[k]||k,['barbarian','valkyrie','elf','wizard'])}</section>
+ <section><h2>How people play</h2>${bars(s.modes||{},k=>md[k]||k,['solo','couch','online'])}</section>
+ <section><h2>Games that got this deep</h2>${Object.keys(rm).length?bars(rm):'<p>No one past level 1 yet.</p>'}</section>
+ <p class="note">Counting since ${s.since?new Date(s.since).toLocaleDateString():'—'} · last game started ${s.last?new Date(s.last).toLocaleString():'—'}</p>
+ <form><button class="alt" type="button" id="re">Refresh</button><button class="alt" type="button" id="lo">Forget key on this device</button></form>`;
+ $('#out').hidden=false;$('#login').hidden=true;$('#re').onclick=()=>load(localStorage.getItem('sgvr_statkey'));$('#lo').onclick=()=>{localStorage.removeItem('sgvr_statkey');location.reload()}}
+async function load(key){$('#err').textContent='';try{const r=await fetch('/api/plays?key='+encodeURIComponent(key),{cache:'no-store'});
+ if(!r.ok){$('#err').textContent=await r.text();$('#login').hidden=false;$('#out').hidden=true;return}
+ localStorage.setItem('sgvr_statkey',key);show(await r.json())}catch(e){$('#err').textContent='Could not reach the counter. Is the site deployed on Netlify?'}}
+$('#f').onsubmit=e=>{e.preventDefault();load($('#k').value.trim())};
+const saved=localStorage.getItem('sgvr_statkey');if(saved)load(saved);
+</script></body></html>
