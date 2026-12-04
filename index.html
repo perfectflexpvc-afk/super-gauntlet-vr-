@@ -37,7 +37,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .bar.hp i{background:linear-gradient(#ff6a50,#a51e12)}
 .bar em{position:relative;font-style:normal;font-size:13px;padding-left:8px;line-height:17px;text-shadow:0 1px 2px #000;white-space:nowrap}
 .allies{font-size:13px;color:#e8d8bc;text-shadow:0 1px 3px #000;margin-bottom:3px}
-.inv{font-size:14px;text-shadow:0 1px 3px #000;color:#fbe6c0}
+.inv{font-size:clamp(17px,2.3vw,22px);font-weight:700;line-height:1.3;text-shadow:0 1px 3px #000,0 0 6px #000;color:#fbe6c0}
 .minilv{position:absolute;right:10px;top:146px;width:132px;text-align:center;font:800 15px Cinzel,serif;color:#ffd890;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}body.touching .minilv{top:108px;width:96px;font-size:12px}
 .mini{position:absolute;right:10px;top:10px;width:132px;height:132px;border:1px solid rgba(255,220,160,.35);background:rgba(0,0,0,.55);border-radius:8px;image-rendering:pixelated}
 .msg{position:absolute;left:8px;right:8px;top:24%;text-align:center;font:800 clamp(17px,2.6vw,28px)/1.2 Cinzel,serif;color:var(--gold);text-shadow:0 3px 10px #000;opacity:0;transition:opacity .3s}
@@ -220,7 +220,7 @@ body.safe .flash{background:#ffe9c8}
 <ul><li>On some levels you'll find the <b>angel princess</b> by her glowing pool. Step in to heal and refill your shield, and she powers up your weapon.</li>
 <li>From level 16 her room has a <b>portal to the Heavenly Market</b> in the clouds. Spend your gold on miracles: lighter, faster weapons, weapons that fly where you aim, carrying more potions and food, and <b>Soul Awakening</b> to bring fallen friends back to life.</li></ul>
 <h3>The heroes</h3>
-<div class="heroes"><div><b>Barbarian</b>: The most health. Throws huge battle axes. Power: Axe Slam kills everything around him.</div><div><b>Valkyrie</b>: Fast and tough. Throws knives (in VR, from both hands). Power: a spinning fan of blades.</div><div><b>Elf</b>: The fastest, with lightning arrows. A small shield that regrows, and his health heals slowly. Power: Dash.</div><div><b>Wizard</b>: Magic beams and a staff. Power: heals himself and friends. Kills refill his magic.</div></div>
+<div class="heroes"><div><b>Barbarian</b>: The most health. Throws huge battle axes. Power: Axe Slam kills everything around him.</div><div><b>Valkyrie</b>: Fast and tough. Throws knives (in VR, from both hands). Power: a spinning fan of blades.</div><div><b>Elf</b>: The fastest, with lightning arrows. A small shield that regrows, and his health heals slowly. Power: Glimmer, an orb that leaves a see-through copy of him for 6 seconds. Enemies go after it while it shoots them, and it can't be hurt.</div><div><b>Wizard</b>: Magic beams and a staff. Power: heals himself and friends. Kills refill his magic.</div></div>
 <h3>Tips for getting deep</h3>
 <ul><li>Kill generators before chasing monsters.</li><li>Don't waste potions on small groups.</li><li>Stick together: the Wizard heals, and with Soul Awakening you can revive each other.</li><li>Save gold for the Heavenly Market.</li><li>Playing alone? Set the other players to <b>Computer ally</b> on the hero select page.</li></ul>
 <h3>Controls</h3>
@@ -246,7 +246,7 @@ const HEROES={
   a1:'Axe Slam',a1cd:10,blurb:'Big, slow, leather and fur. Most health. Throws stunningly powerful double-bladed battle axes without end. His ground slam kills everything around him.'},
  elf:{name:'Elf',col:0x2f7a30,css:'#5cc95f',hp:500,speed:7.2,eye:1.55,rad:.55,rate:.16,sec:'shield',shield:220,torch:0xffd8a0,
   tiers:['Carved Ashwood Bow','Silverstring','Windrunner','Starsong','Moonfire Longbow'],tint:[0xffffff,0xf0f4ff,0xc8ffd8,0xc8e0ff,0xfff0c0],glow:[0,0,0x60ff90,0x80b8ff,0xffd070],
-  a1:'Dash',a1cd:1.3,blurb:'Twice as fast as the Barbarian, with lightning arrows from a carved bow. A small shield soaks hits and regrows, and his health heals slowly. Half the Barbarian’s health.'},
+  a1:'Glimmer',a1cd:12,blurb:'Twice as fast as the Barbarian, with lightning arrows from a carved bow. A small shield soaks hits and regrows, and his health heals slowly. Power: Glimmer, an orb that leaves a ghostly copy of him to draw enemies in and shoot them for 6 seconds.'},
  wizard:{name:'Wizard',col:0xd8dbe0,css:'#e3e9f0',hp:650,speed:4.6,eye:1.7,rad:.6,rate:.24,sec:'mana',torch:0xc8dcff,
   tiers:['Spark Bolt','Arc Lance','Frost Lightning','Prism Beam','Starfire'],tint:[0xbfe4ff,0xb88cff,0x7ff0ff,0xff8cf0,0xfff09a],glow:[0x9fd8ff,0xb88cff,0x7ff0ff,0xff8cf0,0xfff09a],
   a1:'Heal',a1cd:1.2,blurb:'Magic beams from his fingertips and a spiral staff to swing. Heals himself and nearby friends. His eternal bubble lets in only 1 enemy in 15. Kills refill his magic.'},
@@ -536,7 +536,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261202215536',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261203204410',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1050,6 +1050,34 @@ function bfs(dist,srcs){const W=G.W,H=G.H,g=G.g,q=G.q;dist.fill(65535);let h=0,t
  while(h<t){const k=q[h++],d=dist[k]+1,i=k%W,j=(k/W)|0;if(i>0&&g[k-1]===0&&dist[k-1]>d){dist[k-1]=d;q[t++]=k-1}if(i<W-1&&g[k+1]===0&&dist[k+1]>d){dist[k+1]=d;q[t++]=k+1}if(j>0&&g[k-W]===0&&dist[k-W]>d){dist[k-W]=d;q[t++]=k-W}if(j<H-1&&g[k+W]===0&&dist[k+W]>d){dist[k+W]=d;q[t++]=k+W}}}
 function computeFlow(){bfs(G.dist,players.filter(p=>p.alive));bfs(G.hdist,players.filter(p=>!p.ai&&p.alive))}
 function buildBuckets(){G.head.fill(-1);const E=G.enemies;for(let k=0;k<E.length&&k<G.nxt.length;k++){const e=E[k];if(e.dead)continue;const i=Math.floor(e.x/T),j=Math.floor(e.z/T);if(i<0||j<0||i>=G.W||j>=G.H)continue;const id=j*G.W+i;G.nxt[k]=G.head[id];G.head[id]=k}}
+// ---------- the Elf's Glimmer: an orb at his feet leaves a see-through copy of him for 6 seconds.
+// It never moves and can't be hurt; enemies that can see it go for it, and it shoots them with his arrows at his current tier.
+function glimmer(p){if(!G.clones)G.clones=[];G.clones=G.clones.filter(c=>c.p!==p);const f=fwd(p);
+ G.clones.push({glim:1,p,x:p.x+f.x*.9,z:p.z+f.z*.9,t:6.2,max:6.2,cool:.4,rot:p.yaw,tier:p.tier});p.spcAt=G.time;
+ burst(p.x+f.x*.9,.3,p.z+f.z*.9,0x9fffd0,30,4);ring(p.x+f.x*.9,p.z+f.z*.9,2.2,0x9fffd0);sfx('potion');pmsg(p,'Glimmer! Your ghostly copy holds this spot');rumble(p,120,.4)}
+function cloneTarget(e){if(!G.clones||!G.clones.length)return null;let best=null,bd=14;
+ for(const c of G.clones){const d=Math.hypot(c.x-e.x,c.z-e.z);if(d<bd&&los(e.x,e.z,c.x,c.z)){bd=d;best=c}}
+ if(!best)return null;const n=nearest(e);if(n&&n.d<bd*.45&&n.d<2.5)return null;return {p:best,d:bd}}
+function cloneTick(dt){if(!G.clones||!G.clones.length)return;
+ for(const c of G.clones){c.t-=dt;if((c.cool-=dt)>0)continue;let best=null,bd=24;
+  for(const e of G.enemies){if(e.dead||e.hidden||EDEF[e.type].egg)continue;const d=Math.hypot(e.x-c.x,e.z-c.z);if(d<bd&&los(c.x,c.z,e.x,e.z)){bd=d;best=e}}
+  if(!best){for(const g of G.gens){const d=Math.hypot(g.x-c.x,g.z-c.z);if(d<bd&&los(c.x,c.z,g.x,g.z)){bd=d;best=g}}}
+  if(!best){c.cool=.25;continue}
+  const t=c.tier,dx=(best.x-c.x)/bd,dz=(best.z-c.z)/bd,n=[1,1,2,3,5][t-1]||1,P=c.p;c.rot=Math.atan2(-dx,-dz);
+  for(let k=0;k<n;k++){const a=(k-(n-1)/2)*.09,cs=Math.cos(a),sn=Math.sin(a),vx=dx*cs-dz*sn,vz=dx*sn+dz*cs;
+   G.proj.push({kind:'arrow',x:c.x+vx*.6,y:1.45,z:c.z+vz*.6,vx:vx*46,vz:vz*46,vy:0,owner:P,hit:null,spin:0,tint:P.H.tint[t-1],glow:P.H.glow[t-1],tier:t,speed:46,dmg:1.3+t*.4,pierce:t>=4?1:0,life:.9,r:.5,knock:2,scale:1})}
+  c.cool=Math.max(.09,P.H.rate-.012*t)*1.15;sfx('arrow')}
+ G.clones=G.clones.filter(c=>c.t>0)}
+let GLTEX=null;const GLM=[];
+function cloneDraw(){const C=(G&&G.clones)||[];if(!GLTEX&&C.length){GLTEX=texLoader.load('sprites/elf.webp');GLTEX.repeat&&GLTEX.repeat.set(1/8,1)}
+ const cam=(players.find(p=>p.local)||players[0]||{}).cam;const cp=new THREE.Vector3();if(cam)cam.getWorldPosition(cp);
+ C.forEach((c,i)=>{let m=GLM[i];if(!m){const mat=new THREE.SpriteMaterial({map:GLTEX.clone?GLTEX.clone():GLTEX,color:0xa8ffe0,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false});mat.map.needsUpdate=true;
+   m=new THREE.Sprite(mat);m.scale.set(1.15,2.3,1);const g=new THREE.Mesh(new THREE.RingGeometry(.5,.75,32),new THREE.MeshBasicMaterial({color:0x9fffd0,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));g.rotation.x=-PI/2;g.position.y=-1.12;m.add(g);m.userData.ring=g;scene.add(m);GLM[i]=m}
+  if(m.material.map&&!m.material.map.image&&GLTEX.image){m.material.map.image=GLTEX.image;m.material.map.needsUpdate=true}
+  m.visible=true;m.position.set(c.x,1.15,c.z);const k=c.t<1?c.t:1,fl=.38+.14*Math.sin(G.time*23+i)+.06*Math.sin(G.time*61);m.material.opacity=fl*k;
+  const th=Math.atan2(cp.x-c.x,cp.z-c.z)-(c.rot+PI);let idx=Math.round(((th%TAU)+TAU)%TAU/(TAU/8))%8;if(m.material.map.offset)m.material.map.offset.x=idx/8;
+  m.userData.ring.material.opacity=.5*k;m.userData.ring.scale.setScalar(1+.12*Math.sin(G.time*6));if(Math.random()<.25)spark(c.x+rf(-.4,.4),rf(.2,2.2),c.z+rf(-.4,.4),0x9fffd0,.4)});
+ for(let i=C.length;i<GLM.length;i++)GLM[i].visible=false}
 function nearest(e){let best=null,bd=1e9;for(const p of players){if(!p.alive)continue;const d=(p.x-e.x)**2+(p.z-e.z)**2;if(d<bd){bd=d;best=p}}return best?{p:best,d:Math.sqrt(bd)}:null}
 function los(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/1.2);for(let k=1;k<n;k++){const x=x0+(x1-x0)*k/n,z=z0+(z1-z0)*k/n;if(blk(Math.floor(x/T),Math.floor(z/T)))return false}return true}
 function burst(x,y,z,col,n,sp){if(G.net==='host'&&n>=8&&G.fxq.length<14)G.fxq.push([0,Math.round(x*4),Math.round(y*4),Math.round(z*4),col,n]);for(let k=0;k<n&&G.parts.length<1300;k++){const a=Math.random()*TAU,s=rf(1,sp||5);G.parts.push({x,y,z,vx:Math.cos(a)*s,vy:rf(1,5),vz:Math.sin(a)*s,life:rf(.35,.9),c:col,g:k%2===0})}}
@@ -1142,7 +1170,7 @@ function doDash(p){if(!p.alive||(p.cdD||0)>0||p.dash>0)return;const m=Math.hypot
  p.dx=dx;p.dz=dz;p.dash=.22;p.dashSp=28*DASHK[p.hero];sfx('dash');p.cdD=p.hero==='elf'?1.8:2.4;rumble(p,60,.3)}
 function ability1(p){if(p.cd1>0)return;const H=p.H;
  if(p.hero==='barbarian'){const R=6.5+p.tier*.7;for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-p.x,e.z-p.z)<R){if(EDEF[e.type].boss)hurtEnemy(e,e.max*.025,p,undefined,undefined,0,true);else killEnemy(e,p)}for(const g of G.gens.slice())if(Math.hypot(g.x-p.x,g.z-p.z)<R)hurtGen(g,10,p);for(const c of G.chests.slice())if(Math.hypot(c.x-p.x,c.z-p.z)<R)openChest(c,p);breakAround(p.x,p.z,R*.6,99,p);ring(p.x,p.z,R,0xffb060);burst(p.x,.3,p.z,0xa08060,40,9);p.shake=.5;p.anim2=1;sfx('slam');rumble(p,350,1)}
- else if(p.hero==='elf'){const m=Math.hypot(p.mvx,p.mvz);const f=fwd(p);p.dx=m>.1?p.mvx/m:f.x;p.dz=m>.1?p.mvz/m:f.z;p.dash=.22;p.dashSp=28;sfx('dash')}
+ else if(p.hero==='elf'){glimmer(p)}
  else if(p.hero==='wizard'){if(p.mana<25){pmsg(p,'Need 25 magic to heal');return}p.mana-=25;for(const q of players){if(!q.alive||Math.hypot(q.x-p.x,q.z-p.z)>9)continue;q.hp=Math.min(q.max,q.hp+Math.max(60,Math.round(180*growth())));burst(q.x,1.2,q.z,0x60ff90,24,3);if(q!==p)pmsg(q,'Healed by the Wizard')}pmsg(p,'Heal!');sfx('heal');p.healAt=performance.now()}
  else{for(let k=0;k<16;k++)shoot(p,'knife',k/16*TAU,{speed:24+p.tier*4,dmg:2.5+p.tier*.6,pierce:1,life:.9,r:.55,knock:4,scale:1});p.anim=1;sfx('knife')}
  p.cd1=H.a1cd}
@@ -1219,15 +1247,16 @@ function syncPlayer(p,vr,dt){let sy=0;if(vr&&COMF.seat){const hy=p.cam.position.
  if(vr&&XR.right&&p.vm.root.parent!==XR.right){XR.right.add(p.vm.root);p.vm.root.position.set(-p.vm.hand[0],-p.vm.hand[1],-p.vm.hand[2]);setLayer(p.vm.root,0)}}
 function spawnFromGens(dt){if(G.transT>0)return;if(G.genFrz>0){G.genFrz-=dt;return}for(const g of G.gens){g.t-=dt;if(Math.random()<dt*4)G.parts.push({x:g.x+rf(-.4,.4),y:.7,z:g.z+rf(-.4,.4),vx:0,vy:rf(1,2.5),vz:0,life:rf(.5,1),c:EDEF[g.type].gen,g:true,ng:true});
  if(g.t>0)continue;g.t=g.rate*rf(.7,1.3);if(G.enemies.length>=G.cap)continue;const n=nearest(g);if(!n||n.d>(G.deathCalm?9:42))continue;const a=Math.random()*TAU;spawnEnemy(g.type,g.x+Math.cos(a)*1.5,g.z+Math.sin(a)*1.5)}}
-function updateEnemies(dt){const W=G.W,E=G.enemies,wiz=players.filter(p=>p.alive&&(p.hero==='wizard'||p.soulT>0)),kd=Math.pow(.02,dt);
+function updateEnemies(dt){cloneTick(dt);const W=G.W,E=G.enemies,wiz=players.filter(p=>p.alive&&(p.hero==='wizard'||p.soulT>0)),kd=Math.pow(.02,dt);
  for(let k=0;k<E.length;k++){const e=E[k];if(e.dead)continue;const D0=EDEF[e.type];if(D0.boss){bossAI(e,dt);continue}if(D0.egg){eggAI(e,dt);continue}if(e.frz>0){e.frz-=dt;if(e.frz<=0)e.stone=0;continue}if(D0.rat){ratAI(e,dt);continue}e.atk-=dt;e.stun-=dt;e.flash-=dt;
   if(e.kx||e.kz){e.x+=e.kx*dt;e.z+=e.kz*dt;e.kx*=kd;e.kz*=kd;if(Math.abs(e.kx)+Math.abs(e.kz)<.1)e.kx=e.kz=0}
   if(D0.water&&waterAI(e,dt))continue;
   if(D0.blink){e.blink-=dt;if(e.blink<=0){e.hidden=!e.hidden;e.blink=e.hidden?rf(1,1.6):rf(1.8,2.8);burst(e.x,1.4,e.z,0xc070ff,8,2)}}
-  const n=nearest(e);const ox=e.x,oz=e.z;
+  const n=cloneTarget(e)||nearest(e);const ox=e.x,oz=e.z;
   if(n&&e.stun<=0){let tx=n.p.x,tz=n.p.z,flee=false;
    if(D0.lob&&n.d<7)flee=true;
-   if(!flee&&!(D0.lob&&n.d<11&&los(e.x,e.z,n.p.x,n.p.z))){const ti=Math.floor(e.x/T),tj=Math.floor(e.z/T),id=tj*W+ti,d0=(ti>=0&&tj>=0&&ti<W&&tj<G.H)?G.dist[id]:65535;
+   if(n.p.glim){if(n.d>1.3){tx=n.p.x;tz=n.p.z}else{tx=e.x;tz=e.z}}
+   else if(!flee&&!(D0.lob&&n.d<11&&los(e.x,e.z,n.p.x,n.p.z))){const ti=Math.floor(e.x/T),tj=Math.floor(e.z/T),id=tj*W+ti,d0=(ti>=0&&tj>=0&&ti<W&&tj<G.H)?G.dist[id]:65535;
     if(d0>1&&d0<65535){let best=d0,bi=-1,bj=-1;for(const [a,b] of N8){const ni=ti+a,nj=tj+b;if(blk(ni,nj))continue;if(a&&b&&(blk(ti+a,tj)||blk(ti,tj+b)))continue;const v=G.dist[nj*W+ni];if(v<best){best=v;bi=ni;bj=nj}}if(bi>=0){tx=bi*T+T/2+rf(-.8,.8);tz=bj*T+T/2+rf(-.8,.8)}}
     else if(d0===65535){tx=e.x;tz=e.z}}
    else if(!flee){tx=e.x;tz=e.z}
@@ -1239,7 +1268,7 @@ function updateEnemies(dt){const W=G.W,E=G.enemies,wiz=players.filter(p=>p.alive
   const i=Math.floor(e.x/T),j=Math.floor(e.z/T);if(i>=0&&j>=0&&i<W&&j<G.H){for(let o=G.head[j*W+i];o>=0;o=G.nxt[o]){if(o===k)continue;const f=E[o];if(!f||f.dead)continue;const dx=e.x-f.x,dz2=e.z-f.z,d2=dx*dx+dz2*dz2;if(d2<.72&&d2>1e-6){const d=Math.sqrt(d2),pu=(.85-d)*.5;e.x+=dx/d*pu;e.z+=dz2/d*pu}}}
   collide(e,D0.r);
   if(G.wet&&e.type==='spiderling'&&wetAt(e.x,e.z)&&!wetAt(ox,oz)){e.x=ox;e.z=oz}
-  if(!e.pass&&!D0.death)for(const w of wiz){const R=w.hero==='wizard'?3.6:2.4,dx=e.x-w.x,dz2=e.z-w.z,d=Math.hypot(dx,dz2);if(w.hero==='wizard'&&w.soulT>0&&d<R+.5&&G.net!=='client'){killEnemy(e,w);break}if(d<R&&d>1e-4){e.x=w.x+dx/d*R;e.z=w.z+dz2/d*R;collide(e,D0.r)}}
+  if(!D0.death)for(const w of wiz){const R=w.hero==='wizard'?3.6:2.4,dx=e.x-w.x,dz2=e.z-w.z,d=Math.hypot(dx,dz2);if(w.hero==='wizard'&&w.soulT>0&&d<R+.5&&G.net!=='client'){killEnemy(e,w);break}if(e.pass)continue;if(d<R&&d>1e-4){e.x=w.x+dx/d*R;e.z=w.z+dz2/d*R;collide(e,D0.r)}}
   if(e.dead)continue;
   e.moving+=((Math.hypot(e.x-ox,e.z-oz)>dt*.5?1:0)-e.moving)*Math.min(1,dt*8);
   if(!(D0.water&&(e.hidden||G.time-(e.riseAt||-9)<1)))for(const p of players){if(!p.alive)continue;if(G.wet&&e.type==='spiderling'&&wetAt(p.x,p.z))continue;const dx=e.x-p.x,dz2=e.z-p.z,d=Math.hypot(dx,dz2),m=p.H.rad+D0.r;if(d>=m)continue;
@@ -1291,7 +1320,7 @@ function update(dt){
  for(const p of players)updatePlayer(p,dt);heroSpace();
  spawnFromGens(dt);updateEnemies(dt);updateProj(dt);updateParts(dt);animItems(dt);
  G.enemies=G.enemies.filter(e=>!e.dead);G.proj=G.proj.filter(b=>!b.dead);G.eproj=G.eproj.filter(b=>!b.dead);G.rocks=G.rocks.filter(r=>!r.dead);if(G.items.length>40)G.items=G.items.filter(i=>!i.gone);
- G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);
+ G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);cloneDraw();
  const hs=players.filter(p=>!p.ai);if(!G.over&&hs.length&&hs.every(p=>!p.alive))gameOver();
 }
 const ITEMGLOW={potion:[.25,.45,1],key:[.9,.7,.25],treasure:[.9,.7,.2],charm:[1,.3,.6],food:[.5,.3,.1]};
@@ -1430,6 +1459,7 @@ function hostSnap(){const rem=players.filter(p=>p.net&&p.alive);let E=G.enemies.
   D:[...G.doorMesh.keys()].map(k=>k.toString(36)).join(','),K:[...G.crack.keys()].map(k=>k.toString(36)).join(','),F:G.fxq.splice(0,14)};
  while(JSON.stringify(s).length>3900&&E.length>20){E=E.slice(0,Math.floor(E.length*.8));s.E=pack(E,packE)}
  {const R=[];E.forEach((e,i)=>{if(e.type==='ratbat')R.push([i,Math.round((e.y||0)*10),Math.max(0,RATST.indexOf(e.st))])});if(R.length)s.Ry=R}
+ if(G.clones&&G.clones.length)s.Gl=G.clones.map(c=>[Math.round(c.x*10),Math.round(c.z*10),Math.round(c.t*10),Math.round(c.rot*100),c.tier]);
  return s}
 function removePlayer(p){scene.remove(p.dolly);scene.remove(p.body.root);scene.remove(p.light);if(p.bubble)scene.remove(p.bubble);players=players.filter(q=>q!==p)}
 function advertise(){if(!NET.room)return;try{const r=NET.room.presence({host:NET.mode==='host'&&G&&!G.demo&&!G.over?{code:NET.code,dv:DEV,lv:G.level,n:players.length,vis:NET.vis,lan:LAN.h}:null});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
@@ -1473,6 +1503,7 @@ function applySnap(s){if(!s||typeof s!=='object')return;
  for(const q of players.slice())if(q.puppet&&!seen.has(q.netId))removePlayer(q);
  const NE=unpack(s.E,v=>({x:(v>>>21)/8,z:((v>>>10)&2047)/8,rot:((v>>>6)&15)/16*TAU,type:ET[(v>>>2)&15]||'ghost',flash:v&2?.1:0,hidden:!!(v&1)}));
  const old=G.enemies;G.enemies=NE.map((n,i)=>{const o=old[i];if(o&&o.type===n.type&&Math.hypot(o.x-n.x,o.z-n.z)<3){o.tx=n.x;o.tz=n.z;o.rot=n.rot;o.flash=n.flash;if(o.hidden&&!n.hidden&&EDEF[o.type].water)surface(o);o.hidden=n.hidden;return o}return Object.assign(n,{tx:n.x,tz:n.z,ph:Math.random()*6,moving:0})});
+ G.clones=(Array.isArray(s.Gl)?s.Gl:[]).map(g=>({glim:1,x:g[0]/10,z:g[1]/10,t:g[2]/10,rot:g[3]/100,tier:g[4]}));
  for(const r of Array.isArray(s.Ry)?s.Ry:[]){const e=G.enemies[r[0]];if(e&&e.type==='ratbat'){e.ty=r[1]/10;e.st=RATST[r[2]]||'crawl';if(e.y===undefined)e.y=e.ty}}
  G.proj=unpack(s.J,v=>{const k=(v>>>7)&7,d=((v>>>1)&63)/64*TAU,kind=PK[k];return{kind:kind.replace('5',''),tier:kind.endsWith('5')?5:(v&1?3:1),x:(v>>>21)/8,z:((v>>>10)&2047)/8,y:k===7?1.6:1.25,vx:Math.sin(d)*PSPD[k],vz:Math.cos(d)*PSPD[k],spin:Math.random()*6,scale:1.2,tint:k===5?0xbfe4ff:0xffffff,glow:v&1?0x9fe8ff:0}});if(typeof s.Jy==='string')G.proj.forEach((b,i)=>{const c=s.Jy.charCodeAt(i);if(c>=48)b.y=(c-48)/10});
  const NI=unpack(s.I,v=>({x:(v>>>21)/8,z:((v>>>10)&2047)/8,type:IT[v&7]||'treasure'}));
@@ -1490,7 +1521,7 @@ function applySnap(s){if(!s||typeof s!=='object')return;
 function showOver(t,sub){$('#vrReady').hidden=true;if(renderer.xr.isPresenting){try{renderer.xr.getSession().end()}catch(e){}}$('#over h2').textContent=t;$('#overSub').textContent=sub;$('#finalScores').innerHTML=players.map(p=>`<tr><td style="color:${p.H.css}">${p.H.name}${p.ai?' (ally)':''} · ${esc(p.H.tiers[p.tier-1])}</td><td>${p.score.toLocaleString()} gold · ${p.kills} foes</td></tr>`).join('');$('#over').hidden=false;$('#againBtn').focus()}
 function clientLocal(p,inp,dt){if(inp.fire&&!p.netFire)NET.cnt.fc=(NET.cnt.fc|0)+1;p.netFire=inp.fire;p.netFire2=!!inp.fire2;if(inp.fire2&&(p.cool2||0)<=0&&valkDual(p)){p.animL=1;p.cool2=Math.max(.14,.32-p.tier*.035);sfx('knife')}
  if(inp.fire&&p.cool<=0&&!(p.hero==='wizard'&&p.mana<2)){p.anim=1;p.cool=p.H.rate*(p.buff==='haste'&&p.buffT>0?.62:1);if(p.hero==='elf')p.draw=0;sfx({barbarian:'axe',elf:'arrow',wizard:'magic',valkyrie:'knife'}[p.hero])}
- if(inp.a1){NET.cnt.a1++;if(p.cd1<=0){if(p.hero==='elf'){const m=Math.hypot(p.mvx,p.mvz),f=fwd(p);p.dx=m>.1?p.mvx/m:f.x;p.dz=m>.1?p.mvz/m:f.z;p.dash=.22;p.dashSp=28;sfx('dash')}if(p.hero==='barbarian'){p.shake=.5;rumble(p,350,1)}if(p.hero==='valkyrie'){p.anim=1;p.spcAt=G.time}if(p.hero==='wizard'&&p.mana>=25)p.healAt=performance.now()}}
+ if(inp.a1){NET.cnt.a1++;if(p.cd1<=0){if(p.hero==='elf'){p.spcAt=G.time;sfx('potion')}if(p.hero==='barbarian'){p.shake=.5;rumble(p,350,1)}if(p.hero==='valkyrie'){p.anim=1;p.spcAt=G.time}if(p.hero==='wizard'&&p.mana>=25)p.healAt=performance.now()}}
  if(inp.a2){NET.cnt.a2++;if(p.hero==='wizard'){p.anim2=1;p.staffAt=performance.now();sfx('swing')}}
  if(inp.pot)NET.cnt.pt++;if(inp.eat)NET.cnt.ea++;
  if(p.hp<p.max*.1&&G.time>p.nextDie){p.nextDie=G.time+20;p.nextWarn=G.time+10;say(p.H.name+' is about to die!',true)}else if(p.hp<p.max*.25&&G.time>p.nextWarn){p.nextWarn=G.time+25;say(p.H.name+' needs food, badly!',true)}}
@@ -1507,7 +1538,7 @@ function clientUpdate(dt){const nr=NET.nr;let hp=null;
  for(const p of players){if(p.puppet){const k=Math.min(1,dt*12);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;syncPlayer(p,false,dt)}else updatePlayer(p,dt)}heroSpace();
  for(const e of G.enemies){if(e.tx===undefined)continue;const k=Math.min(1,dt*14),ox=e.x,oz=e.z;if(e.ty!==undefined)e.y+=(e.ty-e.y)*k;e.x+=(e.tx-e.x)*k;e.z+=(e.tz-e.z)*k;e.moving+=((Math.hypot(e.x-ox,e.z-oz)>dt*.4?1:0)-e.moving)*Math.min(1,dt*6)}
  for(const b of G.proj){b.x+=b.vx*dt;b.z+=b.vz*dt;b.spin+=dt*16}
- updateParts(dt);animItems(dt);G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);
+ updateParts(dt);animItems(dt);G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);cloneDraw();
  const tmr=$('#timer');if(G.treasure){tmr.hidden=false;tmr.textContent=G.timer+'s'}else tmr.hidden=true;
 }
 function lobbyHosts(peers){return peers.filter(p=>!p.sameTab&&p.presence&&p.presence.host&&typeof p.presence.host.code==='string'&&/^g[a-z0-9]{1,12}$/.test(p.presence.host.code)).map(p=>p.presence.host)
@@ -1930,6 +1961,7 @@ function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;if(H.state!==2){h3dLoad(
  if(alive){if(p.anim>R.la+.3){if(H.atk==='throw'){R.throwN++;h3dPlay(R,R.throwN%2?'throwA':'throwB',(R.throwN%2?C.throwA.dur:C.throwB.dur)/.62,mv)}else{R.shootEnd=G.time+.5;if(R.act!=='shoot')h3dPlay(R,'shoot',1.25,mv)}}
   if(H.spec==='slam'&&p.anim2>R.la2+.3)h3dPlay(R,'slam',1.35,false);
   if(H.spec==='dash'&&p.dash>0&&!(R.ld>0))h3dPlay(R,'dash',1.1,false);
+  if(p.hero==='elf'&&p.spcAt&&p.spcAt!==R.lsp&&G.time-p.spcAt<.6){R.lsp=p.spcAt;if(C&&C.greet)h3dPlay(R,'greet',1.6,mv)}
   if(p.hurt>R.lh+.3&&(!R.act||/^hit/.test(R.act)))h3dPlay(R,['hit1','hit2','hit3'][Math.floor(Math.random()*3)],1.4,mv)}
  R.la=p.anim;R.la2=p.anim2;R.lh=p.hurt;R.ld=p.dash;
  // what he's doing underneath
@@ -2040,18 +2072,17 @@ function makePortal(x,z,nx,nz,sky,par){const grp=new THREE.Group();grp.position.
  const door=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.46),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.06,side:THREE.DoubleSide,fog:!sky}));door.position.y=1.73;
  sprTex('portal',t=>{door.material.map=t;door.material.needsUpdate=true});
  const l=new THREE.PointLight(0xffe2a0,1.5,14,2);l.position.set(0,1.8,.8);grp.add(glow,door,l);(par||G.lg).add(grp);return{x,z,nx,nz,glow,light:l,grp}}
-let SKYTEX=null,CLOUDTEX=null,PUFFTEX=null;
+let SKYTEX=null,CLOUDTEX=null,CLOUDFL=null,PUFFTEX=null;
 function puffTex(){if(PUFFTEX)return PUFFTEX;const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.clearRect(0,0,256,160);
  for(let i=0;i<26;i++){const px=40+Math.random()*176,py=70+Math.random()*60-(Math.abs(px-128)<50?30:0),r=22+Math.random()*30,gr=x.createRadialGradient(px,py,2,px,py,r);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(246,250,255,.95)');gr.addColorStop(1,'rgba(225,236,250,0)');x.fillStyle=gr;x.beginPath();x.arc(px,py,r,0,TAU);x.fill()}
  return PUFFTEX=new THREE.CanvasTexture(c)}
 function signTex(title,lines){const c=document.createElement('canvas');c.width=640;c.height=320;const x=c.getContext('2d');x.fillStyle='rgba(255,250,236,.92)';x.fillRect(0,0,640,320);x.strokeStyle='#d8a838';x.lineWidth=10;x.strokeRect(5,5,630,310);
  x.textAlign='center';x.fillStyle='#8a5a08';x.font='bold 50px serif';x.fillText(title,320,70);x.fillStyle='#3a2a10';x.font='30px sans-serif';lines.forEach((t,i)=>x.fillText(t,320,128+i*44));x.fillStyle='#a06a10';x.font='italic 26px serif';x.fillText('Stand in the light to buy',320,296);return new THREE.CanvasTexture(c)}
 function makeMarket(L){const M=L.market,lg=G.lg,cx=M.cx*T,z0=M.y0*T,z1=(M.y0+M.h)*T,mz=(z0+z1)/2;
- if(!SKYTEX){SKYTEX=texLoader.load('sprites/sky_pano.jpg');SKYTEX.wrapS=THREE.MirroredRepeatWrapping||THREE.RepeatWrapping;if(SKYTEX.repeat)SKYTEX.repeat.set(4,1);CLOUDTEX=texLoader.load('sprites/cloud_floor.jpg');CLOUDTEX.wrapS=CLOUDTEX.wrapT=THREE.MirroredRepeatWrapping||THREE.RepeatWrapping}
+ if(!SKYTEX){SKYTEX=texLoader.load('sprites/sky_pano.jpg');SKYTEX.wrapS=THREE.MirroredRepeatWrapping||THREE.RepeatWrapping;if(SKYTEX.repeat)SKYTEX.repeat.set(4,1);CLOUDTEX=texLoader.load('sprites/cloud_floor.jpg');CLOUDTEX.wrapS=CLOUDTEX.wrapT=THREE.MirroredRepeatWrapping||THREE.RepeatWrapping;CLOUDFL=texLoader.load('sprites/cloud_floor.jpg');CLOUDFL.wrapS=CLOUDFL.wrapT=THREE.MirroredRepeatWrapping||THREE.RepeatWrapping;if(CLOUDFL.repeat)CLOUDFL.repeat.set(3,3)}
  const mg=new THREE.Group();lg.add(mg);
  const sky=new THREE.Mesh(new THREE.CylinderGeometry(50,50,43,48,1,true),new THREE.MeshBasicMaterial({map:SKYTEX,side:THREE.DoubleSide,fog:false}));sky.position.set(cx,-1.1,mz);mg.add(sky);
- const cf=CLOUDTEX.clone?CLOUDTEX.clone():CLOUDTEX;if(cf.repeat)cf.repeat.set(3,3);cf.needsUpdate=true;
- const fl=new THREE.Mesh(new THREE.PlaneGeometry(M.w*T+8,M.h*T+8),new THREE.MeshBasicMaterial({map:cf,color:0xf4f8ff,fog:false}));fl.rotation.x=-PI/2;fl.position.set(cx,.01,mz);mg.add(fl);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(M.w*T+8,M.h*T+8),new THREE.MeshBasicMaterial({map:CLOUDFL,color:0xf4f8ff,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));fl.rotation.x=-PI/2;fl.position.set(cx,.03,mz);fl.renderOrder=1;mg.add(fl);
  const sea=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshBasicMaterial({map:CLOUDTEX,color:0xe8f0fc,fog:false}));if(CLOUDTEX.repeat)CLOUDTEX.repeat.set(5,5);sea.rotation.x=-PI/2;sea.position.set(cx,-.9,mz);mg.add(sea);
  // soft cloud banks around the edge of the walkway, and more drifting out on the sea of cloud
  const puffs=[];const pt=puffTex();const puff=(x,z,w,y)=>{const m=tsBill(w,w*.62);m.material.uniforms.map.value=pt;m.material.fog=false;m.position.set(x,y,z);mg.add(m);puffs.push(m)};
