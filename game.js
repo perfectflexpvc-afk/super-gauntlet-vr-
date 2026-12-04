@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261204151607',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261204152232',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -695,7 +695,7 @@ const FPSET={barbarian:(t,p)=>({idle:t>=5?(p.cd1>0?'barb_skull':'barb_skull_smok
  wizard:t=>({idle:t>=3?'wiz_L_glow':'wiz_L_idle',fire:'wiz_L_glow',at:.3,filter:'',staff:t>=3?'wiz_S_glow':'wiz_S_idle',staffFire:'wiz_S_glow'})};
 const FPL={elf:{h:1,dy:0},barbarian:{h:1.04,dy:.3,dx:.2,vdx:.05},valkyrie:{h:.76,dy:.17},wizard:{h:1,dy:0}};
 let FP_OK=true;{let left=0;for(const n of ['barb_hold_iron','barb_rune','barb_rune_ghost','barb_skull','barb_skull_smoke','barb_skull_ghost','valk_empty','vr_hand_r','vr_staff_l','vr_sleeve_r','vr_sleeve_l','wiz_L_idle','wiz_L_glow','wiz_S_idle','wiz_S_glow','barb_hold','barb_hold_skull','barb_throw','barb_throw_skull','elf_draw','elf_draw_magic','elf_release','elf_release_magic','valk_hold','valk_hold_glow','valk_hold_spirit','valk_throw','wiz_idle','wiz_glow']){const im=new Image();left++;im.onerror=()=>{FP_OK=false};im.src=V('fp/'+n+'.webp')}}
-function fpTick(){for(const p of humans()){const e=p.el;if(!e||!e.fp)continue;const vr=renderer.xr.isPresenting&&p.i===0;const show=FP_OK&&p.alive&&!vr;e.fpw.style.display=show?'':'none';if(!show)continue;
+function fpTick(){for(const p of humans()){const e=p.el;if(!e||!e.fp)continue;const vr=renderer.xr.isPresenting&&p.i===0;const show=FP_OK&&p.alive&&!vr&&!xbFP(p,vr);if(vr)xbFP(p,vr);e.fpw.style.display=show?'':'none';if(!show)continue;
  const S=FPSET[p.hero](p.tier,p),firing=p.anim>S.at,src='fp/'+(firing?S.fire:S.fire2&&p.anim>S.at2?S.fire2:S.idle)+'.webp';if(e.fpSrc!==src){e.fpSrc=src;e.fp.src=V(src)}
  const kick=firing?18:p.anim*10,swing=p.hero==='wizard'?-Math.sin(p.anim2*PI)*12:p.hero==='barbarian'?-Math.sin(p.anim2*PI)*8:0,glow=p.hero==='wizard'&&firing&&!SAFE.on?' brightness(1.35)':'';
  const L=FPL[p.hero],ph=e.root.clientHeight||innerHeight,pw=e.root.clientWidth||innerWidth,wz=e.wzb;if(!wz)e.fp.style.height=(L.h*100)+'%';
@@ -979,6 +979,7 @@ function fireLeft(p){const t=p.tier,haste=(p.buff==='haste'&&p.buffT>0?.62:1)*(p
  p.cool2=Math.max(.14,.32-t*.035)*haste;p.animL=1;sfx('knife')}
 function fire(p){const t=p.tier,haste=(p.buff==='haste'&&p.buffT>0?.62:1)*(p.holy?.8:1);
  if(p.hero==='barbarian'){const o={speed:17+t*2,dmg:7+t*3,pierce:t,life:1.6+t*.15,r:.75+t*.08,knock:9,stun:.7,scale:1+t*.1};shoot(p,'axe',0,o);if(t>=5){shoot(p,'axe',.12,Object.assign({},o));shoot(p,'axe',-.12,Object.assign({},o))}p.cool=p.H.rate*haste;sfx('axe')}
+ else if(p.hero==='elf'&&p.xbow){const n=[1,1,2,3,5][t-1];for(let k=0;k<n;k++)shoot(p,'arrow',(k-(n-1)/2)*.07,{speed:54,dmg:(1.3+t*.4)*2,pierce:99,life:1,r:.55,knock:3,scale:1.35,tint:0xffd24a,glow:0xffe890});p.cool=Math.max(.09,p.H.rate-.012*t)*1.3*haste;p.draw=0;sfx('arrow');sfx('clang')}
  else if(p.hero==='elf'){const n=[1,1,2,3,5][t-1];for(let k=0;k<n;k++)shoot(p,'arrow',(k-(n-1)/2)*.09,{speed:46,dmg:1.3+t*.4,pierce:t>=4?1:0,life:.9,r:.5,knock:2,scale:1});p.cool=Math.max(.09,p.H.rate-.012*t)*haste;p.draw=0;sfx('arrow')}
  else if(p.hero==='wizard'){if(p.mana<2){pmsg(p,'Out of magic: swing the staff to win it back');p.cool=.5;return}p.mana-=2;const n=[1,2,3,3,5][t-1],pi=[0,0,1,3,4][t-1];for(let k=0;k<n;k++)shoot(p,'bolt',(k-(n-1)/2)*.07,{speed:36,dmg:1.6+t*.45,pierce:pi,life:.9,r:.5+t*.05,knock:1.5,scale:1+t*.15});p.cool=p.H.rate*haste;sfx('magic')}
  else{const n=valkDual(p)?(t>=5?2:1):t>=5?3:t>=3?2:1,spd=22+t*5;for(let k=0;k<n;k++)shoot(p,'knife',(k-(n-1)/2)*.08,{speed:spd,dmg:2+t*.6,pierce:t>=4?1:0,life:(16+t*7)/spd,r:.55,knock:3,scale:1});p.cool=Math.max(.14,.32-t*.035)*haste;sfx('knife')}
@@ -1283,7 +1284,7 @@ function hostSnap(){const rem=players.filter(p=>p.net&&p.alive);let E=G.enemies.
  for(const f of G.eproj)if(!f.dead&&J.length<260)J.push([6,f.x,f.z,Math.atan2(f.vx,f.vz),0,1.5]);for(const r of G.rocks)if(!r.dead&&J.length<280)J.push([7,r.x,r.z,Math.atan2(r.vx,r.vz),0,r.y]);
  const pj=o=>q11(o[1])<<21|q11(o[2])<<10|o[0]<<7|angQ(o[3],64)<<1|(o[4]?1:0);
  const s={v:1,mk:G.mktGo|0,fh:G.flood?Math.round(G.flood.h*100):0,ps:G.paused?1:0,t:++G.tick,sd:G.seed,lv:G.level,tr:G.treasure?1:0,tm:Math.max(0,Math.ceil(G.timer||0)),ov:G.over?1:0,fl:Math.round(G.flash*10),
-  P:players.map(p=>[p.netId,p.hero,Math.round(p.x*10),Math.round(p.z*10),Math.round(p.yaw*100),Math.max(0,Math.ceil(p.hp)),Math.ceil(p.shield),Math.floor(p.mana),p.keys,p.potions,p.pouch,p.score,p.tier,p.alive?1:0,Math.round(p.anim*10),Math.round(Math.max(0,p.cd1)*10),p.buffT>0?['might','haste','ward'].indexOf(p.buff)+1:0,Math.ceil(Math.max(0,p.buffT)),p.kills,p.moving>.5?1:0,Math.round((p.spawn?p.spawn.x:p.x)*10),Math.round((p.spawn?p.spawn.z:p.z)*10),p.ai?1:0,Math.round((p.pfz||0)*10),p.carry|0,p.aim3d?1:0,p.charms|0,Math.round(Math.max(0,.9-(G.time-(p.spcAt||-9)))*10),p.holy?1:0,p.soul?1:0,Math.ceil(Math.max(0,p.soulT||0)),Math.round((p.scar||0)*1000)]),
+  P:players.map(p=>[p.netId,p.hero,Math.round(p.x*10),Math.round(p.z*10),Math.round(p.yaw*100),Math.max(0,Math.ceil(p.hp)),Math.ceil(p.shield),Math.floor(p.mana),p.keys,p.potions,p.pouch,p.score,p.tier,p.alive?1:0,Math.round(p.anim*10),Math.round(Math.max(0,p.cd1)*10),p.buffT>0?['might','haste','ward'].indexOf(p.buff)+1:0,Math.ceil(Math.max(0,p.buffT)),p.kills,p.moving>.5?1:0,Math.round((p.spawn?p.spawn.x:p.x)*10),Math.round((p.spawn?p.spawn.z:p.z)*10),p.ai?1:0,Math.round((p.pfz||0)*10),p.carry|0,p.aim3d?1:0,p.charms|0,Math.round(Math.max(0,.9-(G.time-(p.spcAt||-9)))*10),p.holy?1:0,p.soul?1:0,Math.ceil(Math.max(0,p.soulT||0)),Math.round((p.scar||0)*1000),p.xbow?1:0]),
   E:pack(E,packE),J:pack(J,pj),Jy:J.map(o=>String.fromCharCode(48+clamp(Math.round((o[5]||1.25)*10),0,70))).join(''),I:pack(G.items.filter(i=>!i.gone).slice(0,90),i=>q11(i.x)<<21|q11(i.z)<<10|Math.max(0,IT.indexOf(i.type))),
   Gn:G.gens.map(g=>g.id+'.'+Math.round(clamp(g.hp/g.max,0,1)*9)).join(','),C:G.chests.map(c=>c.id).join(','),
   B:G.boss&&!G.boss.dead&&G.tsAwake?[['idle','wind','slam','orbturn','orb','lay','roar','vanish','appear','throwwind','catch'].indexOf(G.boss.bs),Math.round(G.boss.hp/G.boss.max*1000),Math.round((G.boss.fade===undefined?1:G.boss.fade)*100),Math.round(Math.min(G.boss.bt,9)*100)]:0,
@@ -1321,7 +1322,7 @@ function syncStats(p,a){const hp=a[5];if(a[8]>p.keys||a[9]>p.potions||a[10]>p.po
  if(a[8]>p.keys)pmsg(p,'Key: opens doors and golden chests');if(a[9]>p.potions)pmsg(p,'Potion');if(a[10]>p.pouch)pmsg(p,'Food stored for later');if(a[11]>p.score)sfx('gold');
  if(a[12]>p.tier&&a[12]<=5){p.tier=a[12];p.vm.setTier(p.tier);pmsg(p,'Upgraded: '+p.H.tiers[p.tier-1]+'!');sfx('up')}
  {const fz=(a[23]|0)/10;if(fz>(p.pfz||0)+.5){p.pfz=fz;pmsg(p,'Frozen solid by his orb! 4 seconds');rumble(p,600,.9)}}
- if((a[24]|0)>(p.carry|0)){pmsg(p,'Your satchel grows: carry '+['double','triple','unlimited'][(a[24]|0)-1]+' potions, charms and food');sfx('up')}if(a[25]&&!p.aim3d){pmsg(p,'True Flight: your weapons now fly wherever you aim');sfx('up')}if(a[28]&&!p.holy){pmsg(p,'Weapons of Light: faster, harder hitting weapons');sfx('up')}if(a[29]&&!p.soul){pmsg(p,'Soul Awakening: stand where a friend fell and hold Power');sfx('up')}if((a[30]|0)>(p.soulT||0)+2){pmsg(p,'A friend called your soul back!');sfx('up')}{const sc=(a[31]|0)/1000;if(sc!==(p.scar||0)){p.scar=sc;p.scarLv=G.level;p.max=Math.max(1,Math.round(p.H.hp*(growth()-sc)));p.smax=p.smax}}p.holy=!!a[28];p.soul=!!a[29];p.soulT=a[30]|0;p.carry=a[24]|0;p.aim3d=!!a[25];p.charms=a[26]|0;
+ if((a[24]|0)>(p.carry|0)){pmsg(p,'Your satchel grows: carry '+['double','triple','unlimited'][(a[24]|0)-1]+' potions, charms and food');sfx('up')}if(a[25]&&!p.aim3d){pmsg(p,'True Flight: your weapons now fly wherever you aim');sfx('up')}if(a[28]&&!p.holy){pmsg(p,'Weapons of Light: faster, harder hitting weapons');sfx('up')}if(a[29]&&!p.soul){pmsg(p,'Soul Awakening: stand where a friend fell and hold Power');sfx('up')}if((a[30]|0)>(p.soulT||0)+2){pmsg(p,'A friend called your soul back!');sfx('up')}{const sc=(a[31]|0)/1000;if(sc!==(p.scar||0)){p.scar=sc;p.scarLv=G.level;p.max=Math.max(1,Math.round(p.H.hp*(growth()-sc)));p.smax=p.smax}}if(a[32]&&!p.xbow){pmsg(p,'The Heavenly Crossbow is yours');sfx('up')}p.xbow=!!a[32];p.holy=!!a[28];p.soul=!!a[29];p.soulT=a[30]|0;p.carry=a[24]|0;p.aim3d=!!a[25];p.charms=a[26]|0;
  const was=p.alive;if(was&&!a[13]){p.deadX=p.x;p.deadZ=p.z;p.deadAt=G.time}p.hp=hp;p.shield=a[6];p.mana=a[7];p.keys=a[8];p.potions=a[9];p.pouch=a[10];p.score=a[11];p.alive=!!a[13];p.cd1=a[15]/10;p.buff=[null,'might','haste','ward'][a[16]]||null;p.buffT=a[17];p.kills=a[18];
  if(was&&!p.alive){say(p.H.name+' has fallen',true);rumble(p,500,1)}if(!was&&p.alive)p.body.root.visible=!renderer.xr.isPresenting}
 function applySnap(s){if(!s||typeof s!=='object')return;
@@ -1332,7 +1333,7 @@ function applySnap(s){if(!s||typeof s!=='object')return;
  for(const a of Array.isArray(s.P)?s.P:[]){if(!Array.isArray(a)||!HEROES[a[1]])continue;seen.add(a[0]);
   if(a[0]===NET.myId){syncStats(players[0],a);continue}
   let q=players.find(x=>x.puppet&&x.netId===a[0]);if(!q){const used=new Set(players.map(x=>x.i));let i=0;while(used.has(i))i++;if(i>3)continue;q=makePlayer(a[1],'puppet',i);q.netId=a[0];applyGrowth(q,true);q.grown=true;q.x=a[2]/10;q.z=a[3]/10;players.push(q);applyQuality()}
-  q.tx=a[2]/10;q.tz=a[3]/10;q.yaw=a[4]/100;q.hp=a[5];q.anim=a[14]/10;q.moving=a[19];q.tier=a[12];q.ai=!!a[22];q.holy=!!a[28];q.soul=!!a[29];q.soulT=a[30]|0;const wasA=q.alive!==false;q.alive=!!a[13];if(wasA&&!q.alive){q.deadAt=G.time;q.deadX=a[2]/10;q.deadZ=a[3]/10}if((a[27]|0)>0&&!(G.time-(q.spcAt||-9)<.9))q.spcAt=G.time-(.9-a[27]/10);q.body.root.visible=q.alive||(q.hero==='valkyrie'&&G.time-(q.deadAt||-99)<5)}
+  q.tx=a[2]/10;q.tz=a[3]/10;q.yaw=a[4]/100;q.hp=a[5];q.anim=a[14]/10;q.moving=a[19];q.tier=a[12];q.ai=!!a[22];q.xbow=!!a[32];q.holy=!!a[28];q.soul=!!a[29];q.soulT=a[30]|0;const wasA=q.alive!==false;q.alive=!!a[13];if(wasA&&!q.alive){q.deadAt=G.time;q.deadX=a[2]/10;q.deadZ=a[3]/10}if((a[27]|0)>0&&!(G.time-(q.spcAt||-9)<.9))q.spcAt=G.time-(.9-a[27]/10);q.body.root.visible=q.alive||(q.hero==='valkyrie'&&G.time-(q.deadAt||-99)<5)}
  for(const q of players.slice())if(q.puppet&&!seen.has(q.netId))removePlayer(q);
  const NE=unpack(s.E,v=>({x:(v>>>21)/8,z:((v>>>10)&2047)/8,rot:((v>>>6)&15)/16*TAU,type:ET[(v>>>2)&15]||'ghost',flash:v&2?.1:0,hidden:!!(v&1)}));
  const old=G.enemies;G.enemies=NE.map((n,i)=>{const o=old[i];if(o&&o.type===n.type&&Math.hypot(o.x-n.x,o.z-n.z)<3){o.tx=n.x;o.tz=n.z;o.rot=n.rot;o.flash=n.flash;if(o.hidden&&!n.hidden&&EDEF[o.type].water)surface(o);o.hidden=n.hidden;return o}return Object.assign(n,{tx:n.x,tz:n.z,ph:Math.random()*6,moving:0})});
@@ -1568,8 +1569,8 @@ function hmLoad(hero){const M=HM[hero];if(!M||M.state)return;M.state=1;
   if(M.f[0]==='valk_arm_r'){const tw=new THREE.Group();tw.scale.x=-1;tw.parts={};for(const k of ['hand','dagger','empty']){const src=M.r.parts[k];if(!src)continue;const x=new THREE.Mesh(src.geometry,src.material);x.frustumCulled=false;x.renderOrder=986;tw.add(x);tw.parts[k]=x}tw.visible=false;M.l.add(tw);M.l.twin=tw}M.state=2}).catch(()=>{M.state=3})}
 function vrHandAim(p){return p.hero==='wizard'||(p.hero==='valkyrie'||p.hero==='barbarian'||p.hero==='elf'&&XR.left)&&HM[p.hero].state===2}
 // where a VR shot comes from: the right controller, or for the Elf the bow (nock to grip while drawn, else where the bow hand points)
-function vrAimVec(p,v){if(p.hero==='elf'&&XR.left){if(ELF.drawn)return v.copy(ELF.grip).sub(ELF.nock).normalize();XR.left.getWorldQuaternion(_q);return v.set(0,0,-1).applyQuaternion(_q)}XR.right.getWorldQuaternion(_q);return v.set(0,0,-1).applyQuaternion(_q)}
-function vrAimPos(p,v){return (p.hero==='elf'&&XR.left?XR.left:XR.right).getWorldPosition(v)}
+function vrAimVec(p,v){if(p.hero==='elf'&&XR.left&&!p.xbow){if(ELF.drawn)return v.copy(ELF.grip).sub(ELF.nock).normalize();XR.left.getWorldQuaternion(_q);return v.set(0,0,-1).applyQuaternion(_q)}XR.right.getWorldQuaternion(_q);return v.set(0,0,-1).applyQuaternion(_q)}
+function vrAimPos(p,v){return (p.hero==='elf'&&XR.left&&!p.xbow?XR.left:XR.right).getWorldPosition(v)}
 // Elf: bow in the left hand (its limbs bend as you draw), string from tip to tip, arrow nocked from the right fist; on release the open hand shows
 const ELF={drawn:false,nock:new THREE.Vector3(),grip:new THREE.Vector3()},EB={u:[-.119,.993,0],a:[-.03,-.004,1],tT:[-.014,.463,.118],tB:[.096,-.452,.118]},_nl=new THREE.Vector3(),_tg=new THREE.Vector3();
 function elfArrow(){const g=new THREE.Group(),wood=new THREE.MeshLambertMaterial({color:0x8a5a30}),head=new THREE.MeshLambertMaterial({color:0xb8c0c8,emissive:0x000000}),fl=new THREE.MeshLambertMaterial({color:0x3f7a3a,side:THREE.DoubleSide});
@@ -1577,7 +1578,19 @@ function elfArrow(){const g=new THREE.Group(),wood=new THREE.MeshLambertMaterial
  const hd=new THREE.Mesh(new THREE.ConeGeometry(.012,.05,6),head);hd.rotation.x=PI/2;hd.position.z=.72;g.add(hd);g.head=hd;
  for(let k=0;k<3;k++){const pv=new THREE.Group();pv.rotation.z=k*TAU/3;const f=new THREE.Mesh(new THREE.PlaneGeometry(.08,.022),fl);f.rotation.y=PI/2;f.position.set(0,.012,.07);pv.add(f);g.add(pv)}
  g.traverse(o=>{o.frustumCulled=false;o.renderOrder=986});return g}
+// the Heavenly Crossbow (bought in the market): in the 3D Elf's hand, in the VR right hand, and in front of the camera on PC and phone
+const XB={state:0,tp:null,fp:null,mat:null};
+function xbLoad(){if(XB.state)return;XB.state=1;const get=n=>fetch(V('fp/'+n+'.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(b64buf);
+ Promise.all([get('elf3d_xbow'),get('elf_xbow_fp')]).then(([a,b])=>{const A=wmPart(a),B=wmPart(b),mk=P=>{const g=P.xbow;g.morphAttributes.position=[P.xbowr.attributes.position];return g};XB.tp=mk(A);XB.fp=mk(B);
+  const t=texLoader.load('fp/elf_xbow.jpg');t.encoding=THREE.sRGBEncoding;XB.mat=new THREE.MeshStandardMaterial({map:t,metalness:.35,roughness:.42,emissive:0x2a2410,morphTargets:true});XB.state=2}).catch(()=>{XB.state=3;setTimeout(()=>{XB.state=0},15000)})}
+function xbMesh(fp){const m=new THREE.Mesh(fp?XB.fp:XB.tp,XB.mat);m.frustumCulled=false;return m}
+// the limbs snap forward as a bolt flies, then it cocks again
+function xbBend(m,p){const mi=m.morphTargetInfluences;if(!mi)return;const tg=clamp((p.anim-.25)*1.6,0,1);mi[0]+=(tg-mi[0])*(tg>mi[0]?.7:.12)}
+function xbFP(p,vr){const want=p.local&&!p.ai&&p.alive&&p.hero==='elf'&&p.xbow&&!vr;if(!want){if(p.xbF)p.xbF.visible=false;return false}xbLoad();if(XB.state!==2)return false;
+ if(!p.xbF){p.xbF=xbMesh(true);p.xbF.scale.setScalar(.62);p.xbF.rotation.set(.05,.1,0);p.cam.add(p.xbF);setLayer(p.xbF,20+p.i)}p.xbF.visible=true;p.xbF.position.set(.27,-.31+Math.sin(G.time*7)*.006*(p.moving||0),-.58+p.anim*.07);xbBend(p.xbF,p);return true}
 function elfModelTick(p){const M=HM.elf,a=p.anim;hmAttach(M);
+ if(p.xbow){xbLoad();if(XB.state===2){if(!M.xb){M.xb=xbMesh(true);M.xb.scale.setScalar(.72);M.xb.position.set(0,.01,.03)}if(M.xb.parent!==XR.right)XR.right.add(M.xb);M.xb.visible=true;M.l.parts.bow.visible=false;if(M.str)M.str.visible=false;if(M.arrow)M.arrow.visible=false;ELF.drawn=false;xbBend(M.xb,p);return}}
+ else if(M.xb){M.xb.visible=false;M.l.parts.bow.visible=true;if(M.str)M.str.visible=true}
  if(!M.rest){const g=M.l.parts.bow.geometry;M.rest=g.attributes.position.array.slice();M.k=-1;
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));M.str=new THREE.Line(sg,new THREE.LineBasicMaterial({color:0xe8e2d0}));M.str.frustumCulled=false;M.l.add(M.str);
   M.arrow=elfArrow();M.l.add(M.arrow)}
@@ -1813,7 +1826,8 @@ function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;if(H.state!==2){h3dLoad(
  const pa=skPel(A,fps,R.bt,la,R.pa);if(P){const pb=skPel(P,fps,R.pt,lp,R.pb);for(let k=0;k<3;k++)pa[k]+=(pb[k]-pa[k])*R.fade}
  if(aw>0&&!R.aup){const pb=skPel(X,fps,R.at,false,R.pb);for(let k=0;k<3;k++)pa[k]+=(pb[k]-pa[k])*aw}R.bones[0].position.set(pa[0],pa[1],pa[2]);
  // the axe leaves his hand as he throws it
- const thrown=X&&/^throw/.test(R.act)&&R.at/X.dur>.55,t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'&&R.ax[0].morphTargetInfluences){if(p.anim>(p._ls||0)+.3)p.lastShot=G.time;p._ls=p.anim;const shooting=G.time-(p.lastShot||-9)<.9;const tg=shooting?clamp(1-p.anim*1.6,0,1):0;const mi=R.ax[0].morphTargetInfluences;mi[0]+=(tg-mi[0])*Math.min(1,(tg<mi[0]?40:9)*(dt||.016))}if(p.hero==='barbarian'){const am=R.ax[t5?1:0].material,t=p.tier;am.emissive.setHex(t>=3?(p.H.glow&&p.H.glow[t-1])||0xff8040:0x221810);am.emissiveIntensity=t>=3?.75:.4}
+ const thrown=X&&/^throw/.test(R.act)&&R.at/X.dur>.55,t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'){if(p.xbow){xbLoad();if(XB.state===2&&!R.xb){R.xb=xbMesh(false);R.ax[0].parent.add(R.xb)}if(R.xb){R.ax[0].visible=false;R.xb.visible=true;xbBend(R.xb,p)}}else if(R.xb)R.xb.visible=false}
+  if(p.hero==='elf'&&!p.xbow&&R.ax[0].morphTargetInfluences){if(p.anim>(p._ls||0)+.3)p.lastShot=G.time;p._ls=p.anim;const shooting=G.time-(p.lastShot||-9)<.9;const tg=shooting?clamp(1-p.anim*1.6,0,1):0;const mi=R.ax[0].morphTargetInfluences;mi[0]+=(tg-mi[0])*Math.min(1,(tg<mi[0]?40:9)*(dt||.016))}if(p.hero==='barbarian'){const am=R.ax[t5?1:0].material,t=p.tier;am.emissive.setHex(t>=3?(p.H.glow&&p.H.glow[t-1])||0xff8040:0x221810);am.emissiveIntensity=t>=3?.75:.4}
  const fl=p.hurt>.5&&alive;R.mat.emissive.setHex(fl?0x5a1008:0x1a1410)}
 // ---------- flying gremlin rats (after level 31): the first true 3D monster, with a skeleton.
 // They skitter along the floor, climb the walls to perch up in the high corners, then drop and fly at you.
@@ -1895,7 +1909,7 @@ function nestEggs(r){const R=Math.random;for(let n=4+Math.floor(R()*3),k=0;k<n;k
 function sayBox(p,name,img,text){const b=p.el&&p.el.say;if(!b)return;b.querySelector('b').textContent=name;const im=b.querySelector('img');if(!im.src.endsWith(img.split('/').pop()))im.src=V(img);b.querySelector('p').textContent=text;b.style.opacity=1;p.sayT=18}
 function sayShop(t){try{const u=new SpeechSynthesisUtterance(t);u.rate=.92;u.pitch=.85;const v=speechSynthesis.getVoices().find(v=>/male|david|daniel|alex|george|fred|guy|mark|arthur/i.test(v.name)&&!/female/i.test(v.name));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);sayT=performance.now()}catch(e){}}
 const SHOP_LINE='Welcome, traveler, to the market of the heavens. Stand upon a light before my counter, and what you need is yours, for a price in gold.';
-const SHOP={light:10000,aim:20000,soul:30000,carry:[10000,40000,250000]};
+const SHOP={light:10000,aim:20000,soul:30000,xbow:275000,carry:[10000,40000,250000]};
 // the miracles come one at a time: Weapons of Light from level 16, True Flight from 23, Soul Awakening from 31
 const MIRA=[['light',16,'WEAPONS OF LIGHT',['Your weapons glow with heaven’s light:','thrown 25% faster and hit 25% harder']],['aim',23,'TRUE FLIGHT',['Your weapons fly exactly where you aim:','up, down, any angle you like']],['soul',31,'SOUL AWAKENING',['Stand where a friend fell and hold Power:','they rise with 35% health and a shield']]];
 const owns=(p,k)=>k==='light'?!!p.holy:k==='aim'?!!p.aim3d:!!p.soul;
@@ -1932,8 +1946,15 @@ function makeMarket(L){const M=L.market,lg=G.lg,cx=M.cx*T,z0=M.y0*T,z1=(M.y0+M.h
   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.06,6,40),new THREE.MeshBasicMaterial({color:0xffe08a,fog:false}));ring.rotation.x=PI/2;ring.position.set(x,.05,z);
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(3,1.5),new THREE.MeshBasicMaterial({map:signTex(title,lines),transparent:true,fog:false,side:THREE.DoubleSide}));sign.position.set(x,2.7,z-.3);
   mg.add(disc,ring,sign);return{kind,x,z,disc,ring}});
+ const wx=M.x0*T+6.5,wz=mz+2;const wa=tsBill(9.2,5.03),wt=tsBill(9.2,5.03);wa.position.set(wx,-.55,wz);wt.position.set(wx,-.55,wz);wt.material.uniforms.op.value=0;mg.add(wa,wt);
+ sprTex('wangel',x=>{wa.material.uniforms.map.value=x});sprTex('wangel_tbl',x=>{wt.material.uniforms.map.value=x});for(let k=0;k<7;k++)puff(wx+rf(-2.6,2.6),wz+rf(-1.2,1.6),rf(3,5),-.6);
+ const wl=new THREE.PointLight(0xfff4dc,1.1,14,2);wl.position.set(wx+2,3.4,wz);mg.add(wl);
+ {const x=wx+5,z=wz;const disc=new THREE.Mesh(new THREE.CircleGeometry(1.15,40),new THREE.MeshBasicMaterial({map:haloTex(),color:0xffd870,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));disc.rotation.x=-PI/2;disc.position.set(x,.04,z);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.06,6,40),new THREE.MeshBasicMaterial({color:0xffe08a,fog:false}));ring.rotation.x=PI/2;ring.position.set(x,.05,z);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(3,1.5),new THREE.MeshBasicMaterial({map:signTex('HEAVENLY WEAPONS',['Heavenly Crossbow (Elf): golden bolts','twice as strong, through every foe','275,000 gold']),transparent:true,fog:false,side:THREE.DoubleSide}));sign.position.set(x+.3,2.7,z);sign.rotation.y=-PI/2;
+  mg.add(disc,ring,sign);pads.push({kind:'wpn',x,z,disc,ring})}
  for(const f of ['front','q1','q1_m','q2','q2_m','side','side_m','back'])sprTex('sk_'+f,()=>{});
- mg.visible=false;G.market={...M,mg,keep,pads,puffs,greeted:new Set(),spawn:{x:cx,z:z1-3.4,yaw:0}};
+ mg.visible=false;G.market={...M,mg,keep,pads,puffs,greeted:new Set(),spawn:{x:cx,z:z1-3.4,yaw:0},wa,wt,wx,wz,wOp:0};
  // the two doorways
  const s=L.secret,dx=Math.sign(s.cx-s.ex),dz=Math.sign(s.cy-s.ey),px=(s.cx+.5+dx*1.5)*T-dx*.08,pz=(s.cy+.5+dz*1.5)*T-dz*.08;
  const A=makePortal(px,pz,-dx,-dz,false);A.to='market';A.back={x:px-dx*2.7,z:pz-dz*2.7,yaw:Math.atan2(dx,dz)};
@@ -1957,6 +1978,10 @@ function marketTick(dt){const t=G.time,M=G.market,host=G.net!=='client';
  const cam=players[0]&&players[0].cam;if(cam){cam.getWorldPosition(_v);const ux=_v.x-M.keep.position.x,uz=_v.z-M.keep.position.z,a=Math.atan2(-ux,uz)*180/PI,aa=Math.abs(a);
   const f=aa<12?'front':aa<33?(a>0?'q1':'q1_m'):aa<62?(a>0?'q2':'q2_m'):aa<125?(a<0?'side':'side_m'):'back';if(M.frame!==f){M.frame=f;const tx=SPRTEX['sk_'+f];if(tx&&tx.tex)M.keep.material.uniforms.map.value=tx.tex;else sprTex('sk_'+f,x=>{if(M.frame===f)M.keep.material.uniforms.map.value=x})}}
  M.keep.position.y=Math.sin(t*1.3)*.05;
+ if(M.wa){const near=!!me&&inMarket(me)&&Math.hypot(me.x-M.wx,me.z-M.wz)<11,o0=M.wOp;M.wOp=clamp(M.wOp+(near?1:-1)*dt*1.3,0,1);M.wt.material.uniforms.op.value=M.wOp;M.wa.material.uniforms.op.value=1-M.wOp;
+  const by=-.55+Math.sin(t*1.1)*.06;M.wa.position.y=M.wt.position.y=by;if(M.wOp>0&&M.wOp<1&&Math.random()<.7)spark(M.wx+rf(-3.5,3.5),rf(.3,2.4),M.wz+rf(-1,1),0xfff0c0,.7);
+  if(near&&o0===0)sfx('potion');
+  for(const p of players)if(p.local&&inMarket(p)&&!M.greeted.has('w'+p.i)&&Math.hypot(p.x-M.wx,p.z-M.wz)<9){M.greeted.add('w'+p.i);sayBox(p,'Weapons Angel','sprites/sk_face.webp','Heavenly weapons, forged above the clouds. Stand on my light if you have the gold.')}}
  for(const pd of M.pads){pd.disc.material.opacity=.55+Math.sin(t*2+pd.x)*.2;pd.ring.rotation.z=t*.5}
  for(const p of players){if(!p.alive||!inMarket(p))continue;
   if(p.local&&!M.greeted.has(p.i)&&Math.hypot(p.x-M.keep.position.x,p.z-M.keep.position.z)<12){M.greeted.add(p.i);sayBox(p,'Heavenly Merchant','sprites/sk_face.webp',SHOP_LINE);if(M.greeted.size===1)sayShop(SHOP_LINE);else pmsg(p,'Stand on a light to buy')}
@@ -1964,12 +1989,12 @@ function marketTick(dt){const t=G.time,M=G.market,host=G.net!=='client';
   if(!on){p.padT=0;p.padK=null;continue}if(p.padK!==on.kind){p.padK=on.kind;p.padT=0;p.padDone=false;if(p.local)pmsg(p,padInfo(p,on.kind))}
   if(p.padDone)continue;p.padT+=dt;if(Math.random()<dt*14)spark(on.x+rf(-1,1),rf(.1,1.6),on.z+rf(-1,1),0xffe080,.6);
   if(p.padT>=1.6){p.padDone=true;if(host)buy(p,on.kind);else if(p.local){const c=priceOf(p,on.kind);pmsg(p,c<0?padInfo(p,on.kind):p.score<c?'You need '+c.toLocaleString()+' gold':'Buying…')}}}}
-function priceOf(p,k){if(k==='mir'){const m=miracleFor(p);return m?SHOP[m[0]]:-1}const t=p.carry|0;return t>=3?-1:SHOP.carry[t]}
-function padInfo(p,k){const c=priceOf(p,k);if(k==='mir'){const m=miracleFor(p);return !m?'No new miracle for you yet: come back deeper down':m[2].charAt(0)+m[2].slice(1).toLowerCase()+': '+c.toLocaleString()+' gold · you have '+p.score.toLocaleString()}
+function priceOf(p,k){if(k==='wpn')return p.hero!=='elf'||p.xbow?-1:SHOP.xbow;if(k==='mir'){const m=miracleFor(p);return m?SHOP[m[0]]:-1}const t=p.carry|0;return t>=3?-1:SHOP.carry[t]}
+function padInfo(p,k){const c=priceOf(p,k);if(k==='wpn')return p.hero!=='elf'?'Heavenly weapons for your hero are still being forged':p.xbow?'You already carry the Heavenly Crossbow':'Heavenly Crossbow: '+c.toLocaleString()+' gold · you have '+p.score.toLocaleString();if(k==='mir'){const m=miracleFor(p);return !m?'No new miracle for you yet: come back deeper down':m[2].charAt(0)+m[2].slice(1).toLowerCase()+': '+c.toLocaleString()+' gold · you have '+p.score.toLocaleString()}
  return c<0?'Your satchel is already bottomless':['Double','Triple','Bottomless'][p.carry|0]+' satchel: '+c.toLocaleString()+' gold · you have '+p.score.toLocaleString()}
 function buy(p,k){const c=priceOf(p,k);if(c<0){pmsg(p,padInfo(p,k));return}if(p.score<c){pmsg(p,'You need '+c.toLocaleString()+' gold (you have '+p.score.toLocaleString()+')');sfx('thud');return}
- const mk=k==='mir'?miracleFor(p)[0]:null;p.score-=c;if(mk==='aim'){p.aim3d=true;pmsg(p,'True Flight: your weapons now fly wherever you aim')}else if(mk==='light'){p.holy=true;pmsg(p,'Weapons of Light: faster, harder hitting weapons')}else if(mk==='soul'){p.soul=true;pmsg(p,'Soul Awakening: stand where a friend fell and hold Power')}else{p.carry=(p.carry|0)+1;pmsg(p,'Your satchel grows: carry '+['double','triple','unlimited'][p.carry-1]+' potions, charms and food')}
- sfx('up');sfx('gold');burst(p.x,1.4,p.z,0xffe080,30,4);if(p.local)rumble(p,300,.6);if(p.local&&!p.ai)sayShop(mk==='aim'?'Your weapons will now fly true. Aim well.':mk==='light'?'Heaven’s light is in your hands now.':mk==='soul'?'No friend of yours need stay fallen.':'A finer satchel. May it never be empty.')}
+ const mk=k==='mir'?miracleFor(p)[0]:k==='wpn'?'xbow':null;p.score-=c;if(mk==='xbow'){p.xbow=true;pmsg(p,'The Heavenly Crossbow is yours: golden bolts, twice as strong, through every foe')}else if(mk==='aim'){p.aim3d=true;pmsg(p,'True Flight: your weapons now fly wherever you aim')}else if(mk==='light'){p.holy=true;pmsg(p,'Weapons of Light: faster, harder hitting weapons')}else if(mk==='soul'){p.soul=true;pmsg(p,'Soul Awakening: stand where a friend fell and hold Power')}else{p.carry=(p.carry|0)+1;pmsg(p,'Your satchel grows: carry '+['double','triple','unlimited'][p.carry-1]+' potions, charms and food')}
+ sfx('up');sfx('gold');burst(p.x,1.4,p.z,0xffe080,30,4);if(p.local)rumble(p,300,.6);if(p.local&&!p.ai)sayShop(mk==='xbow'?'Bolts of heaven. Let none stand before you.':mk==='aim'?'Your weapons will now fly true. Aim well.':mk==='light'?'Heaven’s light is in your hands now.':mk==='soul'?'No friend of yours need stay fallen.':'A finer satchel. May it never be empty.')}
 // what waits in the dark: sleeping egg clutches, packs of baby spiders, the odd gremlin, and a skeleton under the water in each flooded room
 function lairCritters(L,cells){const R=Math.random,W=L.W,pick=a=>a[Math.floor(R()*a.length)],far=cells.filter(c=>Math.hypot(c[0]-L.start.cx,c[1]-L.start.cy)>9),dry=far.filter(c=>!L.wet[c[1]*W+c[0]]);if(!dry.length)return;
  const at=c=>[c[0]*T+T/2+(R()-.5)*2.4,c[1]*T+T/2+(R()-.5)*2.4];
