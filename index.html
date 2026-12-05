@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Super Gauntlet VR</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120a06"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Super Gauntlet"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -173,6 +174,7 @@ body.safe .flash{background:#ffe9c8}
     <button class="go" id="startBtn">Enter the dungeon</button>
     <button class="alt" id="vrBtn">Enter VR</button>
     <button class="alt" id="howBtn">How to play</button>
+    <button class="alt" id="installBtn" hidden>Install the game</button>
     <button class="alt" id="musicBtn">Music: on</button>
     <label><input type="checkbox" id="safeFx"> Reduce flashing</label>
     <label>VR turning <select id="comfTurn"><option value="snap30">Snap 30°</option><option value="snap45">Snap 45°</option><option value="smooth">Smooth</option></select></label>
@@ -226,6 +228,7 @@ body.safe .flash{background:#ffe9c8}
 <h3>Controls</h3>
 <div class="help" id="howHelp"></div>
 <button class="go" id="howClose">Got it</button></div></div>
+<div id="iosInstall" class="overlay" hidden style="z-index:61"><div class="card"><h2>Install on iPhone or iPad</h2><p>In Safari, tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>. Super Gauntlet gets its own icon and opens full screen like an app.</p><button class="go" id="iosClose">Got it</button></div></div>
 <div id="pause" class="overlay" hidden><div class="card"><h2>Paused</h2><div id="roomInfo" hidden></div><button class="go" id="resumeBtn">Resume</button><button class="go" id="vrBack" hidden>Back to VR</button><button class="alt" id="music2">Music: on</button><button class="alt" id="micBtn">Voice: push to talk</button><button class="alt" id="ctlBtn2">Controls &amp; how to play</button><button class="alt" id="quitBtn">Quit to hero select</button></div></div>
 <div id="vrReady" class="overlay" hidden><div class="card"><h2>You’re in the dungeon</h2><p>Connected to the host. Put the headset on and press the button to go into VR.</p><button class="go" id="vrReadyBtn">Enter VR</button><button class="alt" id="vrReadyNo">Stay on the screen</button></div></div>
 <div id="quitAsk" class="overlay" hidden><div class="card"><h2>Quit the game?</h2><p id="quitMsg"></p><button class="go" id="quitNo">Keep playing</button><button class="alt" id="quitYes">Yes, quit</button></div></div>
@@ -536,7 +539,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261204163416',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261205072407',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -678,6 +681,14 @@ function blk2(g,W,H,i,j){return i<0||j<0||i>=W||j>=H||g[j*W+i]===1||g[j*W+i]===3
 
 // ---------- play counter: only on the real website, one hidden random id per device, no names or personal info
 const STATS_ON=(()=>{try{const h=location.hostname;return location.protocol==='https:'&&!!h&&!/claude|anthropic|usercontent|localhost|127\.0\.0\.1/.test(h)}catch(e){return false}})(),STAT={g:null,max:0};
+// ---------- installable app: offline helper + an Install button (only on the real website)
+let INSTALLP=null;{const ib=$('#installBtn'),standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+ if(STATS_ON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ if(STATS_ON&&!standalone){addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALLP=e;if(ib)ib.hidden=false});
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&ib)ib.hidden=false}
+ addEventListener('appinstalled',()=>{INSTALLP=null;if(ib)ib.hidden=true});
+ if(ib)ib.addEventListener('click',()=>{if(INSTALLP){INSTALLP.prompt();INSTALLP.userChoice.finally(()=>{INSTALLP=null;ib.hidden=true})}else $('#iosInstall').hidden=false});
+ const ic=$('#iosClose');if(ic)ic.addEventListener('click',()=>{$('#iosInstall').hidden=true})}
 function statId(){try{let i=localStorage.getItem('sgvr_pid');if(!i){i=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('sgvr_pid',i)}return i}catch(e){return null}}
 function statSend(o){if(!STATS_ON)return;const id=statId();if(!id)return;try{fetch('/api/plays',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({id},o)),keepalive:true}).catch(()=>{})}catch(e){}}
 function statLevel(){if(!G||G.demo)return;const me=humans();if(!me.length)return;

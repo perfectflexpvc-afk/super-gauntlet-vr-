@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261204163416',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261205072407',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -443,6 +443,14 @@ function blk2(g,W,H,i,j){return i<0||j<0||i>=W||j>=H||g[j*W+i]===1||g[j*W+i]===3
 
 // ---------- play counter: only on the real website, one hidden random id per device, no names or personal info
 const STATS_ON=(()=>{try{const h=location.hostname;return location.protocol==='https:'&&!!h&&!/claude|anthropic|usercontent|localhost|127\.0\.0\.1/.test(h)}catch(e){return false}})(),STAT={g:null,max:0};
+// ---------- installable app: offline helper + an Install button (only on the real website)
+let INSTALLP=null;{const ib=$('#installBtn'),standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+ if(STATS_ON&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ if(STATS_ON&&!standalone){addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALLP=e;if(ib)ib.hidden=false});
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&ib)ib.hidden=false}
+ addEventListener('appinstalled',()=>{INSTALLP=null;if(ib)ib.hidden=true});
+ if(ib)ib.addEventListener('click',()=>{if(INSTALLP){INSTALLP.prompt();INSTALLP.userChoice.finally(()=>{INSTALLP=null;ib.hidden=true})}else $('#iosInstall').hidden=false});
+ const ic=$('#iosClose');if(ic)ic.addEventListener('click',()=>{$('#iosInstall').hidden=true})}
 function statId(){try{let i=localStorage.getItem('sgvr_pid');if(!i){i=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('sgvr_pid',i)}return i}catch(e){return null}}
 function statSend(o){if(!STATS_ON)return;const id=statId();if(!id)return;try{fetch('/api/plays',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({id},o)),keepalive:true}).catch(()=>{})}catch(e){}}
 function statLevel(){if(!G||G.demo)return;const me=humans();if(!me.length)return;
