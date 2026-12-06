@@ -20,6 +20,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .ph{position:absolute;overflow:hidden;outline:2px solid #000}
 .fpw{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-end;overflow:hidden;pointer-events:none}
 .fpw img{height:78%;max-width:none;object-fit:contain;object-position:bottom;transform-origin:50% 100%;will-change:transform;-webkit-mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent)}
+.fpw img.wide{-webkit-mask-image:none;mask-image:none}
+.fpw img.hx{position:absolute;bottom:0;height:70%;-webkit-mask-image:none;mask-image:none}
+.fpw img.hxL{left:0;transform-origin:0 100%}
+.fpw img.hxR{right:0;transform-origin:100% 100%}
 .fpw .wzb{position:relative;flex:none;width:122%;aspect-ratio:16/9;margin-bottom:-14%;will-change:transform}
 .fpw .wzb img{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-mask-image:none;mask-image:none;transform-origin:28% 100%}
 .vgn{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -541,7 +545,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261206084856',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261206100154',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -939,15 +943,19 @@ function makeBody(hk){const root=new THREE.Group(),M=MAT;
 
 // ---------- your art: first-person shooting shots and character turnaround sheets
 const FPSET={barbarian:(t,p)=>({idle:t>=5?(p.cd1>0?'barb_skull':'barb_skull_smoke'):t>=3?'barb_rune':'barb_hold_iron',fire:t>=5?'barb_skull_ghost':t>=3?'barb_rune_ghost':'barb_throw',at:.25,filter:''}),
- elf:t=>({idle:t>=3?'elf_draw_magic':'elf_draw',fire:t>=3?'elf_release_magic':'elf_release',at:.55,filter:''}),
+ elf:(t,p)=>p&&p.xbow?{idle:G&&G.time-(p.spcAt||-9)<.5?'elf_xb_glim':'elf_xb_load',fire:'elf_xb_fire',at:.6,fire2:'elf_xb_empty',at2:.15,filter:'',wide:1.79}:{idle:t>=3?'elf_draw_magic':'elf_draw',fire:t>=3?'elf_release_magic':'elf_release',at:.55,filter:''},
  valkyrie:t=>({idle:t>=5?'valk_hold_spirit':t>=3?'valk_hold_glow':'valk_hold',fire:t>=3?'valk_empty':'valk_throw',at:.6,fire2:'valk_empty',at2:.12,filter:''}),
  wizard:t=>({idle:t>=3?'wiz_L_glow':'wiz_L_idle',fire:'wiz_L_glow',at:.3,filter:'',staff:t>=3?'wiz_S_glow':'wiz_S_idle',staffFire:'wiz_S_glow'})};
 const FPL={elf:{h:1,dy:0},barbarian:{h:1.04,dy:.3,dx:.2,vdx:.05},valkyrie:{h:.76,dy:.17},wizard:{h:1,dy:0}};
-let FP_OK=true;{let left=0;for(const n of ['barb_hold_iron','barb_rune','barb_rune_ghost','barb_skull','barb_skull_smoke','barb_skull_ghost','valk_empty','vr_hand_r','vr_staff_l','vr_sleeve_r','vr_sleeve_l','wiz_L_idle','wiz_L_glow','wiz_S_idle','wiz_S_glow','barb_hold','barb_hold_skull','barb_throw','barb_throw_skull','elf_draw','elf_draw_magic','elf_release','elf_release_magic','valk_hold','valk_hold_glow','valk_hold_spirit','valk_throw','wiz_idle','wiz_glow']){const im=new Image();left++;im.onerror=()=>{FP_OK=false};im.src=V('fp/'+n+'.webp')}}
-function fpTick(){for(const p of humans()){const e=p.el;if(!e||!e.fp)continue;const vr=renderer.xr.isPresenting&&p.i===0;const show=FP_OK&&p.alive&&!vr&&!xbFP(p,vr);if(vr)xbFP(p,vr);e.fpw.style.display=show?'':'none';if(!show)continue;
+let FP_OK=true;{let left=0;for(const n of ['barb_hold_iron','barb_rune','barb_rune_ghost','barb_skull','barb_skull_smoke','barb_skull_ghost','valk_empty','vr_hand_r','vr_staff_l','vr_sleeve_r','vr_sleeve_l','wiz_L_idle','wiz_L_glow','wiz_S_idle','wiz_S_glow','barb_hold','barb_hold_skull','barb_throw','barb_throw_skull','elf_draw','elf_draw_magic','elf_release','elf_release_magic','valk_hold','valk_hold_glow','valk_hold_spirit','valk_throw','wiz_idle','wiz_glow','elf_xb_load','elf_xb_glim','elf_xb_fire','elf_xb_empty','barb_hx_l','barb_hx_r']){const im=new Image();left++;im.onerror=()=>{FP_OK=false};im.src=V('fp/'+n+'.webp')}}
+function fpTick(){for(const p of humans()){const e=p.el;if(!e||!e.fp)continue;const vr=renderer.xr.isPresenting&&p.i===0;const show=FP_OK&&p.alive&&!vr;xbFP(p,true);e.fpw.style.display=show?'':'none';if(!show)continue;
+ if(e.hxL){const on=!!p.haxe;e.fp.style.display=on?'none':'';e.hxL.style.display=e.hxR.style.display=on?'':'none';
+  if(on){if(!e.hxL.src)e.hxL.src=V('fp/barb_hx_l.webp');if(!e.hxR.src)e.hxR.src=V('fp/barb_hx_r.webp');
+   const ph=e.root.clientHeight||innerHeight,pw=e.root.clientWidth||innerWidth,h=Math.min(ph*.7,pw*.6/.6),thr=p.anim>.25?Math.sin((1-p.anim)/.75*PI):0,dip=thr*h*.55+Math.sin(p.bob)*7,sw=-Math.sin(p.anim2*PI)*8,glow=p.tier>=3&&!SAFE.on?'drop-shadow(0 0 14px rgba(255,230,150,.75))':'none';
+   for(const [im,sg] of [[e.hxL,1],[e.hxR,-1]]){im.style.height=h.toFixed(0)+'px';im.style.filter=glow;im.style.transform=`translate(${(-p.sway*60).toFixed(1)}px,${dip.toFixed(1)}px) rotate(${(sg*(thr*14)+sw).toFixed(1)}deg)`}continue}}
  const S=FPSET[p.hero](p.tier,p),firing=p.anim>S.at,src='fp/'+(firing?S.fire:S.fire2&&p.anim>S.at2?S.fire2:S.idle)+'.webp';if(e.fpSrc!==src){e.fpSrc=src;e.fp.src=V(src)}
  const kick=firing?18:p.anim*10,swing=p.hero==='wizard'?-Math.sin(p.anim2*PI)*12:p.hero==='barbarian'?-Math.sin(p.anim2*PI)*8:0,glow=p.hero==='wizard'&&firing&&!SAFE.on?' brightness(1.35)':'';
- const L=FPL[p.hero],ph=e.root.clientHeight||innerHeight,pw=e.root.clientWidth||innerWidth,wz=e.wzb;if(!wz)e.fp.style.height=(L.h*100)+'%';
+ const L=FPL[p.hero],ph=e.root.clientHeight||innerHeight,pw=e.root.clientWidth||innerWidth,wz=e.wzb;if(!wz)e.fp.style.height=S.wide?Math.min(ph*.74,pw*1.25/S.wide).toFixed(0)+'px':(L.h*100)+'%';e.fp.classList.toggle('wide',!!S.wide);
  e.fp.style.filter=(S.filter+glow).trim()||'none';(wz||e.fp).style.transform=`translate(${((L.dx||0)*pw-p.sway*60).toFixed(1)}px,${(L.dy*ph+Math.sin(p.bob)*7+kick*(wz?.4:1)).toFixed(1)}px) rotate(${(wz?0:swing).toFixed(1)}deg)`;
  if(wz&&e.fp2){const now=performance.now();
   e.hl=(e.hl||0)+((p.anim>.05?1:0)-(e.hl||0))*(p.anim>.05?.45:.12);const hd=1-e.hl;
@@ -1465,8 +1473,8 @@ function flushAll(){for(const k in POOLS)POOLS[k].n=0;for(const k in GL)GL[k].n=
 // ---------- HUD
 function rects(n){const W=innerWidth,H=innerHeight,w2=Math.floor(W/2),h2=Math.floor(H/2);if(n<=1)return[{x:0,y:0,w:W,h:H}];if(n===2)return[{x:0,y:0,w:W,h:h2},{x:0,y:h2,w:W,h:H-h2}];return[{x:0,y:0,w:w2,h:h2},{x:w2,y:0,w:W-w2,h:h2},{x:0,y:h2,w:w2,h:H-h2},{x:w2,y:h2,w:W-w2,h:H-h2}]}
 function buildHud(){const h=$('#hud'),hs=humans();
- h.innerHTML=hs.map(p=>`<div class="ph" id="ph${p.i}" style="--c:${p.H.css}"><div class="fpw fpw-${p.hero}">${p.hero==='wizard'?'<div class="wzb"><img class="fp" alt=""><img class="fp2" alt=""></div>':'<img class="fp" alt="">'}</div><div class="vgn"></div><div class="flash"></div><div class="vig"></div><div class="angelsay"><img src="${V('sprites/angel_face.webp')}" alt=""><div><b>Angel Princess</b><p></p></div></div><div class="cross"></div><div class="top"><b class="nm">${p.H.name}</b><span class="tier"></span><span class="score"></span></div><canvas class="mini" width="132" height="132"></canvas><div class="minilv"></div><div class="msg"></div><div class="bars"><div class="allies"></div><div class="inv"></div><div class="bar hp"><i></i><b class="shd"></b><em></em></div><div class="bar sec"><i></i><em></em></div></div><div class="dead"><div>${p.H.name} has fallen<br><small>Back on the next level if a friend reaches the exit, or sooner if a friend with Soul Awakening calls you back</small></div></div></div>`).join('')+(hs.length===3?'<div class="ph" id="phmap"><canvas class="bigmap" width="300" height="300"></canvas></div>':'');
- for(const p of hs){const r=$('#ph'+p.i),q=s=>r.querySelector(s);p.el={root:r,say:q('.angelsay'),fp:q('.fp'),fp2:q('.fp2'),wzb:q('.wzb'),fpw:q('.fpw'),flash:q('.flash'),vig:q('.vig'),tier:q('.tier'),score:q('.score'),mini:q('.mini'),minilv:q('.minilv'),msg:q('.msg'),inv:q('.inv'),allies:q('.allies'),hpI:q('.hp i'),hpB:q('.bar.hp'),shd:q('.shd'),secB:q('.bar.sec'),hpE:q('.hp em'),secI:q('.sec i'),secE:q('.sec em')}}
+ h.innerHTML=hs.map(p=>`<div class="ph" id="ph${p.i}" style="--c:${p.H.css}"><div class="fpw fpw-${p.hero}">${p.hero==='wizard'?'<div class="wzb"><img class="fp" alt=""><img class="fp2" alt=""></div>':p.hero==='barbarian'?'<img class="fp" alt=""><img class="hx hxL" alt=""><img class="hx hxR" alt="">':'<img class="fp" alt="">'}</div><div class="vgn"></div><div class="flash"></div><div class="vig"></div><div class="angelsay"><img src="${V('sprites/angel_face.webp')}" alt=""><div><b>Angel Princess</b><p></p></div></div><div class="cross"></div><div class="top"><b class="nm">${p.H.name}</b><span class="tier"></span><span class="score"></span></div><canvas class="mini" width="132" height="132"></canvas><div class="minilv"></div><div class="msg"></div><div class="bars"><div class="allies"></div><div class="inv"></div><div class="bar hp"><i></i><b class="shd"></b><em></em></div><div class="bar sec"><i></i><em></em></div></div><div class="dead"><div>${p.H.name} has fallen<br><small>Back on the next level if a friend reaches the exit, or sooner if a friend with Soul Awakening calls you back</small></div></div></div>`).join('')+(hs.length===3?'<div class="ph" id="phmap"><canvas class="bigmap" width="300" height="300"></canvas></div>':'');
+ for(const p of hs){const r=$('#ph'+p.i),q=s=>r.querySelector(s);p.el={root:r,say:q('.angelsay'),fp:q('.fp'),fp2:q('.fp2'),hxL:q('.hxL'),hxR:q('.hxR'),wzb:q('.wzb'),fpw:q('.fpw'),flash:q('.flash'),vig:q('.vig'),tier:q('.tier'),score:q('.score'),mini:q('.mini'),minilv:q('.minilv'),msg:q('.msg'),inv:q('.inv'),allies:q('.allies'),hpI:q('.hp i'),hpB:q('.bar.hp'),shd:q('.shd'),secB:q('.bar.sec'),hpE:q('.hp em'),secI:q('.sec i'),secE:q('.sec em')}}
  layoutHud()}
 function layoutHud(){const hs=humans(),R=rects(hs.length);hs.forEach((p,i)=>{const s=p.el&&p.el.root.style,r=R[i];if(!s)return;s.left=r.x+'px';s.top=r.y+'px';s.width=r.w+'px';s.height=r.h+'px'});const m=$('#phmap');if(m){const r=R[3];Object.assign(m.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})}}
 let hudT=0;
@@ -2259,7 +2267,7 @@ function nestEggs(r){const R=Math.random;for(let n=4+Math.floor(R()*3),k=0;k<n;k
 function sayBox(p,name,img,text){const b=p.el&&p.el.say;if(!b)return;b.querySelector('b').textContent=name;const im=b.querySelector('img');if(!im.src.endsWith(img.split('/').pop()))im.src=V(img);b.querySelector('p').textContent=text;b.style.opacity=1;p.sayT=18}
 function sayShop(t){return;/* the market angels no longer speak aloud; their words show in chat boxes */try{const u=new SpeechSynthesisUtterance(t);u.rate=.92;u.pitch=.85;const v=speechSynthesis.getVoices().find(v=>/male|david|daniel|alex|george|fred|guy|mark|arthur/i.test(v.name)&&!/female/i.test(v.name));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);sayT=performance.now()}catch(e){}}
 const SHOP_LINE='Welcome, traveler, to the market of the heavens. Stand upon a light before my counter, and what you need is yours, for a price in gold.';
-const SHOP={light:10000,aim:20000,soul:30000,xbow:275000,axe2:75000,haxe:200000,wings:150000,carry:[10000,40000,250000]};
+const SHOP={light:10000,aim:20000,soul:30000,xbow:275000,axe2:75000,haxe:275000,wings:275000,carry:[10000,40000,250000]};
 // the miracles come one at a time: Weapons of Light from level 16, True Flight from 23, Soul Awakening from 31
 const MIRA=[['light',16,'WEAPONS OF LIGHT',['Your weapons glow with heaven’s light:','thrown 25% faster and hit 25% harder']],['aim',23,'TRUE FLIGHT',['Your weapons fly exactly where you aim:','up, down, any angle you like']],['soul',31,'SOUL AWAKENING',['Stand where a friend fell and hold Power:','they rise with 35% health and a shield']]];
 const owns=(p,k)=>k==='light'?!!p.holy:k==='aim'?!!p.aim3d:!!p.soul;
