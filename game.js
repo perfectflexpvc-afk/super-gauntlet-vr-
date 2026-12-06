@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261205165021',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261205172008',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1048,7 +1048,7 @@ function updatePlayer(p,dt){
  if(!p.net){
  let fx,fz;if(vr){p.cam.getWorldDirection(_v);_v.y=0;if(_v.lengthSq()<1e-4)_v.set(0,0,-1);_v.normalize();fx=_v.x;fz=_v.z}else{const f=fwd(p);fx=f.x;fz=f.z}
  const rx=-fz,rz=fx;let mx=fx*inp.mz+rx*inp.mx,mz=fz*inp.mz+rz*inp.mx;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}p.mvx=mx;p.mvz=mz;p.moving+=((ml>.1?1:0)-p.moving)*Math.min(1,dt*8);
- const sp=H.speed*(p.buff==='haste'&&p.buffT>0?1.45:1)*(p.blessT>0?1.3:1)*floodSlow()*(G.wet&&wetAt(p.x,p.z)?.82:1);let vx=mx*sp,vz=mz*sp;
+ const sp=H.speed*(p.buff==='haste'&&p.buffT>0?1.45:1)*(p.blessT>0?1.3:1)*floodSlow(p)*(G.wet&&wetAt(p.x,p.z)?.82:1);let vx=mx*sp,vz=mz*sp;
  if(p.dash>0){p.dash-=dt;vx=p.dx*(p.dashSp||28);vz=p.dz*(p.dashSp||28);spark(p.x,1,p.z,0x9fffa0,.3)}
  const steps=Math.max(1,Math.ceil(Math.hypot(vx,vz)*dt/.35));
  for(let s=0;s<steps;s++){p.x+=vx*dt/steps;p.z+=vz*dt/steps;
@@ -1081,10 +1081,10 @@ function updatePlayer(p,dt){
  if(!p.ai&&G.transT<=0&&!G.exitLocked&&Math.hypot(p.x-G.exit.x,p.z-G.exit.z)<1.7)exitReached();
  syncPlayer(p,vr,dt);
 }
-function syncPlayer(p,vr,dt){let sy=0;if(vr&&COMF.seat){const hy=p.cam.position.y;if(hy>.3){p._hy=p._hy==null?hy:p._hy+(hy-p._hy)*Math.min(1,(dt||.016)*.2);sy=clamp(1.62-p._hy,0,1.1)}}else p._hy=null;p.dolly.position.set(p.x,sy,p.z);p.dolly.rotation.y=p.yaw;
+function syncPlayer(p,vr,dt){let sy=0;if(vr&&COMF.seat){const hy=p.cam.position.y;if(hy>.3){p._hy=p._hy==null?hy:p._hy+(hy-p._hy)*Math.min(1,(dt||.016)*.2);sy=clamp(1.62-p._hy,0,1.1)}}else p._hy=null;p.dolly.position.set(p.x,sy+swimTick(p,dt),p.z);p.dolly.rotation.y=p.yaw;
  if(!vr&&p.local){p.cam.rotation.x=p.pitch;const sh=p.shake*(SAFE.on?.06:.25);p.cam.position.set(rf(-sh,sh),p.H.eye+Math.sin(p.bob)*.05+rf(-sh,sh),0);const f=p.dash>0?88:75;if(Math.abs(p.cam.fov-f)>.1){p.cam.fov+=(f-p.cam.fov)*Math.min(1,dt*12);p.cam.updateProjectionMatrix()}p.vm.root.rotation.y=p.sway;p.vm.root.position.x=Math.sin(p.bob*.5)*.012}
  if(p.local){p.vm.update(p,G.time);p.vm.root.visible=vr||!FP_OK;if(!vr&&p._vmL!==p.tier){setLayer(p.vm.root,20+p.i);p._vmL=p.tier}}else p.vm.root.visible=false;/* allies' first-person weapons never show in the world */
- const b=p.body;b.root.position.set(p.x,Math.abs(Math.sin(G.time*8))*.04*p.moving,p.z);b.model.rotation.y=p.yaw+PI;b.anim(p.moving,G.time,p.anim);if(H3D[p.hero]&&G&&G.lg)h3dTick(p,dt||.016);
+ const b=p.body;b.root.position.set(p.x,(p.swimY>.05?p.swimY+Math.sin(G.time*2.4+p.i)*.05:Math.abs(Math.sin(G.time*8))*.04*p.moving),p.z);b.model.rotation.y=p.yaw+PI;b.anim(p.moving,G.time,p.anim);if(H3D[p.hero]&&G&&G.lg)h3dTick(p,dt||.016);
  const fl=1+Math.sin(G.time*13+p.i)*.05+Math.sin(G.time*29)*.04;p.light.position.set(p.x+Math.sin(p.yaw+.8)*.3,2.6,p.z+Math.cos(p.yaw+.8)*.3);p.light.intensity=(p.alive?(p.local?1.15:.7):.3)*fl;
  if(p.bubble){p.bubble.position.set(p.x,0,p.z);p.bubble.visible=p.alive}
  if(vr)p.vm.root.visible=!VRART.on;
@@ -2159,7 +2159,7 @@ function makeFlood(easy){const w=G.W*T,h=G.H*T,c=document.createElement('canvas'
  for(let i=0;i<140;i++){x.strokeStyle=`rgba(170,230,240,${.05+Math.random()*.12})`;x.lineWidth=1+Math.random()*2;x.beginPath();const a=Math.random()*256,b=Math.random()*256,r=6+Math.random()*26;x.arc(a,b,r,Math.random()*3,Math.random()*3+2);x.stroke()}
  const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat&&tex.repeat.set(G.W/2,G.H/2);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,color:0x7fc4d0,emissive:0x0b3440,roughness:.15,metalness:.2,transparent:true,opacity:.62,depthWrite:false}));
- m.rotation.x=-PI/2;m.position.set(w/2,.02,h/2);m.renderOrder=2;G.lg.add(m);G.flood=easy?{h:.02,mesh:m,tex,said:0,max:2.6,rate:1.3/260,quota:{eel:2,drowned:1}}:{h:.02,mesh:m,tex,said:0,max:2.6,rate:1.3/170};makeFalls(easy?3:5);
+ m.rotation.x=-PI/2;m.position.set(w/2,.02,h/2);m.renderOrder=2;G.lg.add(m);G.flood=easy?{h:.02,mesh:m,tex,said:0,max:WALLH-.1,rate:1.3/260,quota:{eel:2,drowned:1}}:{h:.02,mesh:m,tex,said:0,max:WALLH-.1,rate:1.3/170};makeFalls(easy?3:5);
  if(!G.demo){banner('The dungeon is flooding!','Find the keys and the exit before the water rises',3.5);say('The dungeon is flooding! Find the exit!',true)}}
 // water pours in through openings high on the walls and splashes where it hits the surface
 function makeFalls(n){const f=G.flood,W=G.W,g=G.g,c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,64,256);
@@ -2177,15 +2177,20 @@ function fallsTick(f,dt){if(!f.falls)return;const frz=f.frz>0;if(f.fallTex.offse
  for(const w of f.falls){const len=Math.max(.05,w.top-f.h);w.sh.scale.y=len;w.sh.material.opacity=frz?.5:.85;w.sh.material.color.setHex(frz?0xffffff:0xcdeefa);
   if(!frz&&(w.t-=dt)<=0){w.t=.07;burst(w.x+rf(-.3,.3),f.h+.05,w.z+rf(-.3,.3),0xd8f4ff,4,2.6);if(Math.random()<.5)spark(w.x+rf(-.6,.6),f.h+.02,w.z+rf(-.6,.6),0xffffff,.5)}}}
 // under the water: blue haze over your eyes and you start drowning
-function drownTick(f,dt){for(const p of players){if(!p.alive)continue;let eye=p.H.eye;if(p.local&&p.cam){p.cam.getWorldPosition(_v);eye=_v.y}const under=f.h>eye-.04;
+function drownTick(f,dt){for(const p of players){if(!p.alive)continue;let eye=p.H.eye+(p.swimY||0);if(p.local&&p.cam){p.cam.getWorldPosition(_v);eye=_v.y}const under=f.h>eye-.04;
   if(p.local&&p.cam){if(!p.uw){p.uw=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({color:0x14586a,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));p.uw.renderOrder=997;p.uw.position.set(0,0,-.3);p.uw.frustumCulled=false;p.cam.add(p.uw)}
    p.uw.material.opacity+=((under?.55:0)-p.uw.material.opacity)*.15;p.uw.visible=p.uw.material.opacity>.02}
   if(under&&G.net!=='client'&&G.transT<=0){hurtPlayer(p,p.max*.07*dt/G.dmgScale);if(!p.drownSaid){p.drownSaid=1;pmsg(p,'You’re underwater! You’re drowning!');rumble(p,300,.7)}}else p.drownSaid=0}}
-function floodSlow(){const f=G&&G.flood;return f?1-clamp((f.h-.45)/.8,0,1)*.45:1}
+function floodSlow(p){const f=G&&G.flood;if(!f)return 1;if(p&&p.swimY>.05)return .72;return 1-clamp((f.h-.45)/.8,0,1)*.45}
+const canSwim=p=>p.hero!=='valkyrie';
+function swimTick(p,dt){const f=G&&G.flood;let tg=0;if(f&&p.alive&&canSwim(p))tg=clamp(f.h+.32-p.H.eye,0,WALLH-.3-p.H.eye);p.swimY=(p.swimY||0)+(tg-(p.swimY||0))*Math.min(1,(dt||.016)*4);
+ if(p.local&&!p.ai&&f){if(tg>.05&&!p.swimSaid){p.swimSaid=1;pmsg(p,'You’re swimming! Keep your head above the water')}
+  if(!canSwim(p)&&f.h>p.H.eye-.35&&!p.heavySaid){p.heavySaid=1;pmsg(p,'Your armour is too heavy to swim: get out before the water covers your head!')}}
+ return p.swimY}
 function floodTick(dt){const f=G.flood;if(!f)return;if(f.frz>0){f.frz-=dt;if(f.frz<=0)for(const q of humans())pmsg(q,'The water moves again!')}else if(G.net!=='client'&&G.transT<=0)f.h=Math.min(f.max,f.h+f.rate*dt);
  if(f.mesh.material.color)f.mesh.material.color.setHex(f.frz>0?0xdaf6ff:0x7fc4d0);
  f.mesh.position.y=f.h;if(f.tex.offset){f.tex.offset.x=(G.time*.015)%1;f.tex.offset.y=(G.time*.01)%1}
- const marks=[[.45,'The water is at your knees'],[.85,'The water is at your waist. You’re slowing down'],[1.2,'The water is at your chest! Hurry!'],[1.6,'The water is over your head! Get to the exit!']];
+ const marks=[[.45,'The water is at your knees'],[.85,'The water is at your waist. You’re slowing down'],[1.2,'The water is at your chest! Hurry!'],[1.6,'The water is over your head! Swim for the exit (the Valkyrie can’t swim)!'],[3.4,'The water is rising toward the ceiling!'],[4.3,'Almost no air left! Get to the exit!']];
  if(f.said<marks.length&&f.h>=marks[f.said][0]){for(const q of humans()){pmsg(q,marks[f.said][1]);rumble(q,180,.4)}if(f.said<1)say(marks[f.said][1],true);f.said++}
  if(G.net!=='client'&&G.transT<=0&&!(f.frz>0))waterSpawn(f,dt);fallsTick(f,dt);drownTick(f,dt);
  if(f.h>.3&&Math.random()<dt*3)for(const q of players)if(q.alive&&q.moving>.5)spark(q.x+rf(-.5,.5),f.h+.05,q.z+rf(-.5,.5),0xbfeaff,.4)}
