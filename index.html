@@ -541,7 +541,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261206074051',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261206084856',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -2129,18 +2129,21 @@ function ikArm(R,side,T,poleDir){const up=R.bones.find(b=>b.name===side+'Arm'),l
  _ik.e.copy(_ik.a).addScaledVector(n,ca*l1).addScaledVector(_ik.pole,h);
  _ik.d1.copy(_ik.b).sub(_ik.a).normalize();_ik.d2.copy(_ik.e).sub(_ik.a).normalize();_ik.q.setFromUnitVectors(_ik.d1,_ik.d2);ikTurn(up,_ik.q);
  lo.getWorldPosition(_ik.b);hd.getWorldPosition(_ik.c);_ik.d1.copy(_ik.c).sub(_ik.b).normalize();_ik.d2.copy(_ik.t).add(_ik.a).sub(_ik.b).normalize();_ik.q.setFromUnitVectors(_ik.d1,_ik.d2);ikTurn(lo,_ik.q)}
-function h3dIK(p,R){const v=p.vrp;if(!v||G.time-(p.vrpAt||-9)>1||!p.alive||(p.swimY>.05)){R.ik=0;R.g.position.x=R.g.position.z=0;return}R.ik=1;const yw=p.yaw,cs=Math.cos(yw),sn=Math.sin(yw),root=p.body.root;
+function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-(p.vrpAt||-9)>1||!p.alive||(p.swimY>.05)){R.ik=0;R.g.position.x=R.g.position.z=0;R.g.scale.setScalar(base);return}R.ik=1;const yw=p.yaw,cs=Math.cos(yw),sn=Math.sin(yw),root=p.body.root;
  // dolly space to world: rotate by the player's turn, then add their position
  const W=(x,y,z,o)=>o.set(root.position.x+(x*cs+z*sn)/100,(y/100)+(p.dolly?p.dolly.position.y:0),root.position.z+(-x*sn+z*cs)/100);
  const head=W(v[0],v[1],v[2],new THREE.Vector3()),hyaw=yw+v[9]/100,hp=v[10]/100;
  // the body stands under the real head and faces where it looks
- R.g.position.x=head.x-root.position.x-Math.sin(hyaw)*-.08;R.g.position.z=head.z-root.position.z-Math.cos(hyaw)*-.08;R.g.rotation.y=hyaw+PI;R.g.updateMatrixWorld(true);
+ // in your own headset the body is sized so its eyes sit at your real eye height, stands a little behind you, and has no head to see inside
+ const mine=p.i===0&&p.local&&renderer.xr.isPresenting,back=mine?.16:.08;
+ if(mine){const eye=head.y-root.position.y-R.g.position.y;R.g.scale.setScalar(base*clamp(eye/(H.h*.93),.5,1.15))}else R.g.scale.setScalar(base);
+ R.g.position.x=head.x-root.position.x+Math.sin(hyaw)*back;R.g.position.z=head.z-root.position.z+Math.cos(hyaw)*back;R.g.rotation.y=hyaw+PI;R.g.updateMatrixWorld(true);
  const hb=R.bones.find(b=>b.name==='Head'),nk=R.bones.find(b=>b.name==='Neck');if(hb){_ik.q.setFromAxisAngle(new THREE.Vector3(Math.cos(hyaw),0,-Math.sin(hyaw)),-hp*.8);if(nk)ikTurn(nk,new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(hyaw),0,-Math.sin(hyaw)),-hp*.3));ikTurn(hb,_ik.q)}
  const out=new THREE.Vector3(Math.cos(hyaw),0,-Math.sin(hyaw)),dn=new THREE.Vector3(0,-1,0);
  if(v[12])ikArm(R,'Right',W(v[6],v[7],v[8],new THREE.Vector3()),dn.clone().addScaledVector(out,-.6));
  if(v[11])ikArm(R,'Left',W(v[3],v[4],v[5],new THREE.Vector3()),dn.clone().addScaledVector(out,.6));
  // your own body from inside: no head in your eyes
- const mine=p.i===0&&p.local&&renderer.xr.isPresenting;if(hb)hb.scale.setScalar(mine?.001:1)}
+ if(hb)hb.scale.setScalar(mine?.001:1)}
 function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;if(H.state!==2){h3dLoad(p.hero);return}const b=p.body;
  if(!b.h3){b.h3=h3dMake(p.hero);b.root.add(b.h3.g);const mk=b.root.layers.mask;b.h3.g.traverse(c=>c.layers.mask=mk)}
  const R=b.h3,D=H.data,C=D.clips,fps=D.m.fps;const myVR=p.i===0&&p.local&&renderer.xr.isPresenting;R.g.visible=!myVR||COMF.body;if(myVR&&COMF.body&&!b.root.visible)b.root.visible=p.alive;if(myVR&&!COMF.body&&b.root.visible)b.root.visible=false;if(b.bb)b.bb.visible=false;b.model.visible=false;R.g.rotation.y=p.yaw+PI;R.g.position.y=p.alive&&p.swimY>.05&&G.flood&&D.clips.swim?G.flood.h-.55-b.root.position.y:-b.root.position.y*.8;
