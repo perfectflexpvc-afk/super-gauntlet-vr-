@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261205232254',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261206074051',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1275,6 +1275,7 @@ function onVRStart(){const p=players[0];if(!p)return;showTouch();for(const c of 
  XR.bossC=document.createElement('canvas');XR.bossC.width=512;XR.bossC.height=64;XR.bossM=hp(.36,.045,XR.bossC);XR.bossM.position.set(0,.34,-.9);XR.bossM.rotation.x=-.3;XR.bossM.visible=false;$('#hud').hidden=true}
 function onVREnd(){vrMenuClose();vrArtHide();wizHide();const p=players[0];$('#hud').hidden=false;for(const k of ['hud','map','bossM'])if(XR[k]){if(XR[k].parent)XR[k].parent.remove(XR[k]);XR[k]=null};if(!p)return;p.cam.add(p.vm.root);p.vm.root.position.set(0,0,0);setLayer(p.vm.root,20);players.forEach(q=>setLayer(q.body.root,10+q.i));p.body.root.visible=p.alive;applyQuality();showTouch();if(running())setPause(true)}
 async function enterVR(){if(!navigator.xr){menuMsg('This browser has no VR support. Open the page in your headset’s browser.');return}
+ if(voiceOK()&&!VOICE.track&&!VOICE.denied&&!VOICE.vrAsked){VOICE.vrAsked=1;voiceMic();menuMsg('Allow the microphone for voice chat, then press Enter VR again');if(G&&!G.demo)banner('Microphone','Allow it for voice chat, then press Enter VR again',5);return}
  try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});if(!G||G.demo)startGame(true);renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(s);onVRStart();watchXR(s)}
  catch(err){menuMsg('VR could not start here. Open this page directly in your headset’s browser, then press Enter VR.')}}
 if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('#vrNote').textContent='VR headset detected. Press Enter VR: Player 1 wears the headset.'}).catch(()=>{});
@@ -1436,7 +1437,7 @@ const VOICE={stream:null,track:null,asking:false,talking:false,denied:false,peer
 const voiceOK=()=>!!(NET.nr&&NET.nr.voice);
 VOICE.open=(()=>{try{return localStorage.getItem('sgvr_openmic')==='1'}catch(e){return false}})();VOICE.latch=false;VOICE.prev=false;VOICE.taps=[];
 // push to talk; tap it 3 times quickly to keep the mic on, 3 more to turn it off; or open mic from the menu
-function voicePTT(down){const now=performance.now();if(down&&!VOICE.prev){VOICE.taps=VOICE.taps.filter(t=>now-t<1300);VOICE.taps.push(now);if(VOICE.taps.length>=3){VOICE.taps=[];VOICE.latch=!VOICE.latch;const p=humans()[0];if(p)pmsg(p,VOICE.latch?'Mic stays on (tap Talk 3 times to turn it off)':'Mic off · hold Talk to speak');sfx('key')}}VOICE.prev=down;
+function voicePTT(down){const now=performance.now();if(down&&!VOICE.prev){VOICE.taps=VOICE.taps.filter(t=>now-t<(renderer.xr.isPresenting?1700:1300));VOICE.taps.push(now);if(VOICE.taps.length>=3){VOICE.taps=[];VOICE.latch=!VOICE.latch;const p=humans()[0];if(p)pmsg(p,VOICE.latch?'Mic stays on (tap Talk 3 times to turn it off)':'Mic off · hold Talk to speak');sfx('key')}}VOICE.prev=down;
  return down||((VOICE.latch||VOICE.open)&&voiceOK())}
 function setOpenMic(v){VOICE.open=v;try{localStorage.setItem('sgvr_openmic',v?'1':'0')}catch(e){}const b=$('#micBtn');if(b)b.textContent='Voice: '+(v?'open mic':'push to talk')}
 function voiceTalk(on){if(on===VOICE.talking&&!(on&&!VOICE.track))return;const p=humans()[0];
