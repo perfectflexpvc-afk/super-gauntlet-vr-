@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208141606',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208144630',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1574,13 +1574,19 @@ function startGame(vr){let act=slots.filter(s=>s.ctrl!=='off').map(s=>({hero:s.h
 // ---------- the story movies: each hero's two scenes, then the meeting at the pit (party) or the angel alone (solo); any key, click or tap skips
 const MOV={valkyrie:['01','05'],barbarian:['02','06'],elf:['03','07'],wizard:['04','08']},CINE={on:false};
 function playIntro(heroes,party,done){const list=[];for(const h of [...new Set(heroes)])if(MOV[h])list.push(...MOV[h]);list.push(party?'09_1':'09_2');
- let el=$('#cine');if(!el){el=document.createElement('div');el.id='cine';el.innerHTML='<video playsinline preload="auto"></video><button class="tb cskip">Skip ▶▶</button>';document.body.appendChild(el)}
- const v=el.querySelector('video'),sk=el.querySelector('.cskip');let i=0,ended=false;CINE.on=true;el.hidden=false;el.classList.remove('out');requestAnimationFrame(()=>el.classList.add('in'));
- const finish=()=>{if(ended)return;ended=true;CINE.on=false;try{v.pause()}catch(e){}el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out')},700);removeEventListener('keydown',key,true);clearInterval(pad);done&&done()};
- const next=()=>{if(i>=list.length){finish();return}v.src=V('movies/'+list[i++]+'.mp4');v.style.opacity=0;const r=v.play();if(r&&r.catch)r.catch(()=>{v.muted=true;const r2=v.play();if(r2&&r2.catch)r2.catch(()=>next())});setTimeout(()=>{v.style.opacity=1},60)};
- v.onended=next;v.onerror=next;const key=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();finish()}};addEventListener('keydown',key,true);
+ // two video players take turns: the next clip loads hidden while this one plays, and a clip only shows once it is really playing (no white play-button screen)
+ const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+ let el=$('#cine');if(!el){el=document.createElement('div');el.id='cine';el.innerHTML='<video playsinline preload="auto" disablepictureinpicture></video><video playsinline preload="auto" disablepictureinpicture></video><button class="tb cskip">Skip ▶▶</button>';document.body.appendChild(el)}
+ const vs=[...el.querySelectorAll('video')],sk=el.querySelector('.cskip');for(const v of vs){v.poster=BLANK;v.controls=false;v.style.opacity=0}
+ let i=0,cur=0,ended=false;CINE.on=true;el.hidden=false;el.classList.remove('out');requestAnimationFrame(()=>el.classList.add('in'));
+ const load=(v,n)=>{v.src=V('movies/'+list[n]+'.mp4');v.load()};
+ const finish=()=>{if(ended)return;ended=true;CINE.on=false;for(const v of vs){try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null}el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');for(const v of vs){v.removeAttribute('src');v.style.opacity=0}},700);removeEventListener('keydown',key,true);clearInterval(pad);done&&done()};
+ const play=()=>{if(ended)return;if(i>=list.length){finish();return}const v=vs[cur],o=vs[1-cur];i++;
+  v.onplaying=()=>{v.style.opacity=1;o.style.opacity=0;try{o.pause()}catch(e){}if(i<list.length)load(o,i)};v.onended=()=>{cur=1-cur;play()};v.onerror=()=>{cur=1-cur;play()};
+  const r=v.play();if(r&&r.catch)r.catch(()=>{v.muted=true;const r2=v.play();if(r2&&r2.catch)r2.catch(()=>{cur=1-cur;play()})})};
+ const key=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();finish()}};addEventListener('keydown',key,true);
  sk.onclick=e=>{e.stopPropagation();finish()};const pad=setInterval(()=>{for(const gp of (navigator.getGamepads?navigator.getGamepads():[]))if(gp&&gp.buttons&&(gp.buttons[9]&&gp.buttons[9].pressed||gp.buttons[1]&&gp.buttons[1].pressed))finish()},120);
- setTimeout(next,650)}
+ load(vs[0],0);setTimeout(play,650)}
 function quitWarning(){const others=players.filter(q=>q.net).length;if(NET.mode==='host'&&others)return'You are the host. Quitting ends the game for everyone ('+others+(others>1?' other players':' other player')+').';if(NET.mode==='client')return'You will leave this game. The others keep playing.';return'Your progress in this dungeon will be lost.'}
 function toMenu(){$('#quitAsk').hidden=true;$('#vrReady').hidden=true;NET.wantVR=false;const ri=$('#roomInfo');if(ri){ri.hidden=true;ri.innerHTML=''}if(NET.nr){try{const r=NET.nr.leave();if(r&&r.catch)r.catch(()=>{})}catch(e){}NET.nr=null}NET.mode=null;advertise();setTimeout(prepRoom,300);$('#over h2').textContent='Game over';if(document.pointerLockElement)document.exitPointerLock();if(renderer.xr.isPresenting){try{renderer.xr.getSession().end()}catch(e){}}teardown();G=newState();G.demo=true;buildLevel();$('#pause').hidden=true;$('#over').hidden=true;$('#menu').hidden=false;$('#banner').classList.remove('show');renderSlots();renderLobby();showTouch();$('#startBtn').focus()}
 // headset off, system menu open, app switched or tab hidden: pause; put the headset back on: resume after a short countdown
