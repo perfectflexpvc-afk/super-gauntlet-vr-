@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208124012',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208141606',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -340,8 +340,8 @@ function menuLoopTick(){if(!AC)return;const want=musicOn&&BOOTDONE&&!$('#menu').
  if(want&&!MENU.buf&&!MENU.loading){MENU.loading=true;fetch(V('music/menu-loop.wav')).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>{const p=AC.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)})).then(buf=>{MENU.buf=buf}).catch(()=>{MENU.loading=false})}
  if(want&&MENU.buf&&!MENU.src){if(!MENU.g){MENU.g=AC.createGain();MENU.g.gain.value=0;MENU.g.connect(AC.destination)}const s=AC.createBufferSource();s.buffer=MENU.buf;s.loop=true;s.loopStart=3.0;s.loopEnd=MENU.buf.duration;s.connect(MENU.g);s.start();MENU.src=s}
  if(MENU.g){const t=want?.1375:0;MENU.g.gain.value+=(t-MENU.g.gain.value)*(want?.04:.08);if(!want&&MENU.src&&MENU.g.gain.value<.01){try{MENU.src.stop()}catch(e){}MENU.src=null}}}
-function music(){menuLoopTick();const want=musicOn&&G&&!G.demo&&!G.over&&!G.paused&&!!G.lg;if(!want){if(!BGM.paused)BGM.pause();return}
- musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=me&&inMarket(me)?'music/heavenly-market.mp3':G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
+function music(){menuLoopTick();const want=musicOn&&G&&!G.demo&&!G.over&&!G.paused&&!!G.lg&&!CINE.on;if(!want){if(!BGM.paused)BGM.pause();return}
+ musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=me&&inMarket(me)?'music/heavenly-market.mp3':G.glen?ANGEL_SONG:G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
  if(BGM._start&&BGM.readyState>=1){try{BGM.currentTime=BGM._start}catch(e){}BGM._start=0}
  if(BGM.paused&&performance.now()-bgmT>1500){bgmT=performance.now();try{const r=BGM.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 function unlockMusic(){try{bgmSrc=SONGS[0];BGM.src=V(SONGS[0]);const r=BGM.play();if(r&&r.then)r.then(()=>{if(!G||G.demo)BGM.pause()}).catch(()=>{})}catch(e){}}
@@ -395,6 +395,18 @@ function genSpires(lv,nf){const S=48,GAP=3,F=[];for(let f=0;f<nf;f++)F.push(genL
  for(let f=0;f<nf-1;f++){const a=F[f].ex,b=F[f+1].start,ia=spires.length;
   for(const [r,up,to] of [[a,true,ia+1],[b,false,ia]]){g[r.cy*W2+r.cx]=0;spires.push({i:r.cx,j:r.cy,f:up?f:f+1,up,to,dir:doorOf(r)})}}
  return{W:W2,H,g,start:F[0].start,ex:F[nf-1].ex,rooms,secret:null,webs,nests,vaults,iron:lv>32,floors:{n:nf,w:S,gap:GAP},spires}}
+function genGlen(){const W=30,H=30,g=new Uint8Array(W*H).fill(1);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const d=Math.hypot(i-15,(j-15)*1.08);if(d<11.5+Math.sin(Math.atan2(j-15,i-15)*5)*.9)g[j*W+i]=0}
+ const start={x:12,y:21,w:6,h:4,cx:15,cy:23},ex={x:14,y:6,w:3,h:3,cx:15,cy:7};return{W,H,g,rooms:[start,ex],start,ex,glen:true}}
+function glenDress(lg,W,H,g){for(const c of lg.children.slice())if(c.isInstancedMesh||(c.material&&(c.material===ceilMat)))c.visible=false;
+ const near=k=>{const i=k%W,j=(k/W)|0;for(const [a,b] of N8){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<W&&y<H&&g[y*W+x]!==1)return true}return false};
+ const spots=[];for(let k=0;k<W*H;k++)if(g[k]===1&&(near(k)||RNG()<.22))spots.push([(k%W)*T+T/2+rf(-.9,.9),((k/W)|0)*T+T/2+rf(-.9,.9),rf(.8,1.35)]);
+ const trunk=new THREE.InstancedMesh(Cy(.22,.34,4.4,7),stdv({color:0x4a3626,roughness:.95}),spots.length*1),leaf=new THREE.InstancedMesh(new THREE.ConeGeometry(1.9,3.4,8),stdv({color:0x1f3d27,roughness:.9,emissive:0x050c06}),spots.length*3),mm=new THREE.Matrix4(),q=new THREE.Quaternion();
+ spots.forEach((s,n)=>{q.setFromAxisAngle(_up,Math.random()*TAU);mm.compose(new THREE.Vector3(s[0],2.2*s[2],s[1]),q,new THREE.Vector3(s[2],s[2],s[2]));trunk.setMatrixAt(n,mm);for(let t=0;t<3;t++){mm.compose(new THREE.Vector3(s[0],(3.4+t*1.55)*s[2],s[1]),q,new THREE.Vector3(s[2]*(1-t*.22),s[2],s[2]*(1-t*.22)));leaf.setMatrixAt(n*3+t,mm)}});
+ trunk.castShadow=leaf.castShadow=true;lg.add(trunk,leaf);
+ // drifting fireflies
+ const n=60,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=15*T+rf(-22,22);pos[k*3+1]=rf(.6,3.5);pos[k*3+2]=15*T+rf(-22,22)}const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const ff=new THREE.Points(fg,new THREE.PointsMaterial({size:.22,map:haloTex(),color:0xd8ffb0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ff.frustumCulled=false;lg.add(ff);G.glenFF=ff;
+ const moon=new THREE.PointLight(0xa8c8ff,1.2,90,1.6);moon.position.set(15*T,14,15*T);lg.add(moon)}
 function genLevel(lv,tr,opt){
  if(!tr&&!opt){const nf=floorsOf(lv);if(nf>1)return genSpires(lv,nf)}
  const W=tr?26:opt&&opt.size?opt.size:Math.min(30+lv*3,64),H=W,g=new Uint8Array(W*H).fill(1),rooms=[];let tries=0;const want=tr?6:Math.min(7+Math.floor(lv*1.5),24);
@@ -460,7 +472,7 @@ function buildLevel(){statLevel();
  if(G.lg)scene.remove(G.lg);
  const lg=G.lg=new THREE.Group();scene.add(lg);
  if(G.net!=='client')G.seed=(Math.random()*2e9)|0;RNG=mulberry(G.seed);G.genId=0;G.chestId=0;
- const tr=G.treasure,lv=G.level,L=(lv===30&&!tr)?genLair():genLevel(lv,tr),W=L.W,H=L.H,g=L.g,Wd=L.Wd||W;
+ const tr=G.treasure,lv=G.level,L=G.glen?genGlen():(lv===30&&!tr)?genLair():genLevel(lv,tr),W=L.W,H=L.H,g=L.g,Wd=L.Wd||W;
  Object.assign(G,{W,H,Wd,g,market:null,mktGo:0,mktSeen:0,portals:[],envM:undefined,env0:null,enemies:[],proj:[],eproj:[],rocks:[],items:[],gens:[],chests:[],parts:[],fx:[],sconces:[],doorMesh:new Map(),doorHp:new Map(),crack:new Map(),flood:null,deathCalm:false,boss:null,tsSeen:0,tsAwake:false,hammer:null,arena:null,wet:null,wetRooms:null,waves:[],orbs:[],remains:[],exitLocked:false,tsNet:null,tsOrb:null,tsRem:null,pools:[],secret:L.secret||null,secretOpen:false,transT:0,flowT:0,lightT:0});
  G.dist=new Uint16Array(W*H);G.hdist=new Uint16Array(W*H);G.q=new Int32Array(W*H);G.head=new Int32Array(W*H);
  G.fire=null;G.floors=L.floors||null;G.spires=[];G.spireLink=new Map();
@@ -488,8 +500,9 @@ function buildLevel(){statLevel();
  const beam=new THREE.Mesh(Cy(1.3,1.65,WALLH,24,true),ADD({color:0x30ff70,opacity:.16,side:THREE.DoubleSide}));beam.position.y=WALLH/2;exg.add(beam);
  const xl=new THREE.PointLight(0x50ff90,1.6,16,2);xl.position.y=1.5;exg.add(xl);
  G.exit={x:L.ex.cx*T+T/2,z:L.ex.cy*T+T/2,beam,disc,g:exg};exg.position.set(G.exit.x,0,G.exit.z);lg.add(exg);
+ floorMat.color.setHex(L.glen?0x86a467:0xffffff);if(L.glen)glenDress(lg,W,H,g);
  G.lair=!!L.boss;if(L.boss){G.exitLocked=true;exg.visible=false;lairDress(lg,W,H,g);G.arena={x:L.arena.i*T+T/2,z:L.arena.j*T+T/2,r:L.arena.r*T};makeFirePit(lg,L);wetRooms(lg,L)}
- if(HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x8a6e5a);HEMI.intensity=L.boss?.045:.55;scene.fog.density=L.boss?.078:.034;scene.fog.color.setHex(L.boss?0x040202:0x0b0705);scene.background.setHex(L.boss?0x040202:0x0b0705);
+ if(HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x8a6e5a);HEMI.intensity=L.boss?.045:L.glen?.85:.55;scene.fog.density=L.boss?.078:L.glen?.04:.034;scene.fog.color.setHex(L.boss?0x040202:L.glen?0x0e1a1c:0x0b0705);scene.background.setHex(L.boss?0x040202:L.glen?0x0e1a1c:0x0b0705);if(L.glen&&HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x9fb8c8);
  const inR=(c,r)=>c[0]>=r.x&&c[0]<r.x+r.w&&c[1]>=r.y&&c[1]<r.y+r.h;
  const nearSp=(i,j)=>!!L.spires&&L.spires.some(s=>Math.abs(s.i-i)<=1&&Math.abs(s.j-j)<=1);
  const cells=[];for(let j=0;j<H;j++)for(let i=0;i<Wd;i++)if(g[j*W+i]===0&&!nearSp(i,j)&&!inR([i,j],L.start)&&!(i===L.ex.cx&&j===L.ex.cy)&&!(L.secret&&inR([i,j],{x:L.secret.x,y:L.secret.y,w:3,h:3})))cells.push([i,j]);
@@ -499,7 +512,8 @@ function buildLevel(){statLevel();
  const wc=c=>[c[0]*T+T/2+rf(-.6,.6),c[1]*T+T/2+rf(-.6,.6)];
  const sx=L.start.cx*T+T/2,sz=L.start.cy*T+T/2;G.start={x:sx,z:sz};
  const put=(type,n,arr)=>{for(let k=0;k<n;k++){const p=wc(take(arr||cells));addItem(type,p[0],p[1])}};
- if(tr){put('treasure',34,roomCells.length?roomCells:cells);put('food',3);put('charm',2);put('potion',2);put('key',3);for(let k=0;k<8;k++){const p=wc(take(cells));addChest(p[0],p[1])}for(let k=0;k<2;k++){const p=wc(take(roomCells.length?roomCells:cells));addBigChest(p[0],p[1])}G.timer=106;if(!G.demo)voice('treasure')}
+ if(L.glen){}
+ else if(tr){put('treasure',34,roomCells.length?roomCells:cells);put('food',3);put('charm',2);put('potion',2);put('key',3);for(let k=0;k<8;k++){const p=wc(take(cells));addChest(p[0],p[1])}for(let k=0;k<2;k++){const p=wc(take(roomCells.length?roomCells:cells));addBigChest(p[0],p[1])}G.timer=106;if(!G.demo)voice('treasure')}
  else if(L.boss){const inA=c=>L.arenaMask[c[1]*W+c[0]],dung=cells.filter(c=>!inA(c)),arC=cells.filter(inA);
   put('food',4,arC);put('potion',2,arC);put('food',12,dung);put('potion',4,dung);put('charm',3,dung);put('treasure',30,dung);for(let k=0;k<8;k++){const p=wc(take(dung));addChest(p[0],p[1])}
   if(G.net!=='client'){spawnBoss();lairCritters(L,dung)}}
@@ -521,11 +535,11 @@ function buildLevel(){statLevel();
  if(G.net!=='client')players.forEach((p,i)=>{const o=off[p.i%4];p.x=sx+o[0]*1.4;p.z=sz+o[1]*1.4;p.yaw=0;p.pitch=0;p.tgold=0;p.spawn={x:p.x,z:p.z}});
  if(L.secret){makePool(L.secret.cx*T+T/2,L.secret.cy*T+T/2);if(L.market)makeMarket(L)}
  for(const q of players)if(q.uw){q.uw.material.opacity=0;q.uw.visible=false}
- if(!tr&&isFlood(lv))makeFlood(lv===7);
+ if(!tr&&!L.glen&&isFlood(lv))makeFlood(lv===7);
  for(const p of players)applyGrowth(p,G.level===1&&!G.treasure&&!p.grown);for(const p of players)p.grown=true;
  G.cap=tr?0:Math.min(130+lv*30,380);G.dmgScale=1+(lv-1)*.1;G.spd=1+Math.min(lv,12)*.03;
  G.embers=[];drawMapBase();assignLights();
- if(!G.demo){if(tr){banner('Treasure Room','Grab the gold and reach the exit in 1:46',3)}
+ if(!G.demo){if(L.glen){banner('The Glen Meadow','Gather here, then all stand on the dungeon pad together',4.5)}else if(tr){banner('Treasure Room','Grab the gold and reach the exit in 1:46',3)}
   else if(L.boss){banner('Level 30 · The Troll Spider’s Lair','Cut through the webs and find his cave at the heart of the dungeon',4.5);if(G.time>2)say('Level 30. The Troll Spider.',true)}
   else{banner('Level '+lv,lv===1?'Find the green portal of the exit':lv===25?'Beware: Death walks these halls':'The horde grows stronger',2.5);if(G.time>2)say(lv===25?'Level 25. Beware of Death.':'Level '+lv,true)}}
 }
@@ -1119,7 +1133,8 @@ function updatePlayer(p,dt){
   else{p.score+=100;if(G.treasure)p.tgold+=100;sfx('gold');burst(it.x,.6,it.z,0xffd24a,10,3)}
   it.gone=true;G.lg.remove(it.mesh);if(p.local)rumble(p,40,.22)}
  for(const c of G.chests.slice())if(Math.hypot(c.x-p.x,c.z-p.z)<H.rad+(c.big?1.3:.75))openChest(c,p,true);
- if(!p.ai&&G.transT<=0&&!G.exitLocked&&Math.hypot(p.x-G.exit.x,p.z-G.exit.z)<1.7)exitReached();
+ if(G.glen){if(p===players[0]&&G.transT<=0){const need=players.filter(q=>!q.ai&&q.alive&&!q.puppet),on=need.filter(q=>Math.hypot(q.x-G.exit.x,q.z-G.exit.z)<2.3);if(on.length){G.glenOn=(G.glenOn||0)+dt;if(on.length<need.length&&G.time-(G.glenMsg||-9)>2.5){G.glenMsg=G.time;for(const q of on)pmsg(q,'Waiting for everyone on the pad ('+on.length+'/'+need.length+')')}if(on.length===need.length&&G.glenOn>1.2){G.glenOn=0;exitReached()}}else G.glenOn=0}}
+ else if(!p.ai&&G.transT<=0&&!G.exitLocked&&Math.hypot(p.x-G.exit.x,p.z-G.exit.z)<1.7)exitReached();
  syncPlayer(p,vr,dt);
 }
 function vrPose(p){if(!(p.i===0&&p.local&&renderer.xr.isPresenting)){if(p.local)p.vrp=null;return}const c=p.cam,q=v=>Math.round(v*100);
@@ -1208,8 +1223,8 @@ function animItems(dt){for(const it of G.items){if(it.gone)continue;it.mesh.rota
  if(G.exit){G.exit.beam.material.opacity=.12+Math.sin(G.time*3)*.05;G.exit.disc.rotation.z=G.time*1.6}
  if((G.lightT-=(dt||1/60))<=0){G.lightT=.3;assignLights()}
  for(const l of SL){const c=l.userData.c;if(c)l.intensity=1.25+Math.sin(G.time*11+c.ph)*.18+Math.sin(G.time*23+c.ph)*.1}}
-function exitReached(){G.transT=1.3;sfx('up');if(G.treasure){for(const p of players)if(p.alive)gainPower(p,50);banner('Treasure claimed!','Your weapons grow stronger',1.6)}else banner('Level '+G.level+' cleared!','',1.4)}
-function nextLevel(){if(G.treasure){G.treasure=false;G.level++}else if(G.level%2===0)G.treasure=true;else G.level++;
+function exitReached(){G.transT=1.3;sfx('up');if(G.glen){banner('Into the darkness…','',1.6);return}if(G.treasure){for(const p of players)if(p.alive)gainPower(p,50);banner('Treasure claimed!','Your weapons grow stronger',1.6)}else banner('Level '+G.level+' cleared!','',1.4)}
+function nextLevel(){if(G.glen){G.glen=false;G.treasure=false;G.level=G.glenTo||1}else if(G.treasure){G.treasure=false;G.level++}else if(G.level%2===0)G.treasure=true;else G.level++;
  for(const p of players){if(!p.alive){p.alive=true;p.hp=Math.max(p.hp,p.max*.5);p.body.root.visible=!(p.i===0&&renderer.xr.isPresenting);p.shield=p.smax||0}p.dash=0}buildLevel();$('#timer').hidden=!G.treasure}
 function timeUp(){G.timer=0;for(const p of players)p.score-=p.tgold;banner("Time's up!",'The treasure fades away',1.6);G.transT=1.6}
 function gameOver(){G.over=true;advertise();showTouch();if(document.pointerLockElement)document.exitPointerLock();say('Game over',true);
@@ -1286,7 +1301,7 @@ function hudTick(dt){if(!G||G.demo||!players.length||!G.lg)return;fpTick();const
   e.inv.textContent=`Keys ${p.keys} · Potions ${p.potions} · Food ${p.pouch}${p.charms?' · Charms '+p.charms:''}${pow}${p.buffT>0?' · '+{might:'Might',haste:'Haste',ward:'Warding'}[p.buff]+' '+Math.ceil(p.buffT)+'s':''}`;
   const team=players.filter(q=>q!==p&&!q.local);e.allies.textContent=team.length?'Team: '+team.map(a=>`${a.H.name}${a.ai?' (ally)':''} ${a.alive?Math.round(a.hp/a.max*100)+'%':'fallen'}`).join(' · '):'';
   e.tier.textContent=H.tiers[p.tier-1]+' (power '+p.tier+'/5)';e.score.textContent=p.score.toLocaleString()+' gold';
-  drawMini(e.mini,p);const lt='Level '+G.level+(G.treasure?' · Treasure':'')+(G.floors?' · Floor '+(floorOfX(p.x)+1)+'/'+G.floors.n:'');if(e.minilv.textContent!==lt)e.minilv.textContent=lt}
+  drawMini(e.mini,p);const lt=G.glen?'The Glen':'Level '+G.level+(G.treasure?' · Treasure':'')+(G.floors?' · Floor '+(floorOfX(p.x)+1)+'/'+G.floors.n:'');if(e.minilv.textContent!==lt)e.minilv.textContent=lt}
  const bm=document.querySelector('.bigmap');if(bm)drawMini(bm,null);bossBar();
  if(renderer.xr.isPresenting&&XR.hud)drawVRHud()}
 function bossFrac(){if(G.net==='client')return G.tsNet?G.tsNet[1]/1000:-1;const b=G.boss;return b&&!b.dead&&G.tsAwake?clamp(b.hp/b.max,0,1):-1}
@@ -1359,7 +1374,7 @@ function hostSnap(){const rem=players.filter(p=>p.net&&p.alive);let E=G.enemies.
  const J=[];for(let bi=G.proj.length-1;bi>=0;bi--){const b=G.proj[bi];if(!b.dead&&J.length<220)J.push([b.kind==='axe'?(b.tier>=5?1:0):b.kind==='arrow'?2:b.kind==='knife'?(b.tier>=5?4:3):5,b.x,b.z,Math.atan2(b.vx,b.vz),b.tier>=3,b.y])}
  for(const f of G.eproj)if(!f.dead&&J.length<260)J.push([6,f.x,f.z,Math.atan2(f.vx,f.vz),0,1.5]);for(const r of G.rocks)if(!r.dead&&J.length<280)J.push([7,r.x,r.z,Math.atan2(r.vx,r.vz),0,r.y]);
  const pj=o=>q11(o[1])<<21|q11(o[2])<<10|o[0]<<7|angQ(o[3],64)<<1|(o[4]?1:0);
- const s={v:1,mk:G.mktGo|0,fh:G.flood?Math.round(G.flood.h*100):0,ps:G.paused?1:0,t:++G.tick,sd:G.seed,lv:G.level,tr:G.treasure?1:0,tm:Math.max(0,Math.ceil(G.timer||0)),ov:G.over?1:0,fl:Math.round(G.flash*10),
+ const s={v:1,mk:G.mktGo|0,fh:G.flood?Math.round(G.flood.h*100):0,ps:G.paused?1:0,t:++G.tick,sd:G.seed,lv:G.level,tr:G.treasure?1:0,gl:G.glen?1:0,tm:Math.max(0,Math.ceil(G.timer||0)),ov:G.over?1:0,fl:Math.round(G.flash*10),
   P:players.map(p=>[p.netId,p.hero,Math.round(p.x*10),Math.round(p.z*10),Math.round(p.yaw*100),Math.max(0,Math.ceil(p.hp)),Math.ceil(p.shield),Math.floor(p.mana),p.keys,p.potions,p.pouch,p.score,p.tier,p.alive?1:0,Math.round(p.anim*10),Math.round(Math.max(0,p.cd1)*10),p.buffT>0?['might','haste','ward'].indexOf(p.buff)+1:0,Math.ceil(Math.max(0,p.buffT)),p.kills,p.moving>.5?1:0,Math.round((p.spawn?p.spawn.x:p.x)*10),Math.round((p.spawn?p.spawn.z:p.z)*10),p.ai?1:0,Math.round((p.pfz||0)*10),p.carry|0,p.aim3d?1:0,p.charms|0,Math.round(Math.max(0,.9-(G.time-(p.spcAt||-9)))*10),p.holy?1:0,p.soul?1:0,Math.ceil(Math.max(0,p.soulT||0)),Math.round((p.scar||0)*1000),p.xbow?1:0,p.axe2?1:0,p.vrp&&G.time-(p.vrpAt||-9)<1?p.vrp:0,p.wings?1:0,Math.round(Math.max(0,p.flyT||0)*10),p.haxe?1:0,Math.round(Math.max(0,p.heliT||0)*10),p.gat?1:0,(p.outR?1:0)|(p.outL?2:0),Math.round((p.gspin||0)*10),Math.round(Math.max(0,p.shOff||0))]),
   E:pack(E,packE),J:pack(J,pj),Jy:J.map(o=>String.fromCharCode(48+clamp(Math.round((o[5]||1.25)*10),0,70))).join(''),I:pack(G.items.filter(i=>!i.gone).slice(0,90),i=>q11(i.x)<<21|q11(i.z)<<10|Math.max(0,IT.indexOf(i.type))),
   Gn:G.gens.map(g=>g.id+'.'+Math.round(clamp(g.hp/g.max,0,1)*9)).join(','),C:G.chests.map(c=>c.id).join(','),
@@ -1390,7 +1405,7 @@ async function startHosting(){if(!NET.room)return;NET.mode='host';G.net='host';i
 async function joinGame(code,vr){if(!NET.room)return;const sess=null;unlockMusic();NET.wantVR=!!(vr&&navigator.xr);
  const s=slots[0],ctrl=(s.ctrl==='off'||s.ctrl==='ai')?(COARSE?'touch':'km'):s.ctrl;
  initAudio();teardown();G=newState();G.net='client';NET.mode='client';NET.code=code;NET.lastTick=-1;NET.hostSeen=performance.now();NET.cnt={a1:0,a2:0,pt:0,ea:0,fc:0};
- const p=makePlayer(s.hero,ctrl,0);p.netId=NET.myId;players=[p];applyQuality();buildHud();$('#menu').hidden=true;banner('Joining the game…','Waiting for the dungeon from the host',4);
+ const p=makePlayer(s.hero,ctrl,0);p.netId=NET.myId;players=[p];applyQuality();buildHud();$('#menu').hidden=true;banner('Joining the game…','Waiting for the dungeon from the host',4);if(!vr)playIntro([s.hero],true,()=>{});
  try{NET.nr=await NET.room.join(code)}catch(e){toMenu();menuMsg('Could not join that game. Try again.');return}
  if(sess){try{renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(sess);onVRStart();watchXR(sess)}catch(e){}}
  showTouch()}
@@ -1402,7 +1417,7 @@ function syncStats(p,a){const hp=a[5];if(a[8]>p.keys||a[9]>p.potions||a[10]>p.po
  const was=p.alive;if(was&&!a[13]){p.deadX=p.x;p.deadZ=p.z;p.deadAt=G.time}p.hp=hp;p.shield=a[6];p.mana=a[7];p.keys=a[8];p.potions=a[9];p.pouch=a[10];p.score=a[11];p.alive=!!a[13];p.cd1=a[15]/10;p.buff=[null,'might','haste','ward'][a[16]]||null;p.buffT=a[17];p.kills=a[18];
  if(was&&!p.alive){say(p.H.name+' has fallen',true);rumble(p,500,1)}if(!was&&p.alive)p.body.root.visible=!renderer.xr.isPresenting}
 function applySnap(s){if(!s||typeof s!=='object')return;
- if(!G.lg||s.sd!==G.seed||s.lv!==G.level||!!s.tr!==G.treasure){G.seed=s.sd|0;G.level=clamp(s.lv|0,1,99);G.treasure=!!s.tr;for(const q of players.filter(q=>q.puppet))removePlayer(q);buildLevel();
+ if(!G.lg||s.sd!==G.seed||s.lv!==G.level||!!s.tr!==G.treasure||!!s.gl!==!!G.glen){G.seed=s.sd|0;G.level=clamp(s.lv|0,1,99);G.treasure=!!s.tr;G.glen=!!s.gl;for(const q of players.filter(q=>q.puppet))removePlayer(q);buildLevel();
   const me=(s.P||[]).find(a=>a[0]===NET.myId),p=players[0];if(me){p.x=me[20]/10;p.z=me[21]/10}else{p.x=G.start.x;p.z=G.start.z}p.yaw=0;showTouch()}
  if((s.mk|0)&&!G.mktSeen&&G.market){G.mktGo=s.mk;teamToMarket()}G.timer=s.tm|0;if(G.flood)G.flood.h=(s.fh|0)/100;G.tsNet=s.B||null;G.hmNet=s.Hm||null;G.tsOrb=s.Ob||null;G.tsRem=s.Rm||null;G.waves=(s.Wv||[]).map(w=>({x:w[0]/10,z:w[1]/10,dx:w[2]/100,dz:w[3]/100,d:w[4]/10,w:1.7}));if(s.B)G.tsSeen=1;else if(G.tsSeen&&G.exitLocked){G.exitLocked=false;G.tsSeen=0;if(G.exit&&G.exit.g)G.exit.g.visible=true;banner('The Troll Spider is dead!','The exit has opened in the middle of his lair',4)}G.flash=Math.max(G.flash,(s.fl|0)/10);
  const seen=new Set();
@@ -1551,8 +1566,21 @@ function startGame(vr){let act=slots.filter(s=>s.ctrl!=='off').map(s=>({hero:s.h
  // Showcase (Claude artifact only): everyone at full power with all heavenly gear
  if(SHOWCASE&&$('#showcase')&&$('#showcase').checked){for(const p of players){p.power=Math.max(p.power,TIERP[TIERP.length-1]);p.tier=5;p.vm.setTier(5);p.holy=p.aim3d=p.soul=true;p.score=Math.max(p.score,1000000);p.potions=Math.max(p.potions,3);p.keys=Math.max(p.keys,3);
   if(p.hero==='elf')p.xbow=true;if(p.hero==='barbarian'){p.haxe=p.axe2=true}if(p.hero==='wizard')p.gat=true;if(p.hero==='valkyrie')p.wings=true;applyGrowth(p,true)}}
+ G.glenTo=G.level;G.glen=!(new URLSearchParams(location.search).get('level'));
  applyQuality();buildLevel();buildHud();$('#menu').hidden=true;$('#timer').hidden=true;
- if(!vr&&players[0].ctrl==='km')lockPointer();startHosting();showTouch();const hn=humans().map(p=>p.H.name),an=players.filter(p=>p.ai).map(p=>p.H.name);say('Welcome, '+hn.join(' and ')+(an.length?'. Your allies: '+an.join(' and '):'')+'. Level 1.',true)}
+ startHosting();showTouch();const hn=humans().map(p=>p.H.name),an=players.filter(p=>p.ai).map(p=>p.H.name);
+ const go=()=>{if(!vr&&players[0].ctrl==='km')lockPointer();say('Welcome, '+hn.join(' and ')+(an.length?'. Your allies: '+an.join(' and '):'')+'. '+(G.glen?'The Glen Meadow.':'Level '+G.level+'.'),true)};
+ if(vr||!G.glen)go();else playIntro(humans().map(p=>p.hero),players.length>1,go)}
+// ---------- the story movies: each hero's two scenes, then the meeting at the pit (party) or the angel alone (solo); any key, click or tap skips
+const MOV={valkyrie:['01','05'],barbarian:['02','06'],elf:['03','07'],wizard:['04','08']},CINE={on:false};
+function playIntro(heroes,party,done){const list=[];for(const h of [...new Set(heroes)])if(MOV[h])list.push(...MOV[h]);list.push(party?'09_1':'09_2');
+ let el=$('#cine');if(!el){el=document.createElement('div');el.id='cine';el.innerHTML='<video playsinline preload="auto"></video><button class="tb cskip">Skip ▶▶</button>';document.body.appendChild(el)}
+ const v=el.querySelector('video'),sk=el.querySelector('.cskip');let i=0,ended=false;CINE.on=true;el.hidden=false;el.classList.remove('out');requestAnimationFrame(()=>el.classList.add('in'));
+ const finish=()=>{if(ended)return;ended=true;CINE.on=false;try{v.pause()}catch(e){}el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out')},700);removeEventListener('keydown',key,true);clearInterval(pad);done&&done()};
+ const next=()=>{if(i>=list.length){finish();return}v.src=V('movies/'+list[i++]+'.mp4');v.style.opacity=0;const r=v.play();if(r&&r.catch)r.catch(()=>{v.muted=true;const r2=v.play();if(r2&&r2.catch)r2.catch(()=>next())});setTimeout(()=>{v.style.opacity=1},60)};
+ v.onended=next;v.onerror=next;const key=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();finish()}};addEventListener('keydown',key,true);
+ sk.onclick=e=>{e.stopPropagation();finish()};const pad=setInterval(()=>{for(const gp of (navigator.getGamepads?navigator.getGamepads():[]))if(gp&&gp.buttons&&(gp.buttons[9]&&gp.buttons[9].pressed||gp.buttons[1]&&gp.buttons[1].pressed))finish()},120);
+ setTimeout(next,650)}
 function quitWarning(){const others=players.filter(q=>q.net).length;if(NET.mode==='host'&&others)return'You are the host. Quitting ends the game for everyone ('+others+(others>1?' other players':' other player')+').';if(NET.mode==='client')return'You will leave this game. The others keep playing.';return'Your progress in this dungeon will be lost.'}
 function toMenu(){$('#quitAsk').hidden=true;$('#vrReady').hidden=true;NET.wantVR=false;const ri=$('#roomInfo');if(ri){ri.hidden=true;ri.innerHTML=''}if(NET.nr){try{const r=NET.nr.leave();if(r&&r.catch)r.catch(()=>{})}catch(e){}NET.nr=null}NET.mode=null;advertise();setTimeout(prepRoom,300);$('#over h2').textContent='Game over';if(document.pointerLockElement)document.exitPointerLock();if(renderer.xr.isPresenting){try{renderer.xr.getSession().end()}catch(e){}}teardown();G=newState();G.demo=true;buildLevel();$('#pause').hidden=true;$('#over').hidden=true;$('#menu').hidden=false;$('#banner').classList.remove('show');renderSlots();renderLobby();showTouch();$('#startBtn').focus()}
 // headset off, system menu open, app switched or tab hidden: pause; put the headset back on: resume after a short countdown
