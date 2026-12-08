@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208091945',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208093114',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1125,7 +1125,7 @@ function syncPlayer(p,vr,dt){vrPose(p);let sy=0;if(vr&&COMF.seat){const hy=p.cam
  if(p.local){p.vm.update(p,G.time);p.vm.root.visible=vr||!FP_OK;if(!vr&&p._vmL!==p.tier){setLayer(p.vm.root,20+p.i);p._vmL=p.tier}}else p.vm.root.visible=false;/* allies' first-person weapons never show in the world */
  const b=p.body;b.root.position.set(p.x,(p.flyH>.02?p.flyH+Math.sin(G.time*4+p.i)*.06:p.swimY>.05?p.swimY+Math.sin(G.time*2.4+p.i)*.05:Math.abs(Math.sin(G.time*8))*.04*p.moving),p.z);if(p.hero==='valkyrie')wingTick(p,dt||.016);b.model.rotation.y=p.yaw+PI;b.anim(p.moving,G.time,p.anim);if(H3D[p.hero]&&G&&G.lg)h3dTick(p,dt||.016);
  const fl=1+Math.sin(G.time*13+p.i)*.05+Math.sin(G.time*29)*.04;p.light.position.set(p.x+Math.sin(p.yaw+.8)*.3,2.6,p.z+Math.cos(p.yaw+.8)*.3);const staffLit=p.hero==='wizard'&&(p.holy||p.aim3d);p.light.intensity=(p.alive?(p.local?1.15:.7):.3)*fl*(staffLit?1.7:1);p.light.distance=(p.local?22:14)*(staffLit?1.6:1);if(staffLit&&p.light.color)p.light.color.setHex(0xbfe4ff);
- if(p.bubble){p.bubble.position.set(p.x,0,p.z);p.bubble.visible=p.alive;{const k=wizR(p)/3.6;p.bubble.scale.set(k,k,k)}
+ if(p.bubble){p.bubble.position.set(p.x,0,p.z);{const k=wizR(p)/3.6;p.bubble.visible=p.alive&&k>0;p.bubble.scale.set(k||1e-3,k||1e-3,k||1e-3)}
   if(p.alive&&p.tier>=5&&G.net!=='client'&&dt){for(const q of players)if(q.alive&&q.hp<q.max&&Math.hypot(q.x-p.x,q.z-p.z)<wizR(p)){q.hp=Math.min(q.max,q.hp+q.max*.012*dt);if(Math.random()<dt*3)burst(q.x,1+Math.random(),q.z,0x60ff90,3,1.2)}}}
  if(vr)p.vm.root.visible=!VRART.on;
  if(vr&&XR.right&&p.vm.root.parent!==XR.right){XR.right.add(p.vm.root);p.vm.root.position.set(-p.vm.hand[0],-p.vm.hand[1],-p.vm.hand[2]);setLayer(p.vm.root,0)}}
@@ -1155,7 +1155,7 @@ function updateEnemies(dt){cloneTick(dt);const W=G.W,E=G.enemies,wiz=players.fil
   collide(e,D0.r);
   if(G.wet&&e.type==='spiderling'&&wetAt(e.x,e.z)&&!wetAt(ox,oz)){e.x=ox;e.z=oz}
   if(G.spires.length&&!D0.boss)spireMove(e,false);
-  if(!D0.death)for(const w of wiz){const R=wizR(w),dx=e.x-w.x,dz2=e.z-w.z,d=Math.hypot(dx,dz2);if(w.hero==='wizard'&&w.soulT>0&&d<R+.5&&G.net!=='client'){killEnemy(e,w);break}if(wizPass(e,w))continue;if(d<R&&d>1e-4){e.x=w.x+dx/d*R;e.z=w.z+dz2/d*R;collide(e,D0.r)}}
+  if(!D0.death)for(const w of wiz){const R=w.soulT>0?Math.max(2.4,wizR(w)):wizR(w),dx=e.x-w.x,dz2=e.z-w.z,d=Math.hypot(dx,dz2);if(w.hero==='wizard'&&w.soulT>0&&d<R+.5&&G.net!=='client'){killEnemy(e,w);break}if(wizPass(e,w))continue;if(d<R&&d>1e-4){e.x=w.x+dx/d*R;e.z=w.z+dz2/d*R;collide(e,D0.r)}}
   if(e.dead)continue;
   e.moving+=((Math.hypot(e.x-ox,e.z-oz)>dt*.5?1:0)-e.moving)*Math.min(1,dt*8);
   if(!(D0.water&&(e.hidden||G.time-(e.riseAt||-9)<1)))for(const p of players){if(!p.alive)continue;if(G.wet&&e.type==='spiderling'&&wetAt(p.x,p.z))continue;const dx=e.x-p.x,dz2=e.z-p.z,d=Math.hypot(dx,dz2),m=p.H.rad+D0.r;if(d>=m)continue;
@@ -1179,8 +1179,8 @@ function updateProj(dt){
   if(r.y<=.25){r.dead=true;burst(r.x,.3,r.z,0x8a8078,10,3);sfx('thud');for(const p of players)if(p.alive&&Math.hypot(r.x-p.x,r.z-p.z)<1.4)hurtPlayer(p,15)}}}
 function boltBurst(b,e0){const R=2.2+b.tier*.45,st=b.tier>=4?1.2+(b.tier-4)*.8:0;ring(e0.x,e0.z,R,b.tier>=4?0x9fe8ff:0xc8a0ff);burst(e0.x,1.2,e0.z,b.tier>=4?0xbff4ff:0xd8b0ff,16,4);
  for(const e of G.enemies){if(e===e0||e.dead||e.hidden||EDEF[e.type].boss)continue;const d=Math.hypot(e.x-e0.x,e.z-e0.z);if(d<R)hurtEnemy(e,b.dmg*.6,b.owner,(e.x-e0.x)/(d||1)*2,(e.z-e0.z)/(d||1)*2,st)}}
-// the Wizard's shield: [radius, share of monsters it lets in] for power levels 1-5
-const WIZSH=[[2,.25],[2.4,.15],[2.8,.15],[3.2,.13],[3.6,.065]];
+// the Wizard's shield: [radius, share of monsters it lets in] for power levels 1-5 (none at level 1, then 1 in 3, 1 in 5, 1 in 8, 1 in 15)
+const WIZSH=[[0,1],[2.2,.33],[2.7,.2],[3.2,.125],[3.6,.065]];
 const wizR=w=>w.hero==='wizard'?WIZSH[clamp(w.tier,1,5)-1][0]:2.4,wizPass=(e,w)=>w.hero==='wizard'?(e.passR===undefined?.5:e.passR)<WIZSH[clamp(w.tier,1,5)-1][1]:e.pass;
 function hitTest(b){const ti=Math.floor(b.x/T),tj=Math.floor(b.z/T);
  {const Hm=G.hammer;if(Hm&&Hm.owner&&!Hm.owner.dead&&Hm.d>.8&&Math.hypot(b.x-Hm.x,b.z-Hm.z)<1.0+b.r&&Math.abs((b.y||1.4)-Hm.y)<1.3){HEADOK=true;hurtEnemy(Hm.owner,3,b.owner,undefined,undefined,0,true);HEADOK=false;burst(Hm.x,Hm.y,Hm.z,0xffd080,12,4);spark(Hm.x,Hm.y,Hm.z,0xffffff,.3);sfx('clang');b.dead=true;
