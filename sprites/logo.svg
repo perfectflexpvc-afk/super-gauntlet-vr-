@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" role="img" aria-label="Hollow Descent: The Depths of Ruin">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f2c25a"/><stop offset=".55" stop-color="#c98a24"/><stop offset="1" stop-color="#7a4a10"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa6b4"/><stop offset=".5" stop-color="#f4f8ff"/><stop offset="1" stop-color="#7d8898"/></linearGradient>
+ <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a2c"/><stop offset="1" stop-color="#4a2c12"/></linearGradient>
+ <linearGradient id="feather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8d9a8"/></linearGradient>
+ <linearGradient id="feather2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e2b6"/></linearGradient>
+ <radialGradient id="orb"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#bfe6ff"/><stop offset="1" stop-color="#3a8cff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="aura"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="2.2"/></filter>
+ <filter id="shadow" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".85"/></filter>
+</defs>
+<ellipse cx="500" cy="170" rx="380" ry="150" fill="url(#aura)"/>
+<!-- angel wings -->
+<g filter="url(#glow)" opacity=".92"><path d="M0,0 Q96.8,-24.0 215.0,0 Q107.5,13.2 0,0 Z" transform="translate(462.0,126.0) rotate(224.0)" fill="url(#feather)" opacity="0.70" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q101.2,-24.0 225.0,0 Q112.5,13.2 0,0 Z" transform="translate(457.0,129.0) rotate(215.8)" fill="url(#feather)" opacity="0.72" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q105.8,-24.0 235.0,0 Q117.5,13.2 0,0 Z" transform="translate(452.0,132.0) rotate(207.6)" fill="url(#feather)" opacity="0.74" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q110.2,-24.0 245.0,0 Q122.5,13.2 0,0 Z" transform="translate(447.0,135.0) rotate(199.4)" fill="url(#feather)" opacity="0.76" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q105.8,-24.0 235.0,0 Q117.5,13.2 0,0 Z" transform="translate(442.0,138.0) rotate(191.2)" fill="url(#feather)" opacity="0.78" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q101.2,-24.0 225.0,0 Q112.5,13.2 0,0 Z" transform="translate(437.0,141.0) rotate(183.0)" fill="url(#feather)" opacity="0.80" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q96.8,-24.0 215.0,0 Q107.5,13.2 0,0 Z" transform="translate(432.0,144.0) rotate(174.8)" fill="url(#feather)" opacity="0.82" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q92.2,-24.0 205.0,0 Q102.5,13.2 0,0 Z" transform="translate(427.0,147.0) rotate(166.6)" fill="url(#feather)" opacity="0.84" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q87.8,-24.0 195.0,0 Q97.5,13.2 0,0 Z" transform="translate(422.0,150.0) rotate(158.4)" fill="url(#feather)" opacity="0.86" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q83.2,-24.0 185.0,0 Q92.5,13.2 0,0 Z" transform="translate(417.0,153.0) rotate(150.2)" fill="url(#feather)" opacity="0.88" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q78.8,-24.0 175.0,0 Q87.5,13.2 0,0 Z" transform="translate(412.0,156.0) rotate(142.0)" fill="url(#feather)" opacity="0.90" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q74.2,-24.0 165.0,0 Q82.5,13.2 0,0 Z" transform="translate(407.0,159.0) rotate(133.8)" fill="url(#feather)" opacity="0.92" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q58.5,-20.0 130.0,0 Q65.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(216.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q56.7,-20.0 126.0,0 Q63.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(207.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q54.9,-20.0 122.0,0 Q61.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(198.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q53.1,-20.0 118.0,0 Q59.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(189.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q51.3,-20.0 114.0,0 Q57.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(180.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q49.5,-20.0 110.0,0 Q55.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(171.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q47.7,-20.0 106.0,0 Q53.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(162.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q45.9,-20.0 102.0,0 Q51.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(153.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q44.1,-20.0 98.0,0 Q49.0,11.0 0,0 Z" transform="translate(466.0,132.0) rotate(144.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/><path d="M0,0 Q96.8,-24.0 215.0,0 Q107.5,13.2 0,0 Z" transform="translate(538.0,126.0) rotate(-44.0)" fill="url(#feather)" opacity="0.70" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q101.2,-24.0 225.0,0 Q112.5,13.2 0,0 Z" transform="translate(543.0,129.0) rotate(-35.8)" fill="url(#feather)" opacity="0.72" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q105.8,-24.0 235.0,0 Q117.5,13.2 0,0 Z" transform="translate(548.0,132.0) rotate(-27.6)" fill="url(#feather)" opacity="0.74" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q110.2,-24.0 245.0,0 Q122.5,13.2 0,0 Z" transform="translate(553.0,135.0) rotate(-19.4)" fill="url(#feather)" opacity="0.76" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q105.8,-24.0 235.0,0 Q117.5,13.2 0,0 Z" transform="translate(558.0,138.0) rotate(-11.2)" fill="url(#feather)" opacity="0.78" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q101.2,-24.0 225.0,0 Q112.5,13.2 0,0 Z" transform="translate(563.0,141.0) rotate(-3.0)" fill="url(#feather)" opacity="0.80" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q96.8,-24.0 215.0,0 Q107.5,13.2 0,0 Z" transform="translate(568.0,144.0) rotate(5.2)" fill="url(#feather)" opacity="0.82" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q92.2,-24.0 205.0,0 Q102.5,13.2 0,0 Z" transform="translate(573.0,147.0) rotate(13.4)" fill="url(#feather)" opacity="0.84" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q87.8,-24.0 195.0,0 Q97.5,13.2 0,0 Z" transform="translate(578.0,150.0) rotate(21.6)" fill="url(#feather)" opacity="0.86" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q83.2,-24.0 185.0,0 Q92.5,13.2 0,0 Z" transform="translate(583.0,153.0) rotate(29.8)" fill="url(#feather)" opacity="0.88" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q78.8,-24.0 175.0,0 Q87.5,13.2 0,0 Z" transform="translate(588.0,156.0) rotate(38.0)" fill="url(#feather)" opacity="0.90" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q74.2,-24.0 165.0,0 Q82.5,13.2 0,0 Z" transform="translate(593.0,159.0) rotate(46.2)" fill="url(#feather)" opacity="0.92" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q58.5,-20.0 130.0,0 Q65.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(-36.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q56.7,-20.0 126.0,0 Q63.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(-27.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q54.9,-20.0 122.0,0 Q61.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(-18.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q53.1,-20.0 118.0,0 Q59.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(-9.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q51.3,-20.0 114.0,0 Q57.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(0.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q49.5,-20.0 110.0,0 Q55.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(9.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q47.7,-20.0 106.0,0 Q53.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(18.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q45.9,-20.0 102.0,0 Q51.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(27.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/>
+<path d="M0,0 Q44.1,-20.0 98.0,0 Q49.0,11.0 0,0 Z" transform="translate(534.0,132.0) rotate(36.0)" fill="url(#feather2)" opacity="0.95" stroke="#c9b37a" stroke-width=".6" stroke-opacity=".5"/></g>
+<!-- crossed sword (Valkyrie) and axe (Barbarian) -->
+<g filter="url(#shadow)" transform="translate(500 150) scale(.62) translate(-500 -236)">
+ <g transform="rotate(-36 500 250)">
+  <polygon points="491,110 500,62 509,110 508,330 492,330" fill="url(#steel)" stroke="#4a5564" stroke-width="1.5"/>
+  <line x1="500" y1="72" x2="500" y2="325" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.5"/>
+  <rect x="462" y="330" width="76" height="10" rx="4" fill="url(#gold)" stroke="#5a3a10"/>
+  <rect x="494" y="340" width="12" height="46" rx="3" fill="#5a2a1a"/>
+  <circle cx="500" cy="392" r="9" fill="url(#gold)" stroke="#5a3a10"/>
+  <circle cx="500" cy="335" r="4" fill="#d02030"/>
+ </g>
+ <g transform="rotate(36 500 250)">
+  <rect x="494" y="80" width="12" height="320" rx="5" fill="url(#wood)" stroke="#2e1a08"/>
+  <path d="M506,110 C540,100 578,92 592,70 C604,120 604,170 592,218 C578,196 540,188 506,178 Z" fill="url(#steel)" stroke="#4a5564" stroke-width="2"/>
+  <path d="M494,110 C460,100 422,92 408,70 C396,120 396,170 408,218 C422,196 460,188 494,178 Z" fill="url(#steel)" stroke="#4a5564" stroke-width="2"/>
+  <rect x="491" y="104" width="18" height="80" rx="3" fill="#6a6f78"/>
+ </g>
+</g>
+<!-- the Wizard's staff, up the middle, its orb inside the angel's halo -->
+<g filter="url(#shadow)">
+ <path d="M500,92 C507,140 493,190 500,240 C506,270 495,300 500,318" stroke="url(#wood)" stroke-width="11" fill="none" stroke-linecap="round"/>
+ <path d="M490,96 C482,74 494,58 500,56 C506,58 518,74 510,96" stroke="#c8d4e2" stroke-width="5" fill="none"/>
+</g>
+<circle cx="500" cy="70" r="34" fill="url(#orb)" filter="url(#glow)"/>
+<circle cx="500" cy="70" r="9" fill="#ffffff"/>
+<ellipse cx="500" cy="34" rx="62" ry="13" fill="none" stroke="url(#gold)" stroke-width="6" filter="url(#glow)"/>
+<!-- the Elf's bow cradling the subtitle -->
+<g filter="url(#shadow)">
+ <path d="M170,330 Q500,470 830,330" stroke="url(#wood)" stroke-width="10" fill="none" stroke-linecap="round"/>
+ <path d="M170,330 Q500,470 830,330" stroke="url(#gold)" stroke-width="2.5" fill="none" opacity=".7"/>
+ <line x1="170" y1="330" x2="830" y2="330" stroke="#efe6c8" stroke-width="1.6" opacity=".85"/>
+ <circle cx="170" cy="330" r="6" fill="url(#gold)"/><circle cx="830" cy="330" r="6" fill="url(#gold)"/>
+</g>
+<!-- title -->
+<g filter="url(#shadow)">
+ <text x="500" y="268" text-anchor="middle" font-family="Cinzel, 'Trajan Pro', 'Times New Roman', Georgia, serif" font-weight="700" font-size="92" letter-spacing="4" textLength="880" lengthAdjust="spacingAndGlyphs" fill="url(#gold)" stroke="#3a1c04" stroke-width="3" paint-order="stroke">HOLLOW DESCENT</text>
+</g>
+<text x="500" y="372" text-anchor="middle" font-family="Cinzel, 'Trajan Pro', 'Times New Roman', Georgia, serif" font-weight="700" font-size="34" letter-spacing="10" fill="#f6e2a8" stroke="#2a1404" stroke-width="2" paint-order="stroke" filter="url(#shadow)">THE DEPTHS OF RUIN</text>
+</svg>
