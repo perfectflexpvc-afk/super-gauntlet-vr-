@@ -1,4 +1,4 @@
-// Shadowdeep VR offline helper.
+// Hollow Descent: The Depths of Ruin offline helper.
 // The page itself: network first (so updates arrive), the saved copy when offline.
 // Pictures, models and music: the saved copy straight away, refreshed in the background.
 const CACHE = 'sgvr-v1';

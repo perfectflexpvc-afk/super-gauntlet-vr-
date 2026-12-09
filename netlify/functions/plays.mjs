@@ -1,4 +1,4 @@
-// Shadowdeep VR play counter.
+// Hollow Descent: The Depths of Ruin play counter.
 // POST /api/plays  {id, ev:'start'|'lv', hero, lv, mode, vr}  -> counts a play / a level reached
 // GET  /api/plays?key=STATS_KEY                              -> the totals (only with the right key)
 import { getStore } from "@netlify/blobs";
