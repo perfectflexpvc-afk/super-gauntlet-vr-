@@ -150,6 +150,7 @@ body.safe .flash{background:#ffe9c8}
 .angelsay p{margin:5px 0 0;font-size:clamp(17px,2.3vw,26px);line-height:1.4;color:#fff3dc}
 
 #codePad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;margin-top:10px}#codePad button{font:800 24px/1 'Alegreya Sans',sans-serif;height:52px;border-radius:10px;border:1px solid var(--line);background:#2a1f16;color:#fff1d6;cursor:pointer}#codePad button:hover{background:#3a2a1c}#codePad .padgo{background:#7a3a0c;border-color:#ffcf7a;font-size:18px}
+.autoin{margin:.5em 0 0;font-size:.82em;opacity:.75;line-height:1.35}
 </style></head><body>
 <div id="stage"></div>
 <div id="hud"></div>
@@ -555,7 +556,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261209095440',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261209095832',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1130,7 +1131,7 @@ function readInput(p,dt){
 let padStart=[];
 function pollPads(){const pads=navigator.getGamepads?navigator.getGamepads():[];let n=0,names=[];for(let i=0;i<pads.length;i++){const gp=pads[i];if(!gp)continue;n++;names.push(/054c|dualshock|wireless controller|playstation/i.test(gp.id)?'PS4':'gamepad');const s=!!(gp.buttons[9]&&gp.buttons[9].pressed);if(s&&!padStart[i]&&running())setPause(!G.paused);padStart[i]=s;
   // using a controller on a phone hides the touch buttons; touching the screen brings them back
-  if(G&&!G.demo&&!renderer.xr.isPresenting){const hs=humans();if(hs.length===1&&hs[0].ctrl==='touch'&&(gp.buttons.some(b=>b&&b.pressed)||gp.axes.some(a=>Math.abs(a)>.5))){hs[0].ctrl='gp'+i;showTouch()}}}
+  if(!renderer.xr.isPresenting&&slots[0].ctrl!=='gp'+i&&(gp.buttons.some(b=>b&&b.pressed)||gp.axes.some(a=>Math.abs(a)>.5)))autoCtrl('gp'+i)}
  if(n!==pollPads.n){pollPads.n=n;$('#padNote').textContent=n?`${n} controller${n>1?'s':''} ready (${names.join(', ')})`:'No controllers found yet: press a button on one to wake it.'}}
 
 // ---------- computer allies
@@ -1830,7 +1831,13 @@ const TOUCH={mx:0,my:0,dx:0,dy:0,fire:false,e:{},h:{}};
  const le=e=>{if(e.pointerId===lid)lid=null};lk.addEventListener('pointerup',le);lk.addEventListener('pointercancel',le);
  for(const b of document.querySelectorAll('#tBtns .tb')){const k=b.dataset.b;b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(k==='fire')TOUCH.fire=true;else if(k==='talk')TOUCH.talk=true;else TOUCH.e[k]=true;TOUCH.h[k]=true});const up=()=>{TOUCH.h[k]=false;if(k==='fire')TOUCH.fire=false;if(k==='talk')TOUCH.talk=false};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)}
  $('#tPause').addEventListener('click',()=>{if(running())setPause(true)})}
-addEventListener('touchstart',()=>{const hs=typeof humans==='function'&&G&&!G.demo?humans():[];if(hs.length===1&&(hs[0].ctrl==='km'||hs[0].ctrl.startsWith('gp'))&&!renderer.xr.isPresenting){hs[0].ctrl='touch';if(slots[0].ctrl==='km'){slots[0].ctrl='touch';try{saveSlots()}catch(e){}}showTouch()}},{passive:true});
+// automatic controls: the game follows whatever you used last: keyboard/mouse, a controller, or the touch screen (VR runs on its own)
+function autoCtrl(c){if(typeof renderer!=='undefined'&&renderer.xr&&renderer.xr.isPresenting)return;if(slots[0].ctrl!==c){slots[0].ctrl=c;try{saveSlots()}catch(e){}const sel=document.getElementById('ctl0');if(sel)sel.value=c}
+ const hs=typeof humans==='function'&&G&&!G.demo?humans():[];if(hs.length===1&&hs[0].ctrl!==c){hs[0].ctrl=c;try{showTouch()}catch(e){}if(c!=='km'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}}}
+addEventListener('touchstart',()=>autoCtrl('touch'),{passive:true});
+addEventListener('keydown',e=>{if(!e.repeat&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)))autoCtrl('km')});
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')autoCtrl('km')});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(Math.abs(e.movementX)+Math.abs(e.movementY)>6||document.pointerLockElement))autoCtrl('km')});
 function showTouch(){const p=humans()[0];const on=!!(p&&p.ctrl==='touch'&&running()&&!(G&&G.paused)&&!renderer.xr.isPresenting);$('#touch').hidden=!on;document.body.classList.toggle('touching',on);if(on){$('#tBtns [data-b=talk]').hidden=!voiceOK();{const b2=$('#tBtns [data-b=a2]');const l2=p.hero==='wizard'?(p.gat?'Seeker':'Staff'):p.hero==='barbarian'&&p.haxe?'Whirlwind':p.hero==='elf'&&p.xbow?'Bash':'';b2.hidden=!l2;if(l2)b2.textContent=l2}$('#tBtns [data-b=a1]').textContent=p.H.a1;$('#tBtns [data-b=dash]').textContent=p.hero==='wizard'?'Blink':'Dash'}}
 
 // ---------- menu
@@ -1838,11 +1845,12 @@ const CTRL=[['off','Not playing'],['km','Mouse + keyboard (WASD)'],['k2','Keyboa
 const slots=[{hero:'barbarian',ctrl:'km'},{hero:'elf',ctrl:'off'},{hero:'wizard',ctrl:'off'},{hero:'valkyrie',ctrl:'off'}];
 try{const s=JSON.parse(localStorage.getItem('sgvr-slots')||'null');if(Array.isArray(s)&&s.length===4)s.forEach((v,i)=>{if(v&&HEROES[v.hero])slots[i].hero=v.hero;if(v&&CTRL.some(c=>c[0]===v.ctrl))slots[i].ctrl=v.ctrl})}catch(e){}
 if(COARSE&&slots[0].ctrl==='km')slots[0].ctrl='touch';
+for(let i=1;i<4;i++)if(slots[i].ctrl!=='ai')slots[i].ctrl='off';if(!slots[0].ctrl||slots[0].ctrl==='off'||slots[0].ctrl==='ai'||slots[0].ctrl==='k2')slots[0].ctrl=COARSE||TOUCHDEV?'touch':'km';
 const TOUCHDEV=COARSE||(navigator.maxTouchPoints>0&&!(window.matchMedia&&matchMedia('(pointer:fine)').matches));
 if(TOUCHDEV&&slots[0].ctrl==='km')slots[0].ctrl='touch';
 const saveSlots=()=>{try{localStorage.setItem('sgvr-slots',JSON.stringify(slots))}catch(e){}};
 const stat=(l,f)=>`<div class="stat"><span>${l}</span><div><i style="width:${Math.round(f*100)}%"></i></div></div>`;
-function renderSlots(){$('#slots').innerHTML=slots.map((s,i)=>{const H=HEROES[s.hero];return `<div class="slot ${s.ctrl!=='off'?'on':''}" style="--c:${H.css}"><div class="sh"><b>Player ${i+1}</b><span>${s.ctrl==='off'?'Not joined':H.name+(s.ctrl==='ai'?' (computer)':'')}</span></div><div class="heroes">${HK.map(k=>`<button class="hb" data-s="${i}" data-h="${k}" aria-pressed="${k===s.hero}" style="--c:${HEROES[k].css}">${ICON[k]}<span>${HEROES[k].name}</span></button>`).join('')}</div><p class="blurb">${H.blurb}</p>${stat('Health',H.hp/1000)}${stat('Speed',H.speed/7.2)}<label>Controls<select id="ctl${i}" data-s="${i}">${CTRL.map(c=>`<option value="${c[0]}"${c[0]===s.ctrl?' selected':''}>${c[1]}</option>`).join('')}</select></label></div>`}).join('')}
+function renderSlots(){$('#slots').innerHTML=slots.map((s,i)=>{const H=HEROES[s.hero];return `<div class="slot ${s.ctrl!=='off'?'on':''}" style="--c:${H.css}"><div class="sh"><b>Player ${i+1}</b><span>${s.ctrl==='off'?'Not joined':H.name+(s.ctrl==='ai'?' (computer)':'')}</span></div><div class="heroes">${HK.map(k=>`<button class="hb" data-s="${i}" data-h="${k}" aria-pressed="${k===s.hero}" style="--c:${HEROES[k].css}">${ICON[k]}<span>${HEROES[k].name}</span></button>`).join('')}</div><p class="blurb">${H.blurb}</p>${stat('Health',H.hp/1000)}${stat('Speed',H.speed/7.2)}${i===0?`<p class="autoin">Controls: automatic. Use keyboard and mouse, a controller, the touch screen or VR, and switch any time.</p><select id="ctl0" data-s="0" hidden>${CTRL.map(c=>`<option value="${c[0]}"${c[0]===s.ctrl?' selected':''}>${c[1]}</option>`).join('')}</select>`:`<label>Join as<select id="ctl${i}" data-s="${i}">${[['off','Not playing'],['ai','Computer ally']].map(c=>`<option value="${c[0]}"${c[0]===s.ctrl?' selected':''}>${c[1]}</option>`).join('')}</select></label>`}</div>`}).join('')}
 $('#slots').addEventListener('click',e=>{const b=e.target.closest('.hb');if(!b)return;const i=+b.dataset.s;slots[i].hero=b.dataset.h;if(slots[i].ctrl==='off'){const used=new Set(slots.map(s=>s.ctrl));const free=CTRL.map(c=>c[0]).find(c=>c!=='off'&&c!=='ai'&&!used.has(c)&&(c[0]!=='g'||(navigator.getGamepads&&navigator.getGamepads()[+c[2]])));slots[i].ctrl=free||(i===0?'km':'ai')}saveSlots();renderSlots();const nb=document.querySelector(`.hb[data-s="${i}"][data-h="${b.dataset.h}"]`);if(nb)nb.focus()});
 $('#slots').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const i=+s.dataset.s,v=s.value;if(v!=='off'&&v!=='ai')slots.forEach((o,j)=>{if(j!==i&&o.ctrl===v)o.ctrl='off'});slots[i].ctrl=v;saveSlots();renderSlots();const n=$('#ctl'+i);if(n)n.focus()});
 function menuMsg(t){$('#menuMsg').textContent=t}
