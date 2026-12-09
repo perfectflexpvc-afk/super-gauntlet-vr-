@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261209095832',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261209102256',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -332,7 +332,7 @@ const RIFF=[40,40,52,40,43,43,55,43,38,38,50,38,45,47,48,47];
 const SONGS=[1,2,3,4].map(n=>`music/dungeon-master-${n}.mp3`),BGM=new Audio();BGM.loop=true;BGM.preload='auto';BGM.volume=.2;let bgmSrc='',bgmT=-9999;
 const songFor=()=>G.treasure?G.level%SONGS.length:(G.level-1)%SONGS.length;
 // angel levels play "Healing Waters" instead, faint far away and loud by her spring, and from her direction
-const ANGEL_SONG='music/healing-waters.mp3';
+const ANGEL_SONG='music/healing-waters.mp3',GLEN_SONG='music/glen-theme.mp3';
 // level 1 Dungeon Master, level 2 Dungeon Love, level 3 Dung Eater, then they take turns (angel, flood and treasure levels have their own; Dig Down past 15)
 const ROT=['music/dungeon-master-1.mp3','music/dungeon-love.mp3','music/dung-eater.mp3'],TREASURE_SONG='music/treasure-room-run.mp3';
 // recorded voice lines, played over the music on every device (phones and headsets ignore the browser's speech voice)
@@ -341,7 +341,7 @@ function voPreload(){if(!AC||VO._p)return;VO._p=1;for(const n of VON)fetch(V('mu
 function voice(n,duck,tries){const n0=n;let vol=n==='strength'||n==='treasure'?.15:1;if(n==='strength2'){n='strength';vol=.55}if(!tries&&window.__vlog)window.__vlog.push(n+(duck?'(duck)':''));if(!AC||G&&G.demo)return;voPreload();const b=VO[n];if(!b){if((tries||0)<12)setTimeout(()=>voice(n0,duck,(tries||0)+1),250);return}
  try{const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start();if(duck)duckUntil=performance.now()+b.duration*1000+300}catch(e){}}let BGMR=null;const _ad=new THREE.Vector3();
 function bgmRoute(){if(BGMR!==null||!AC)return;try{const s=AC.createMediaElementSource(BGM),g=AC.createGain(),pan=AC.createStereoPanner?AC.createStereoPanner():null;if(pan){s.connect(pan);pan.connect(g)}else s.connect(g);g.connect(AC.destination);g.gain.value=.14;BGM.volume=1;BGMR={g,pan}}catch(e){BGMR=false}}
-function musicMix(){const base=G&&G.treasure?.2:.14;let vol=base,pan=0;const me0=players.find(p=>p.local)||players[0],pl=G&&G.pools&&G.pools[0]&&!(me0&&inMarket(me0))?G.pools[0]:null;
+function musicMix(){const base=CINE.on?(CINE.playing?.16:.35):G&&G.glen?.35:G&&G.treasure?.2:.14;let vol=base,pan=0;const me0=players.find(p=>p.local)||players[0],pl=G&&G.pools&&G.pools[0]&&!(me0&&inMarket(me0))?G.pools[0]:null;
  if(pl){let best=null,bd=1e9;for(const p of players)if(p.local&&p.alive){const d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<bd){bd=d;best=p}}
   if(best){const k=clamp((30-bd)/24,0,1);vol=base*(1-.94*Math.pow(k,.8));const now=performance.now();
    // she speaks: the music all but stops, then her song starts again from the top
@@ -353,8 +353,8 @@ function menuLoopTick(){if(!AC)return;const want=musicOn&&BOOTDONE&&!$('#menu').
  if(want&&!MENU.buf&&!MENU.loading){MENU.loading=true;fetch(V('music/menu-loop.wav')).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>{const p=AC.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)})).then(buf=>{MENU.buf=buf}).catch(()=>{MENU.loading=false})}
  if(want&&MENU.buf&&!MENU.src){if(!MENU.g){MENU.g=AC.createGain();MENU.g.gain.value=0;MENU.g.connect(AC.destination)}const s=AC.createBufferSource();s.buffer=MENU.buf;s.loop=true;s.loopStart=3.0;s.loopEnd=MENU.buf.duration;s.connect(MENU.g);s.start();MENU.src=s}
  if(MENU.g){const t=want?.1375:0;MENU.g.gain.value+=(t-MENU.g.gain.value)*(want?.04:.08);if(!want&&MENU.src&&MENU.g.gain.value<.01){try{MENU.src.stop()}catch(e){}MENU.src=null}}}
-function music(){menuLoopTick();const want=musicOn&&G&&!G.demo&&!G.over&&!G.paused&&!!G.lg&&!CINE.on;if(!want){if(!BGM.paused)BGM.pause();return}
- musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=me&&inMarket(me)?'music/heavenly-market.mp3':G.glen?ANGEL_SONG:G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
+function music(){menuLoopTick();const want=musicOn&&G&&!G.demo&&(CINE.on||(!G.over&&!G.paused&&!!G.lg));if(!want){if(!BGM.paused)BGM.pause();return}
+ musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=CINE.on?GLEN_SONG:me&&inMarket(me)?'music/heavenly-market.mp3':G.glen?GLEN_SONG:G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
  if(BGM._start&&BGM.readyState>=1){try{BGM.currentTime=BGM._start}catch(e){}BGM._start=0}
  if(BGM.paused&&performance.now()-bgmT>1500){bgmT=performance.now();try{const r=BGM.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 function unlockMusic(){try{bgmSrc=SONGS[0];BGM.src=V(SONGS[0]);const r=BGM.play();if(r&&r.then)r.then(()=>{if(!G||G.demo)BGM.pause()}).catch(()=>{})}catch(e){}}
@@ -1631,11 +1631,11 @@ function playIntro(heroes,party,done){const list=[];for(const h of [...new Set(h
  const vs=[...el.querySelectorAll('video')],sk=el.querySelector('.cskip');for(const v of vs){v.poster=BLANK;v.controls=false;v.style.opacity=0}
  let i=0,cur=0,ended=false;CINE.on=true;el.hidden=false;el.classList.remove('out');requestAnimationFrame(()=>el.classList.add('in'));
  const load=(v,n)=>{v.src=V('movies/'+list[n]+'.mp4');v.load()};
- const finish=CINE.stop=()=>{if(ended)return;ended=true;CINE.on=false;clearInterval(CINE.ramp);for(const v of vs){try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null}el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');for(const v of vs){v.removeAttribute('src');v.style.opacity=0}},700);removeEventListener('keydown',key,true);clearInterval(pad);done&&done()};
+ const finish=CINE.stop=()=>{if(ended)return;ended=true;CINE.on=false;CINE.playing=false;clearInterval(CINE.ramp);for(const v of vs){try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null}el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');for(const v of vs){v.removeAttribute('src');v.style.opacity=0}},700);removeEventListener('keydown',key,true);clearInterval(pad);done&&done()};
  const play=()=>{if(ended)return;if(i>=list.length){finish();return}const v=vs[cur],o=vs[1-cur],id=list[i];i++;
   // the Elf and Barbarian scenes start quieter (30%) and rise slowly to 69%; the Wizard's stay at 30%
   const wiz=id==='04'||id==='08',soft=['02','03','06','07'].includes(id);v.volume=soft||wiz?.3:1;clearInterval(CINE.ramp);if(soft){const t0=performance.now();CINE.ramp=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/5000);v.volume=.3+(.69-.3)*k;if(k>=1)clearInterval(CINE.ramp)},100)}
-  v.onplaying=()=>{v.style.opacity=1;o.style.opacity=0;try{o.pause()}catch(e){}if(i<list.length)load(o,i)};v.onended=()=>{cur=1-cur;play()};v.onerror=()=>{cur=1-cur;play()};
+  v.onplaying=()=>{CINE.playing=true;v.style.opacity=1;o.style.opacity=0;try{o.pause()}catch(e){}if(i<list.length)load(o,i)};v.onended=()=>{CINE.playing=false;cur=1-cur;play()};v.onerror=()=>{cur=1-cur;play()};
   const r=v.play();if(r&&r.catch)r.catch(()=>{v.muted=true;const r2=v.play();if(r2&&r2.catch)r2.catch(()=>{cur=1-cur;play()})})};
  const key=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();finish()}};addEventListener('keydown',key,true);
  sk.onclick=e=>{e.stopPropagation();finish()};const pad=setInterval(()=>{for(const gp of (navigator.getGamepads?navigator.getGamepads():[]))if(gp&&gp.buttons&&(gp.buttons[9]&&gp.buttons[9].pressed||gp.buttons[1]&&gp.buttons[1].pressed))finish()},120);
