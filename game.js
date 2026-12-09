@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208204851',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208205430',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -2023,7 +2023,10 @@ function ikArm(R,side,T,poleDir){const up=R.bones.find(b=>b.name===side+'Arm'),l
  lo.getWorldPosition(_ik.b);hd.getWorldPosition(_ik.c);_ik.d1.copy(_ik.c).sub(_ik.b).normalize();_ik.d2.copy(_ik.t).add(_ik.a).sub(_ik.b).normalize();_ik.q.setFromUnitVectors(_ik.d1,_ik.d2);ikTurn(lo,_ik.q)}
 // 3D Valkyrie: big angel wings on her back beside her hair; in flight she holds still (feet together, toes down, arms at her sides), leans forward, and the wings beat hard
 const VWING_M=[-0.06828,-0.02403,0.47451,0,0.051,0.47624,0.03146,0,-0.47237,0.0549,-0.06519,0,-0.06783,0.01793,-0.00885,1];
-const VSW={state:0,geo:null,mat:null},VSW_M={RightHand:[0.00693,0.27989,-0.00368,0,-0.27618,0.00623,-0.04564,0,-0.04554,0.00476,0.27623,0,0.04779,0.03273,0.00731,1],LeftHand:[0.01253,0.27967,0.00548,0,-0.27675,0.01319,-0.04047,0,-0.04068,-0.0036,0.27701,0,0.04848,0.02987,0.00751,1]};
+const VSW={state:0,geo:null,mat:null},VSW_M={RightHand:[0.00693,0.27989,-0.00368,0,-0.27618,0.00623,-0.04564,0,-0.04554,0.00476,0.27623,0,0.05335,0.05986,-0.02264,1],LeftHand:[0.01253,0.27967,0.00548,0,-0.27675,0.01319,-0.04047,0,-0.04068,-0.0036,0.27701,0,0.0453,0.05575,0.0377,1]};
+// her fingers close around the blade handles (fixed fist on the four fingers)
+const VCURL=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),1.0);
+function valkGrip(R){if(!R.fing){R.fing=R.bones.filter(b=>/^(Left|Right)Hand(Index|Middle|Ring|Pinky)[123]$/.test(b.name)).map(b=>[b,b.quaternion.clone()])}for(const [b,q] of R.fing)b.quaternion.copy(q).multiply(VCURL)}
 function vswLoad(){fpModel(VSW,'vsword',(P,t)=>{VSW.geo=P.vsword;VSW.mat=new THREE.MeshStandardMaterial({map:t,metalness:.6,roughness:.35,emissive:0x1a1208})})}
 function valk3dTick(p,R,dt){vswLoad();if(VSW.state===2&&!R.vsw){R.vsw=[];for(const bn of ['RightHand','LeftHand']){const b=R.bones.find(x=>x.name===bn);if(!b)continue;const m=new THREE.Mesh(VSW.geo,VSW.mat);m.frustumCulled=false;m.matrixAutoUpdate=false;m.matrix.fromArray(VSW_M[bn]);b.add(m);R.vsw.push(m)}}
  if(R.vsw)for(const m of R.vsw){m.visible=p.alive&&!(p.local&&p.i===0&&renderer.xr.isPresenting);m.layers.mask=R.mesh.layers.mask}const fly=p.flyH>.1;R.g.rotation.order='YXZ';R.lean=(R.lean||0)+((fly?.22:0)-(R.lean||0))*Math.min(1,dt*4);R.g.rotation.x=R.lean;
@@ -2082,7 +2085,7 @@ function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
   const thr=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||p.heliT>0,on=!!(p.haxe&&R.hxR)&&!(p.local&&p.i===0&&renderer.xr.isPresenting);for(const [m,v] of [[R.hxR,on&&!p.outR&&!(p.heliT>0)],[R.hxL,on&&!p.outL&&!(p.heliT>0)]])if(m){m.visible=v;m.layers.mask=R.mesh.layers.mask}}
  if(R.ax.length){const thrown=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||!!R.hxR&&!!p.haxe,t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'){if(p.xbow){xbLoad();if(XB.state===2&&!R.xb){const rb=R.bones.find(b=>b.name==='RightHand');R.xb=xbMesh(true);R.xb.matrixAutoUpdate=false;R.xb.matrix.fromArray(XB_RM);(rb||R.ax[0].parent).add(R.xb)}if(R.xb){R.ax[0].visible=false;R.xb.visible=R.g.visible&&!(p.local&&p.i===0&&renderer.xr.isPresenting);R.xb.layers.mask=R.mesh.layers.mask;xbBend(R.xb,p)}}else if(R.xb)R.xb.visible=false}
   if(p.hero==='elf'&&!p.xbow&&R.ax[0].morphTargetInfluences){if(p.anim>(p._ls||0)+.3)p.lastShot=G.time;p._ls=p.anim;const shooting=G.time-(p.lastShot||-9)<.9;const tg=shooting?clamp(1-p.anim*1.6,0,1):0;const mi=R.ax[0].morphTargetInfluences;mi[0]+=(tg-mi[0])*Math.min(1,(tg<mi[0]?40:9)*(dt||.016))}if(p.hero==='barbarian'){const am=R.ax[t5?1:0].material,t=p.tier;am.emissive.setHex(t>=3?(p.H.glow&&p.H.glow[t-1])||0xff8040:0x221810);am.emissiveIntensity=t>=3?.75:.4}}
- R.g.updateMatrixWorld(true);h3dIK(p,R);if(!R.ik){const hb=R.bones.find(x=>x.name==='Head');if(hb&&hb.scale.x<.5)hb.scale.setScalar(1)}
+ if(p.hero==='valkyrie'&&R.vsw)valkGrip(R);R.g.updateMatrixWorld(true);h3dIK(p,R);if(!R.ik){const hb=R.bones.find(x=>x.name==='Head');if(hb&&hb.scale.x<.5)hb.scale.setScalar(1)}
  const fl=p.hurt>.5&&alive;R.mat.emissive.setHex(fl?0x5a1008:0x1a1410)}
 // ---------- flying gremlin rats (after level 31): the first true 3D monster, with a skeleton.
 // They skitter along the floor, climb the walls to perch up in the high corners, then drop and fly at you.
