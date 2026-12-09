@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261209102256',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261209104446',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -354,7 +354,7 @@ function menuLoopTick(){if(!AC)return;const want=musicOn&&BOOTDONE&&!$('#menu').
  if(want&&MENU.buf&&!MENU.src){if(!MENU.g){MENU.g=AC.createGain();MENU.g.gain.value=0;MENU.g.connect(AC.destination)}const s=AC.createBufferSource();s.buffer=MENU.buf;s.loop=true;s.loopStart=3.0;s.loopEnd=MENU.buf.duration;s.connect(MENU.g);s.start();MENU.src=s}
  if(MENU.g){const t=want?.1375:0;MENU.g.gain.value+=(t-MENU.g.gain.value)*(want?.04:.08);if(!want&&MENU.src&&MENU.g.gain.value<.01){try{MENU.src.stop()}catch(e){}MENU.src=null}}}
 function music(){menuLoopTick();const want=musicOn&&G&&!G.demo&&(CINE.on||(!G.over&&!G.paused&&!!G.lg));if(!want){if(!BGM.paused)BGM.pause();return}
- musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=CINE.on?GLEN_SONG:me&&inMarket(me)?'music/heavenly-market.mp3':G.glen?GLEN_SONG:G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
+ musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=CINE.on?GLEN_SONG:me&&inMarket(me)?'music/heavenly-market.mp3':G.glen?GLEN_SONG:G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lava?'music/dark-unicorn.mp3':G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
  if(BGM._start&&BGM.readyState>=1){try{BGM.currentTime=BGM._start}catch(e){}BGM._start=0}
  if(BGM.paused&&performance.now()-bgmT>1500){bgmT=performance.now();try{const r=BGM.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 function unlockMusic(){try{bgmSrc=SONGS[0];BGM.src=V(SONGS[0]);const r=BGM.play();if(r&&r.then)r.then(()=>{if(!G||G.demo)BGM.pause()}).catch(()=>{})}catch(e){}}
@@ -573,7 +573,7 @@ function buildLevel(){statLevel();
  G.cap=tr?0:Math.min(130+lv*30,380);G.dmgScale=1+(lv-1)*.1+Math.max(0,lv-20)*.04;G.spd=1+Math.min(lv,12)*.03;
  G.embers=[];drawMapBase();assignLights();
  if(!G.demo){if(L.glen){banner('The Glen Meadow','Gather here, then all stand on the dungeon pad together',4.5)}else if(tr){banner('Treasure Room','Grab the gold and reach the exit in 1:46',3)}
-  else if(L.lava){banner('Level 40 · The Dark Unicorn’s Lair','Cross the lava dungeon and find her cave at its burning heart',4.5);if(G.time>2)say('Level 40. The Dark Unicorn.',true)}
+  else if(L.lava){banner('Level 40 · The Dark Unicorn’s Lair','Cross the lava dungeon and find his cave at its burning heart',4.5);if(G.time>2)say('Level 40. The Dark Unicorn.',true)}
   else if(L.boss){banner('Level 30 · The Troll Spider’s Lair','Cut through the webs and find his cave at the heart of the dungeon',4.5);if(G.time>2)say('Level 30. The Troll Spider.',true)}
   else{banner('Level '+lv,lv===1?'Find the green portal of the exit':lv===25?'Beware: Death walks these halls':'The horde grows stronger',2.5);if(G.time>2)say(lv===25?'Level 25. Beware of Death.':'Level '+lv,true)}}
 }
@@ -1348,7 +1348,7 @@ function hudTick(dt){if(!G||G.demo||!players.length||!G.lg)return;fpTick();const
  const bm=document.querySelector('.bigmap');if(bm)drawMini(bm,null);bossBar();
  if(renderer.xr.isPresenting&&XR.hud)drawVRHud()}
 function bossFrac(){if(G.net==='client')return G.tsNet&&!(G.lava&&G.tsNet[0]===0)?G.tsNet[1]/1000:-1;const b=G.boss;return b&&!b.dead&&G.tsAwake?clamp(b.hp/b.max,0,1):-1}
-function bossBar(){const f=bossFrac(),el=$('#bossbar');if(el){el.hidden=f<0||renderer.xr.isPresenting;if(f>=0)el.querySelector('span').style.transform=`scaleX(${f})`}
+function bossBar(){const f=bossFrac(),el=$('#bossbar');if(el){const nm=G&&G.lava?'DARK UNICORN':'TROLL SPIDER',b=el.querySelector('b');if(b&&b.textContent!==nm)b.textContent=nm;el.hidden=f<0||renderer.xr.isPresenting;if(f>=0)el.querySelector('span').style.transform=`scaleX(${f})`}
  if(XR.bossM){XR.bossM.visible=f>=0;if(f>=0){const x=XR.bossC.getContext('2d');x.clearRect(0,0,512,64);x.fillStyle='rgba(10,4,4,.65)';x.fillRect(0,0,512,64);x.fillStyle='#e8c0b0';x.font='bold 22px serif';x.textAlign='center';x.fillText('TROLL SPIDER',256,22);x.fillStyle='#3a0806';x.fillRect(16,32,480,22);x.fillStyle='#d8261a';x.fillRect(16,32,480*f,22);XR.bossM.material.map.needsUpdate=true}}}
 function banner(t,s,d){$('#bT').textContent=t;$('#bS').textContent=s||'';$('#banner').classList.add('show');G.bannerT=d||2}
 
@@ -2483,14 +2483,14 @@ function uniPush(p,dx,dz,dist){const l=Math.hypot(dx,dz)||1;for(let k=0;k<8;k++)
 function uniSeg(e,x,z){const fx=Math.sin(e.rot),fz=Math.cos(e.rot),t=clamp((x-e.x)*fx+(z-e.z)*fz,-1.9,2.3);return{x:e.x+fx*t,z:e.z+fz*t,t}}
 function uniAI(e,dt){const H=G.uh||(G.uh={ring:[],fire:[],er:[],bolt:[]});
  if(!G.tsAwake){if(!players.some(q=>q.alive&&inArena(q,-2)))return;G.tsAwake=true;uniSet(e,'roar');sfx('drain');G.flash=Math.max(G.flash,.4);
-  banner('The Dark Unicorn awakens!','Dodge her charge · Get out of her fire rings · Never stand behind her',3.5);uniPortrait();for(const q of humans()){pmsg(q,'The Dark Unicorn wakes!');rumble(q,600,1)}}
+  banner('The Dark Unicorn awakens!','Once a Valkyrie’s Pegasus · his wings torn away, a horn grown from the darkness',3.5);setTimeout(()=>{if(G.lava)banner('Dark Unicorn','Dodge his charge · Get out of his fire rings · Never stand behind him',3)},3600);for(const q of humans())if(q.hero==='valkyrie')pmsg(q,'Kaela knows him… her lost Pegasus, dragged into the darkness years ago');uniPortrait();for(const q of humans()){pmsg(q,'The Dark Unicorn wakes!');rumble(q,600,1)}}
  const p=tsTarget(e);e.bt+=dt;e.cd-=dt;if(e.daze>0)e.daze-=dt;const fx=Math.sin(e.rot),fz=Math.cos(e.rot),hpF=e.hp/e.max,fast=1+e.rage*.18;
  if(e.frz>0){e.frz-=dt;return}
  // a big hit makes her flinch; rage at a quarter of her health
  e.dmgWin=Math.max(0,e.dmgWin-dt*e.max*.01);if(e.hp<e.lastHp){e.dmgWin+=e.lastHp-e.hp;e.lastHp=e.hp}
  if((e.bs==='idle'||e.bs==='walk')&&e.dmgWin>e.max*.03){e.dmgWin=0;uniSet(e,'hit')}
  if(hpF<.5&&!e.foals){e.foals=1;uniSet(e,'roar');e.summon=1}
- if(hpF<.25&&e.rage<2){e.rage=2;uniSet(e,'roar');banner('Her mane bursts into flame!','She runs faster and charges twice in a row',3);for(const q of humans())rumble(q,500,.8)}
+ if(hpF<.25&&e.rage<2){e.rage=2;uniSet(e,'roar');banner('His mane bursts into flame!','He runs faster and charges twice in a row',3);for(const q of humans())rumble(q,500,.8)}
  else if(hpF<.6&&e.rage<1)e.rage=1;
  // her body pushes heroes away; it burns to touch
  for(const q of players){if(!q.alive)continue;const s=uniSeg(e,q.x,q.z),dx=q.x-s.x,dz=q.z-s.z,dd=Math.hypot(dx,dz),m=1.15+q.H.rad;if(dd<m&&dd>1e-3){q.x=s.x+dx/dd*m;q.z=s.z+dz/dd*m;if((e.atk-=dt)<=0){e.atk=.9;hurtPlayer(q,22)}}}
@@ -2514,10 +2514,10 @@ function uniAI(e,dt){const H=G.uh||(G.uh={ring:[],fire:[],er:[],bolt:[]});
  case 'paw':turnTo(e,a,2.2*fast,dt);if(e.bt>(e.charges===1&&e.second?.7:1.6)/fast){uniSet(e,'charge');e.cdir=e.rot;e.hitSet=new Set();e.print=0;sfx('thud')}break;
  case 'charge':{const sp=17*fast;turnTo(e,a,.5,dt);const nx=e.x+Math.sin(e.rot)*sp*dt,nz=e.z+Math.cos(e.rot)*sp*dt;
   if(blockedAt(nx+Math.sin(e.rot)*2.2,nz+Math.cos(e.rot)*2.2,1.2)){uniSet(e,'daze');e.daze=2.6;G.flash=Math.max(G.flash,.3);sfx('slam');sfx('thud');burst(e.x+Math.sin(e.rot)*2.6,1.6,e.z+Math.cos(e.rot)*2.6,0x9a8070,30,7);for(const q of humans()){q.shake=Math.max(q.shake||0,.5);rumble(q,500,1)}
-   for(const q of humans())if(G.time-(q.dzMsg||-99)>20){q.dzMsg=G.time;pmsg(q,'She hit the wall and is dazed! Hit her now: double damage')}break}
+   for(const q of humans())if(G.time-(q.dzMsg||-99)>20){q.dzMsg=G.time;pmsg(q,'He hit the wall and is dazed! Hit him now: double damage')}break}
   e.x=nx;e.z=nz;if((e.print-=dt)<=0){e.print=.16;if(H.fire.length<40)H.fire.push({x:e.x-Math.sin(e.rot)*1.6+rf(-.4,.4),z:e.z-Math.cos(e.rot)*1.6+rf(-.4,.4),t:4.5})}
   const hx=e.x+Math.sin(e.rot)*2.4,hz=e.z+Math.cos(e.rot)*2.4;
-  for(const q of players){if(!q.alive||e.hitSet.has(q))continue;const s=uniSeg(e,q.x,q.z);if(Math.hypot(q.x-s.x,q.z-s.z)<1.6+q.H.rad||Math.hypot(q.x-hx,q.z-hz)<1.4+q.H.rad){e.hitSet.add(q);hurtPlayer(q,75);rumble(q,500,1);q.shake=Math.max(q.shake||0,.5);const side=Math.sign((q.x-e.x)*Math.cos(e.rot)-(q.z-e.z)*Math.sin(e.rot))||1;uniPush(q,Math.sin(e.rot)*2+Math.cos(e.rot)*side*3,Math.cos(e.rot)*2-Math.sin(e.rot)*side*3,4.5);burst(q.x,1.3,q.z,0xff6020,14,4);pmsg(q,'Gored by her horn! Dash sideways when she paws the ground')}}
+  for(const q of players){if(!q.alive||e.hitSet.has(q))continue;const s=uniSeg(e,q.x,q.z);if(Math.hypot(q.x-s.x,q.z-s.z)<1.6+q.H.rad||Math.hypot(q.x-hx,q.z-hz)<1.4+q.H.rad){e.hitSet.add(q);hurtPlayer(q,75);rumble(q,500,1);q.shake=Math.max(q.shake||0,.5);const side=Math.sign((q.x-e.x)*Math.cos(e.rot)-(q.z-e.z)*Math.sin(e.rot))||1;uniPush(q,Math.sin(e.rot)*2+Math.cos(e.rot)*side*3,Math.cos(e.rot)*2-Math.sin(e.rot)*side*3,4.5);burst(q.x,1.3,q.z,0xff6020,14,4);pmsg(q,'Gored by his horn! Dash sideways when he paws the ground')}}
   if(e.bt>2.6){if(e.charges>1){e.charges--;e.second=1;uniSet(e,'paw');e.charges=1;e.second=1}else{e.second=0;uniSet(e,'idle');e.cd=rf(1,1.8)/fast}}break}
  case 'daze':if(e.bt>2.6){uniSet(e,'roar');e.cd=.5}break;
  // rear up and slam both front hooves down: a ring of fire rolls out across the floor
@@ -2526,7 +2526,7 @@ function uniAI(e,dt){const H=G.uh||(G.uh={ring:[],fire:[],er:[],bolt:[]});
    if(e.bs==='erupt'){const al=players.filter(q=>q.alive&&inArena(q,6));for(const q of al)for(let k=0;k<2;k++)H.er.push({x:q.x+(k?rf(-2.5,2.5):0),z:q.z+(k?rf(-2.5,2.5):0),t:-(.15+k*.5)});pmsg(p,'The ground glows under you: move!')}}
   if(e.bt>2.2){uniSet(e,'idle');e.cd=rf(1,1.8)/fast}break;
  // anyone behind her gets both back hooves
- case 'buck':if(e.bt>.42&&e.bt<.72)for(const q of players){if(!q.alive||e.kickHit.has(q))continue;const dq=Math.hypot(q.x-e.x,q.z-e.z),da=Math.abs(Math.atan2(Math.sin(angTo(e,q)-e.rot),Math.cos(angTo(e,q)-e.rot)));if(dq<6.8&&da>2.0){e.kickHit.add(q);hurtPlayer(q,85);rumble(q,600,1);q.shake=Math.max(q.shake||0,.6);uniPush(q,q.x-e.x,q.z-e.z,6);burst(q.x,1.2,q.z,0xffa040,16,5);sfx('slam');pmsg(q,'Kicked! Never stand behind her')}}
+ case 'buck':if(e.bt>.42&&e.bt<.72)for(const q of players){if(!q.alive||e.kickHit.has(q))continue;const dq=Math.hypot(q.x-e.x,q.z-e.z),da=Math.abs(Math.atan2(Math.sin(angTo(e,q)-e.rot),Math.cos(angTo(e,q)-e.rot)));if(dq<6.8&&da>2.0){e.kickHit.add(q);hurtPlayer(q,85);rumble(q,600,1);q.shake=Math.max(q.shake||0,.6);uniPush(q,q.x-e.x,q.z-e.z,6);burst(q.x,1.2,q.z,0xffa040,16,5);sfx('slam');pmsg(q,'Kicked! Never stand behind him')}}
   if((e.bt>1.25&&e.done<1)||(e.bt>1.47&&e.done<2)){e.done++;sfx('thud');for(const q of players)if(q.alive&&Math.hypot(q.x-(e.x-fx*2),q.z-(e.z-fz*2))<3.4){hurtPlayer(q,35);rumble(q,300,.8)}burst(e.x-fx*2,.3,e.z-fz*2,0xff7030,14,4)}
   if(e.bt>1.7){uniSet(e,'idle');e.cd=rf(.8,1.4)/fast}break;
  // horn bolts: three volleys of three
@@ -2536,13 +2536,13 @@ function uniAI(e,dt){const H=G.uh||(G.uh={ring:[],fire:[],er:[],bolt:[]});
  case 'gallop':{const g=e.goal||e.home,ga=Math.atan2(g.x-e.x,g.z-e.z);turnTo(e,ga,3,dt);const sp=11*fast;e.x+=Math.sin(e.rot)*sp*dt;e.z+=Math.cos(e.rot)*sp*dt;collide(e,1.6);
   if((e.print=(e.print||0)-dt)<=0){e.print=.22;if(H.fire.length<40)H.fire.push({x:e.x-Math.sin(e.rot)*1.6,z:e.z-Math.cos(e.rot)*1.6,t:4})}
   if(Math.hypot(g.x-e.x,g.z-e.z)<3||e.bt>4){uniSet(e,'idle');e.cd=rf(.5,1)/fast}break}
- case 'roar':if(e.summon&&e.bt>.7){e.summon=0;for(let k=0;k<3;k++){const t=Math.random()*TAU,x=e.x+Math.cos(t)*7,z=e.z+Math.sin(t)*7;if(!blockedAt(x,z,1))lavamSpawn(0,x,z,1.6)}banner('Lava monsters rise to her call!','Each one splits in two when it breaks',2.5)}
+ case 'roar':if(e.summon&&e.bt>.7){e.summon=0;for(let k=0;k<3;k++){const t=Math.random()*TAU,x=e.x+Math.cos(t)*7,z=e.z+Math.sin(t)*7;if(!blockedAt(x,z,1))lavamSpawn(0,x,z,1.6)}banner('Lava monsters rise to his call!','Each one splits in two when it breaks',2.5)}
   if(e.bt>1.5){uniSet(e,'idle');e.cd=rf(.6,1.2)}break;
  case 'hit':if(e.bt>.5){uniSet(e,'idle')}break;
  // gallop to the nearest open lava
  case 'tolava':{const g=e.goal,ga=Math.atan2(g.x-e.x,g.z-e.z);turnTo(e,ga,3.5,dt);const sp=12*fast;e.x+=Math.sin(e.rot)*sp*dt;e.z+=Math.cos(e.rot)*sp*dt;collide(e,1.6);
   if((e.print=(e.print||0)-dt)<=0){e.print=.22;if(H.fire.length<40)H.fire.push({x:e.x-Math.sin(e.rot)*1.6,z:e.z-Math.cos(e.rot)*1.6,t:4})}
-  if(lavaAt(e.x,e.z)||Math.hypot(g.x-e.x,g.z-e.z)<1.2){uniSet(e,'bathe');e.bathT=0;if(!G.uniBathMsg){G.uniBathMsg=1;banner('She heals in the lava!','Shoot the cracked ceiling above her pool to bury it',3)}}else if(e.bt>5){uniSet(e,'idle');e.cd=.5}break}
+  if(lavaAt(e.x,e.z)||Math.hypot(g.x-e.x,g.z-e.z)<1.2){uniSet(e,'bathe');e.bathT=0;if(!G.uniBathMsg){G.uniBathMsg=1;banner('He heals in the lava!','Shoot the cracked ceiling above his pool to bury it',3)}}else if(e.bt>5){uniSet(e,'idle');e.cd=.5}break}
  // standing in lava: heal, and turn her back to you to kick lava
  case 'bathe':e.bathT=(e.bathT||0)+dt;turnTo(e,a+PI,2.2,dt);if(!lavaAt(e.x,e.z)||hpF>.97||e.bathT>10){uniSet(e,'idle');e.cd=.4;break}if(e.bt>1.1){e.bathT+=0;uniSet(e,'lkick')}break;
  case 'lkick':if(e.bt>.45&&!e.done){e.done=1;uniLavaKick(e,p)}if(e.bt>1.7){const bt=e.bathT;uniSet(e,lavaAt(e.x,e.z)?'bathe':'idle');e.bathT=bt+1.7}break}}
@@ -2593,7 +2593,7 @@ function uniRing(i){if(!UNI.ringM[i]){const m=new THREE.Mesh(new THREE.RingGeome
 function uniPortrait(){let im=document.getElementById('uniPic');if(!im){im=document.createElement('img');im.id='uniPic';im.src=V('sprites/unicorn_boss.jpg');im.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);max-height:62vh;max-width:80vw;border-radius:14px;box-shadow:0 0 60px #f40;opacity:0;transition:opacity .6s,transform 3.5s;pointer-events:none;z-index:40';document.body.appendChild(im)}
  requestAnimationFrame(()=>{im.style.opacity=1;im.style.transform='translate(-50%,-50%) scale(1)'});setTimeout(()=>{im.style.opacity=0},2600)}
 function uniDown(e){G.exitLocked=false;if(G.exit&&G.exit.g)G.exit.g.visible=true;G.uh={ring:[],fire:[],er:[],bolt:[]};G.flash=1;sfx('up');UNI.corpse={x:e.x,z:e.z,rot:e.rot,t:0};
- burst(e.x,2.2,e.z,0xff4010,40,8);banner('The Dark Unicorn is dead!','The exit has opened in the middle of her lair',4);for(const q of humans())rumble(q,700,1)}
+ burst(e.x,2.2,e.z,0xff4010,40,8);banner('The Dark Unicorn is free at last','The exit has opened in the middle of his lair',4);for(const q of humans())if(q.hero==='valkyrie')pmsg(q,'Rest now, old friend. Kaela has set her Pegasus free');for(const q of humans())rumble(q,700,1)}
 // ---------- the lava lair's look: lava rooms and a lava moat with bridges, glowing cracks, embers, red light
 let LAVATEX=null;
 // the lava floor: molten orange with black crust and cracks, like the lava monsters' skin. Mapped in world space so it flows across cells.
@@ -2690,7 +2690,7 @@ function lcrBreak(c,host){if(c.broken)return;c.broken=true;c.hp=0;c.ft=0;sfx('sl
  for(const k of c.cells){if(G.lavaM[k]===1)G.lavaM[k]=2;const n=G.lavaIdx&&G.lavaIdx.get(k);if(n!==undefined&&G.lavaIM){G.lavaIM.setMatrixAt(n,new THREE.Matrix4().makeScale(0,0,0));G.lavaIM.instanceMatrix.needsUpdate=true}}
  G.lavaCells=G.lavaCells.filter(k=>G.lavaM[k]===1);lavaDistBuild();
  if(host){const e=uniOf();setTimeout(()=>{if(!G.lavaM)return;for(const q of players)if(q.alive&&Math.hypot(q.x-c.x,q.z-c.z)<T*1.6){hurtPlayer(q,35);pmsg(q,'Falling rocks!')}
-   for(const e2 of G.enemies)if(!e2.dead&&Math.hypot(e2.x-c.x,e2.z-c.z)<T*1.7){const D0=EDEF[e2.type];if(D0.uni){HEADOK=true;hurtEnemy(e2,e2.max*.04,null,undefined,undefined,0,true);HEADOK=false;uniSet(e2,'daze');e2.daze=2.6;banner('Buried in rock!','Her lava pool is gone · Hit her now: double damage',2.5)}else if(!D0.boss){e2.dead=true;burst(e2.x,1,e2.z,D0.burst||0xff5010,14,4)}}},420)}
+   for(const e2 of G.enemies)if(!e2.dead&&Math.hypot(e2.x-c.x,e2.z-c.z)<T*1.7){const D0=EDEF[e2.type];if(D0.uni){HEADOK=true;hurtEnemy(e2,e2.max*.04,null,undefined,undefined,0,true);HEADOK=false;uniSet(e2,'daze');e2.daze=2.6;banner('Buried in rock!','His lava pool is gone · Hit him now: double damage',2.5)}else if(!D0.boss){e2.dead=true;burst(e2.x,1,e2.z,D0.burst||0xff5010,14,4)}}},420)}
  for(const q of humans())if(Math.hypot(q.x-c.x,q.z-c.z)<40){pmsg(q,'The ceiling came down and buried the lava!');break}}
 function lcrTick(dt){if(!G.lcr)return;for(const c of G.lcr){if(!c.g)continue;
  if(!c.broken){const w=1-c.hp/c.max;if(c.shake>0){c.shake-=dt;c.g.position.x=c.x+rf(-.06,.06);c.g.position.z=c.z+rf(-.06,.06)}else{c.g.position.x=c.x;c.g.position.z=c.z}
