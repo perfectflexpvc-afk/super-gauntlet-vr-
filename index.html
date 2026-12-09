@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Super Gauntlet VR</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120a06"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Super Gauntlet"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Shadowdeep VR</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#120a06"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shadowdeep"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -159,7 +159,7 @@ body.safe .flash{background:#ffe9c8}
 <div id="banner"><h2 id="bT"></h2><p id="bS"></p></div>
 
 <div id="boot" role="dialog" aria-modal="true" aria-labelledby="bootTitle">
- <h1 id="bootTitle">Super Gauntlet VR</h1>
+ <h1 id="bootTitle">Shadowdeep VR</h1>
  <p class="tag">A quest for 1 to 4 heroes &middot; computer, phone and VR headset</p>
  <div class="bheroes" aria-hidden="true"><i data-s="elf"></i><i data-s="barbarian"></i><i data-s="wizard"></i><i data-s="valkyrie"></i></div>
  <div class="bload"><div class="bb"><i id="bootBar"></i></div><p id="bootTxt">Loading the dungeon&hellip;</p></div>
@@ -173,9 +173,9 @@ body.safe .flash{background:#ffe9c8}
  <button id="bootGo" disabled>Loading&hellip;</button>
 </div>
 <div id="menu"><div class="wrap">
-  <h1>Super Gauntlet VR</h1>
+  <h1>Shadowdeep VR</h1>
   <div class="made">Created 11-21-2026</div>
-  <p class="sub">The classic Gauntlet quest for 1 to 4 heroes, rebuilt in first person. Fight through torchlit dungeons packed wall to wall with ghosts, grunts, demons, lobbers, sorcerers and Death himself. Smash generators, grab food, keys, potions and charms, break open chests, doors and cracked walls, and raid the treasure rooms between dungeons. Play with friends or computer allies. Don't shoot the food.</p>
+  <p class="sub">A dungeon quest for 1 to 4 heroes, in first person. Fight through torchlit dungeons packed wall to wall with ghosts, grunts, demons, lobbers, sorcerers and Death himself. Smash generators, grab food, keys, potions and charms, break open chests, doors and cracked walls, and raid the treasure rooms between dungeons. Play with friends or computer allies. Don't shoot the food.</p>
   <div class="slots" id="slots"></div>
   <div class="row">
     <button class="go" id="startBtn">Enter the dungeon</button>
@@ -211,7 +211,7 @@ body.safe .flash{background:#ffe9c8}
 
 <div id="voiceInd" hidden></div><div id="touch" hidden><div id="tLook"></div><div id="tStick"><i></i></div><div id="tBtns"><button data-b="a1" class="tb">Power</button><button data-b="a2" class="tb">Staff</button><button data-b="pot" class="tb">Potion</button><button data-b="eat" class="tb">Eat</button><button data-b="dash" class="tb">Dash</button><button data-b="talk" class="tb" hidden>🎙 Talk</button><button data-b="fire" class="tb fire">Fire</button></div><button id="tPause" class="tb">Pause</button></div>
 <div id="howto" class="overlay" hidden style="z-index:60"><div class="card">
-<h2>How to play Super Gauntlet VR</h2>
+<h2>How to play Shadowdeep VR</h2>
 <h3>The idea</h3>
 <p>You and up to three friends (or computer allies) fight down through an endless dungeon. Every level is a maze crawling with monsters. Find the <b>green exit portal</b> to go down to the next level. The deeper you get and the more treasure you grab, the higher your score. There is no last level: the goal is to get as deep as you can.</p>
 <h3>Staying alive</h3>
@@ -238,7 +238,7 @@ body.safe .flash{background:#ffe9c8}
 <h3>Controls</h3>
 <div class="help" id="howHelp"></div>
 <button class="go" id="howClose">Got it</button></div></div>
-<div id="iosInstall" class="overlay" hidden style="z-index:61"><div class="card"><h2>Install on iPhone or iPad</h2><p>In Safari, tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>. Super Gauntlet gets its own icon and opens full screen like an app.</p><button class="go" id="iosClose">Got it</button></div></div>
+<div id="iosInstall" class="overlay" hidden style="z-index:61"><div class="card"><h2>Install on iPhone or iPad</h2><p>In Safari, tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>. Shadowdeep gets its own icon and opens full screen like an app.</p><button class="go" id="iosClose">Got it</button></div></div>
 <div id="pause" class="overlay" hidden><div class="card"><h2>Paused</h2><div id="roomInfo" hidden></div><button class="go" id="resumeBtn">Resume</button><button class="go" id="vrBack" hidden>Back to VR</button><button class="alt" id="music2">Music: on</button><button class="alt" id="micBtn">Voice: push to talk</button><button class="alt" id="ctlBtn2">Controls &amp; how to play</button><button class="alt" id="quitBtn">Quit to hero select</button></div></div>
 <div id="vrReady" class="overlay" hidden><div class="card"><h2>You’re in the dungeon</h2><p>Connected to the host. Put the headset on and press the button to go into VR.</p><button class="go" id="vrReadyBtn">Enter VR</button><button class="alt" id="vrReadyNo">Stay on the screen</button></div></div>
 <div id="quitAsk" class="overlay" hidden><div class="card"><h2>Quit the game?</h2><p id="quitMsg"></p><button class="go" id="quitNo">Keep playing</button><button class="alt" id="quitYes">Yes, quit</button></div></div>
@@ -556,7 +556,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261209104446',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261209110443',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}

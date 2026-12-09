@@ -1,4 +1,4 @@
-// Super Gauntlet VR offline helper.
+// Shadowdeep VR offline helper.
 // The page itself: network first (so updates arrive), the saved copy when offline.
 // Pictures, models and music: the saved copy straight away, refreshed in the background.
 const CACHE = 'sgvr-v1';
