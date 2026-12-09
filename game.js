@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208194726',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208204851',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -2023,7 +2023,10 @@ function ikArm(R,side,T,poleDir){const up=R.bones.find(b=>b.name===side+'Arm'),l
  lo.getWorldPosition(_ik.b);hd.getWorldPosition(_ik.c);_ik.d1.copy(_ik.c).sub(_ik.b).normalize();_ik.d2.copy(_ik.t).add(_ik.a).sub(_ik.b).normalize();_ik.q.setFromUnitVectors(_ik.d1,_ik.d2);ikTurn(lo,_ik.q)}
 // 3D Valkyrie: big angel wings on her back beside her hair; in flight she holds still (feet together, toes down, arms at her sides), leans forward, and the wings beat hard
 const VWING_M=[-0.06828,-0.02403,0.47451,0,0.051,0.47624,0.03146,0,-0.47237,0.0549,-0.06519,0,-0.06783,0.01793,-0.00885,1];
-function valk3dTick(p,R,dt){const fly=p.flyH>.1;R.g.rotation.order='YXZ';R.lean=(R.lean||0)+((fly?.22:0)-(R.lean||0))*Math.min(1,dt*4);R.g.rotation.x=R.lean;
+const VSW={state:0,geo:null,mat:null},VSW_M={RightHand:[0.00693,0.27989,-0.00368,0,-0.27618,0.00623,-0.04564,0,-0.04554,0.00476,0.27623,0,0.04779,0.03273,0.00731,1],LeftHand:[0.01253,0.27967,0.00548,0,-0.27675,0.01319,-0.04047,0,-0.04068,-0.0036,0.27701,0,0.04848,0.02987,0.00751,1]};
+function vswLoad(){fpModel(VSW,'vsword',(P,t)=>{VSW.geo=P.vsword;VSW.mat=new THREE.MeshStandardMaterial({map:t,metalness:.6,roughness:.35,emissive:0x1a1208})})}
+function valk3dTick(p,R,dt){vswLoad();if(VSW.state===2&&!R.vsw){R.vsw=[];for(const bn of ['RightHand','LeftHand']){const b=R.bones.find(x=>x.name===bn);if(!b)continue;const m=new THREE.Mesh(VSW.geo,VSW.mat);m.frustumCulled=false;m.matrixAutoUpdate=false;m.matrix.fromArray(VSW_M[bn]);b.add(m);R.vsw.push(m)}}
+ if(R.vsw)for(const m of R.vsw){m.visible=p.alive&&!(p.local&&p.i===0&&renderer.xr.isPresenting);m.layers.mask=R.mesh.layers.mask}const fly=p.flyH>.1;R.g.rotation.order='YXZ';R.lean=(R.lean||0)+((fly?.22:0)-(R.lean||0))*Math.min(1,dt*4);R.g.rotation.x=R.lean;
  wingsLoad();if(WING.state!==2)return;if(!R.vw){const sp=R.bones.find(b=>b.name==='Spine2');if(!sp)return;const h=new THREE.Group();h.matrixAutoUpdate=false;h.matrix.fromArray(VWING_M);const l=new THREE.Mesh(WING.l,WING.mat),r=new THREE.Mesh(WING.r,WING.mat);for(const [m,sg] of [[l,-1],[r,1]]){m.frustumCulled=false;m.position.x=sg*.045/.48;m.sg=sg;h.add(m)}sp.add(h);R.vw=h}
  const t=G.time+p.i,beat=fly?.15+.8*(.5+.5*Math.sin(t*12)):.6+Math.sin(t*1.8)*.05,lm=R.mesh.layers.mask;R.vw.visible=p.alive;for(const m of R.vw.children){m.rotation.y=-m.sg*beat;m.layers.mask=lm}R.vw.layers.mask=lm}
 function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-(p.vrpAt||-9)>1||!p.alive||(p.swimY>.05)){R.ik=0;R.g.position.x=R.g.position.z=0;R.g.scale.setScalar(base);return}R.ik=1;const yw=p.yaw,cs=Math.cos(yw),sn=Math.sin(yw),root=p.body.root;
