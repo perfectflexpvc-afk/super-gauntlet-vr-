@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208171644',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208173715',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1002,7 +1002,7 @@ const XR={c:[],left:null,right:null,hud:null};
 function assistDir(p,dx,dz){let best=null,bd=.32;for(const e of G.enemies){if(e.dead||e.hidden)continue;const ex=e.x-p.x,ez=e.z-p.z,d=Math.hypot(ex,ez);if(d>20||d<.5)continue;const a=Math.acos(clamp((ex*dx+ez*dz)/d,-1,1));if(a<bd&&los(p.x,p.z,e.x,e.z)){bd=a;best=[ex/d,ez/d]}}return best}
 function aim(p){const a=aim0(p);a.dy=p.aim3d?(a.dy!==undefined?a.dy:Math.sin(clamp(p.net?(p.aimPitch||0):p.pitch,-1.3,1.3))):0;
  if(!p.net&&!p.ai&&p.local&&!a.as&&p.cam&&!(p.i===0&&renderer.xr.isPresenting)&&(p.hero==='elf'||(p.hero==='wizard'&&p.gat))){p.cam.getWorldPosition(_cv3);p.cam.getWorldDirection(_cd3);if(p.hero==='wizard'&&p.gatF&&p.gatF.visible){p.gatF.updateMatrixWorld(true);p.gatF.localToWorld(_mz3.set(0,0,-.6));a.ox=_mz3.x;a.oy=_mz3.y;a.oz=_mz3.z}let D=2.5;for(;D<40;D+=.5){const x=_cv3.x+_cd3.x*D,z=_cv3.z+_cd3.z*D,y=_cv3.y+_cd3.y*D;if(blockedAt(x,z,.05)||y<.05||y>WALLH-.05)break}
-  const tx=_cv3.x+_cd3.x*D,ty=_cv3.y+_cd3.y*D,tz=_cv3.z+_cd3.z*D,hx=tx-a.ox,hz=tz-a.oz,hl=Math.hypot(hx,hz);if(hl>.5){a.dx=hx/hl;a.dz=hz/hl;if(p.aim3d||p.gat){const vy=ty-a.oy;a.dy=vy/Math.hypot(hl,vy)}}}
+  const tx=_cv3.x+_cd3.x*D,ty=_cv3.y+_cd3.y*D,tz=_cv3.z+_cd3.z*D,hx=tx-a.ox,hz=tz-a.oz,hl=Math.hypot(hx,hz);if(hl>.5){a.dx=hx/hl;a.dz=hz/hl;if(p.hero==='wizard'&&p.gat){const vy=ty-a.oy;a.dy=vy/Math.hypot(hl,vy)}}}
  return a}
 const _cv3=new THREE.Vector3(),_cd3=new THREE.Vector3(),_mz3=new THREE.Vector3();
 function aim0(p){if(p.net){const y=p.aimYaw!==undefined?p.aimYaw:p.yaw;let dx=-Math.sin(y),dz=-Math.cos(y);if(p.assist){const a=assistDir(p,dx,dz);if(a){dx=a[0];dz=a[1]}}const w=p.hero==='wizard'?.38:0;return{dx,dz,ox:p.x+dx*.5-dz*w,oy:p.H.eye-(w?.55:.4),oz:p.z+dz*.5+dx*w}}
