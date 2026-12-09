@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208170317',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208170747',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1582,8 +1582,8 @@ function playIntro(heroes,party,done){const list=[];for(const h of [...new Set(h
  const load=(v,n)=>{v.src=V('movies/'+list[n]+'.mp4');v.load()};
  const finish=CINE.stop=()=>{if(ended)return;ended=true;CINE.on=false;clearInterval(CINE.ramp);for(const v of vs){try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null}el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');for(const v of vs){v.removeAttribute('src');v.style.opacity=0}},700);removeEventListener('keydown',key,true);clearInterval(pad);done&&done()};
  const play=()=>{if(ended)return;if(i>=list.length){finish();return}const v=vs[cur],o=vs[1-cur],id=list[i];i++;
-  // the Elf, Wizard and Barbarian scenes start quieter (30%) and rise slowly to 69%
-  const soft=['02','03','04','06','07','08'].includes(id);v.volume=soft?.3:1;clearInterval(CINE.ramp);if(soft){const t0=performance.now();CINE.ramp=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/5000);v.volume=.3+(.69-.3)*k;if(k>=1)clearInterval(CINE.ramp)},100)}
+  // the Elf and Barbarian scenes start quieter (30%) and rise slowly to 69%; the Wizard's stay at 30%
+  const wiz=id==='04'||id==='08',soft=['02','03','06','07'].includes(id);v.volume=soft||wiz?.3:1;clearInterval(CINE.ramp);if(soft){const t0=performance.now();CINE.ramp=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/5000);v.volume=.3+(.69-.3)*k;if(k>=1)clearInterval(CINE.ramp)},100)}
   v.onplaying=()=>{v.style.opacity=1;o.style.opacity=0;try{o.pause()}catch(e){}if(i<list.length)load(o,i)};v.onended=()=>{cur=1-cur;play()};v.onerror=()=>{cur=1-cur;play()};
   const r=v.play();if(r&&r.catch)r.catch(()=>{v.muted=true;const r2=v.play();if(r2&&r2.catch)r2.catch(()=>{cur=1-cur;play()})})};
  const key=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();finish()}};addEventListener('keydown',key,true);
