@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208173715',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208194726',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -994,7 +994,7 @@ function openChest(c,p,walk){if(c.open)return;
   else{for(let k=0;k<16;k++)addItem('treasure',...sp());if(p)pmsg(p,'A fortune in gold!')}return}burst(c.x,.6,c.z,0xd0a040,16);G.chests=G.chests.filter(x=>!x.open);const r=Math.random();
  if(r<.06&&!G.treasure&&!G.lair){for(let k=0;k<6;k++)spawnEnemy('ghost',c.x+rf(-2,2),c.z+rf(-2,2));if(p)pmsg(p,'A trap! Ghosts burst out');sfx('hurt');return}
  const t=r<.45?'treasure':r<.68?'food':r<.78?'potion':r<.9?'charm':'key';addItem(t,c.x,c.z);if(r<.3)addItem('treasure',c.x+rf(-.5,.5),c.z+rf(-.5,.5));sfx('gold')}
-function hurtPlayer(p,amt){if(!p.alive||G.transT>0||G.over)return;if(p.buff==='ward'&&p.buffT>0)return;amt*=G.dmgScale;if(p.soulT>0)amt*=.1;p.lastHit=G.time;p.hurt=Math.min(1,p.hurt+.45);
+function hurtPlayer(p,amt){if(!p.alive||G.transT>0||G.over)return;if(p.flyT>0&&amt<999)return;// nothing can hurt her while she fliesif(p.buff==='ward'&&p.buffT>0)return;amt*=G.dmgScale;if(p.soulT>0)amt*=.1;p.lastHit=G.time;p.hurt=Math.min(1,p.hurt+.45);
  if(p.shield>0){const s=Math.min(p.shield,amt);p.shield-=s;amt-=s}
  if(amt>0){p.hp-=amt;sfx('hurt');rumble(p,110,clamp(amt/25,.25,1))}if(p.hp<=0){if(p.pouch>0){p.pouch--;p.hp=150;pmsg(p,'Saved by stored food!');sfx('food');return}p.hp=0;p.alive=false;p.deadAt=G.time;p.deadX=p.x;p.deadZ=p.z;p.soulT=0;if(!SPR[p.hero]||!SPR[p.hero].xs||!SPR[p.hero].xs.die)p.body.root.visible=false;if(p.bubble)p.bubble.visible=false;burst(p.x,1,p.z,0xff2020,30,6);say(p.H.name+' has fallen',true);pmsg(p,'');rumble(p,500,1)}}
 const fwd=p=>({x:-Math.sin(p.yaw),z:-Math.cos(p.yaw)});
@@ -1744,7 +1744,7 @@ function wingsLoad(){fpModel(WING,'wings',(P,t)=>{WING.l=P.wl;WING.r=P.wr;WING.m
 // her wings ride on her back: folded while she walks, spread and beating while she flies
 // her heavenly wings sit on her helmet in place of its little wings, matched to every sprite pose and angle, and beat faster in flight
 const VHEAD={"idle":[[[-0.008,0.878],[-0.02,0.872],[0.014,0.877],[0.025,0.876],[-0.004,0.874],[-0.053,0.874],[-0.07,0.872],[-0.008,0.87]]],"atk":[[[-0.07,0.909],[-0.074,0.885],[-0.008,0.875],[0.02,0.9],[0.055,0.885],[0.082,0.896],[-0.004,0.891],[0.037,0.907]]],"aim":[[[-0.053,0.814],[-0.105,0.823],[-0.125,0.832],[-0.012,0.896],[0.014,0.83],[0.033,0.894],[0.072,0.817],[-0.02,0.896]]],"open":[[[-0.053,0.814],[-0.068,0.882],[-0.043,0.869],[-0.041,0.896],[0.002,0.81],[0.033,0.894],[0.02,0.896],[-0.02,0.896]]],"run":[[[0.006,0.83],[-0.091,0.874],[-0.002,0.877],[0.012,0.881],[0.012,0.881],[0.012,0.881],[-0.005,0.877],[-0.042,0.881]]],"runF":[[[0.046,0.89]],[[0.076,0.903]],[[0.092,0.905]],[[0.07,0.843]],[[0.09,0.907]],[[0.059,0.909]]],"kneel":[[[-0.037,0.896],[-0.018,0.896],[-0.018,0.896],[-0.018,0.896],[0.011,0.896],[0.006,0.894],[0.006,0.894],[0.006,0.894]],[[0.001,0.828],[0.022,0.821],[0.022,0.821],[0.022,0.821],[0.016,0.837],[-0.037,0.83],[-0.037,0.83],[-0.037,0.83]],[[0.002,0.742],[0.064,0.726],[0.064,0.726],[0.064,0.726],[-0.011,0.742],[-0.065,0.724],[-0.065,0.724],[-0.065,0.724]],[[0.006,0.671],[0.116,0.676],[0.116,0.676],[0.116,0.676],[-0.007,0.708],[-0.127,0.66],[-0.127,0.66],[-0.127,0.66]]],"spec":[[[0.05,0.854],[0.055,0.839],[0.055,0.839],[0.055,0.839],[0.05,0.854],[-0.061,0.839],[-0.061,0.839],[-0.061,0.839]],[[-0.035,0.76],[0.074,0.548],[0.074,0.548],[0.074,0.548],[0.031,0.76],[-0.076,0.548],[-0.076,0.548],[-0.076,0.548]]],"die":[[[-0.033,0.894],[-0.033,0.894],[-0.033,0.894],[-0.062,0.656],[-0.062,0.656],[0.06,0.656],[0.03,0.894],[0.03,0.894]],[[-0.033,0.695],[-0.033,0.695],[-0.033,0.695],[-0.062,0.656],[-0.062,0.656],[0.06,0.656],[0.028,0.695],[0.028,0.695]],[[-0.159,0.432],[-0.159,0.432],[-0.159,0.432],[-0.159,0.432],[-0.159,0.432],[0.157,0.432],[0.157,0.432],[0.157,0.432]]]};
-function wingTick(p,dt){const b=p.body;if(!p.wings||!b.vk){if(p.wingG)p.wingG.visible=false;return}wingsLoad();if(WING.state!==2)return;
+function wingTick(p,dt){const b=p.body;if(!p.wings||!b.vk||(b.h3&&b.h3.g.visible)){if(p.wingG)p.wingG.visible=false;return}wingsLoad();if(WING.state!==2)return;
  if(!p.wingG){const g=new THREE.Group(),inner=new THREE.Group(),l=new THREE.Mesh(WING.l,WING.mat),r=new THREE.Mesh(WING.r,WING.mat);inner.rotation.y=PI;for(const m of [l,r]){m.frustumCulled=false;inner.add(m)}g.add(inner);g.wl=l;g.wr=r;b.root.add(g);p.wingG=g}
  const g=p.wingG,S=SPR.valkyrie,k=b.vk,X=S.xs[k.pick],w=X?S.h*(X.fw||256)/512:S.h/2,h=X?S.h*(X.fh||512)/512:S.h,T_=VHEAD[k.pick]||VHEAD.idle,row=T_[Math.min(k.fr,T_.length-1)]||T_[0],hp=row[Math.min(k.col,row.length-1)]||[0,.88];
  g.visible=p.alive&&b.root.visible;if(!g.visible)return;const lm=b.root.layers.mask;g.layers.mask=g.wl.layers.mask=g.wr.layers.mask=g.children[0].layers.mask=lm;
@@ -1966,7 +1966,7 @@ function wetTick(dt){if(WETTEX&&WETTEX.offset){WETTEX.offset.x=(G.time*.02)%1;WE
   if(Math.random()<dt*r.w*r.h*.05&&G.parts.length<1300){const x=x0+Math.random()*r.w*T,z=z0+Math.random()*r.h*T;G.parts.push({x,y:WALLH-.3,z,vx:0,vy:-2,vz:0,life:.62,c:0xbfe8f4,g:true});burst(x0+Math.random()*r.w*T,.33,z0+Math.random()*r.h*T,0x9fd0dc,2,1.2)}}
  for(const p of players)if(p.alive&&p.moving>.5&&wetAt(p.x,p.z)&&Math.random()<dt*5)burst(p.x+rf(-.3,.3),.35,p.z+rf(-.3,.3),0xcfefff,3,2)}
 // ---------- 3D heroes (rigged Tripo models with their own animations), seen by the other players. The Barbarian is first.
-const H3D={barbarian:{file:'barb3d',axes:'barb3d_axes',parts:['axe1','axe5'],axeTex:['barb_axe1','barb_axe5'],hand:'RightHand',h:2.35,atk:'throw',spec:'slam',fid:['fold','laugh'],state:0,data:null},
+const H3D={valkyrie:{file:'valk3d',axes:null,parts:[],axeTex:[],hand:'RightHand',h:2.2,atk:'throw',spec:'throwB',fid:['relax','angry'],state:0,data:null},barbarian:{file:'barb3d',axes:'barb3d_axes',parts:['axe1','axe5'],axeTex:['barb_axe1','barb_axe5'],hand:'RightHand',h:2.35,atk:'throw',spec:'slam',fid:['fold','laugh'],state:0,data:null},
  wizard:{file:'wiz3d',axes:null,parts:[],axeTex:[],hand:'RightHand',h:2.3,atk:'cast',spec:'staff',fid:['wait','pressup'],state:0,data:null},
  elf:{file:'elf3d',axes:'elf3d_bow',parts:['bow'],axeTex:['elf_bow3'],hand:'LeftHand',h:2.25,atk:'shoot',spec:'dash',fid:['quiver','laugh','greet'],state:0,data:null}};
 const H3UP=/Spine|Neck|Head|Shoulder|Arm|Hand/;
@@ -2021,6 +2021,11 @@ function ikArm(R,side,T,poleDir){const up=R.bones.find(b=>b.name===side+'Arm'),l
  _ik.e.copy(_ik.a).addScaledVector(n,ca*l1).addScaledVector(_ik.pole,h);
  _ik.d1.copy(_ik.b).sub(_ik.a).normalize();_ik.d2.copy(_ik.e).sub(_ik.a).normalize();_ik.q.setFromUnitVectors(_ik.d1,_ik.d2);ikTurn(up,_ik.q);
  lo.getWorldPosition(_ik.b);hd.getWorldPosition(_ik.c);_ik.d1.copy(_ik.c).sub(_ik.b).normalize();_ik.d2.copy(_ik.t).add(_ik.a).sub(_ik.b).normalize();_ik.q.setFromUnitVectors(_ik.d1,_ik.d2);ikTurn(lo,_ik.q)}
+// 3D Valkyrie: big angel wings on her back beside her hair; in flight she holds still (feet together, toes down, arms at her sides), leans forward, and the wings beat hard
+const VWING_M=[-0.06828,-0.02403,0.47451,0,0.051,0.47624,0.03146,0,-0.47237,0.0549,-0.06519,0,-0.06783,0.01793,-0.00885,1];
+function valk3dTick(p,R,dt){const fly=p.flyH>.1;R.g.rotation.order='YXZ';R.lean=(R.lean||0)+((fly?.22:0)-(R.lean||0))*Math.min(1,dt*4);R.g.rotation.x=R.lean;
+ wingsLoad();if(WING.state!==2)return;if(!R.vw){const sp=R.bones.find(b=>b.name==='Spine2');if(!sp)return;const h=new THREE.Group();h.matrixAutoUpdate=false;h.matrix.fromArray(VWING_M);const l=new THREE.Mesh(WING.l,WING.mat),r=new THREE.Mesh(WING.r,WING.mat);for(const [m,sg] of [[l,-1],[r,1]]){m.frustumCulled=false;m.position.x=sg*.045/.48;m.sg=sg;h.add(m)}sp.add(h);R.vw=h}
+ const t=G.time+p.i,beat=fly?.15+.8*(.5+.5*Math.sin(t*12)):.6+Math.sin(t*1.8)*.05,lm=R.mesh.layers.mask;R.vw.visible=p.alive;for(const m of R.vw.children){m.rotation.y=-m.sg*beat;m.layers.mask=lm}R.vw.layers.mask=lm}
 function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-(p.vrpAt||-9)>1||!p.alive||(p.swimY>.05)){R.ik=0;R.g.position.x=R.g.position.z=0;R.g.scale.setScalar(base);return}R.ik=1;const yw=p.yaw,cs=Math.cos(yw),sn=Math.sin(yw),root=p.body.root;
  // dolly space to world: rotate by the player's turn, then add their position
  const W=(x,y,z,o)=>o.set(root.position.x+(x*cs+z*sn)/100,(y/100)+(p.dolly?p.dolly.position.y:0),root.position.z+(-x*sn+z*cs)/100);
@@ -2036,12 +2041,15 @@ function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-
  if(v[11])ikArm(R,'Left',W(v[3],v[4],v[5],new THREE.Vector3()),dn.clone().addScaledVector(out,.6));
  // your own body from inside: no head in your eyes
  if(hb)hb.scale.setScalar(mine?.001:1)}
-function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;if(H.state!==2){h3dLoad(p.hero);return}const b=p.body;
+function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
+ // the Valkyrie stays a painted sprite until she earns her angel wings; then she becomes 3D
+ if(p.hero==='valkyrie'&&!p.wings){if(b.h3&&b.h3.g.visible){b.h3.g.visible=false;if(b.bb)b.bb.visible=true}return}
+ if(H.state!==2){h3dLoad(p.hero);return}
  if(!b.h3){b.h3=h3dMake(p.hero);b.root.add(b.h3.g);const mk=b.root.layers.mask;b.h3.g.traverse(c=>c.layers.mask=mk)}
- const R=b.h3,D=H.data,C=D.clips,fps=D.m.fps;const myVR=p.i===0&&p.local&&renderer.xr.isPresenting;R.g.visible=!myVR||COMF.body;if(myVR&&COMF.body&&!b.root.visible)b.root.visible=p.alive;if(myVR&&!COMF.body&&b.root.visible)b.root.visible=false;if(b.bb)b.bb.visible=false;b.model.visible=false;R.g.rotation.y=p.yaw+PI;R.g.position.y=p.alive&&p.swimY>.05&&G.flood&&D.clips.swim?G.flood.h-.55-b.root.position.y:-b.root.position.y*.8;
+ const R=b.h3,D=H.data,C=D.clips,fps=D.m.fps;const myVR=p.i===0&&p.local&&renderer.xr.isPresenting;R.g.visible=!myVR||COMF.body;if(myVR&&COMF.body&&!b.root.visible)b.root.visible=p.alive;if(myVR&&!COMF.body&&b.root.visible)b.root.visible=false;if(b.bb)b.bb.visible=false;b.model.visible=false;R.g.rotation.y=p.yaw+PI;if(p.hero==='valkyrie')valk3dTick(p,R,dt);R.g.position.y=p.alive&&p.swimY>.05&&G.flood&&D.clips.swim?G.flood.h-.55-b.root.position.y:-b.root.position.y*.8;
  const mv=p.moving>.15,alive=p.alive;
  // what just happened: a throw, his power slam, a hit
- if(alive){if(p.anim>R.la+.3){if(p.hero==='wizard'&&p.gat){}else if(H.atk==='throw'){R.throwN++;h3dPlay(R,R.throwN%2?'throwA':'throwB',(R.throwN%2?C.throwA.dur:C.throwB.dur)/.62,mv)}else{const ac=H.atk==='cast'?'cast':p.hero==='elf'&&p.xbow&&C.xshoot?'xshoot':'shoot';R.shootEnd=G.time+.5;if(R.act!==ac)h3dPlay(R,ac,ac==='cast'?1.1:ac==='xshoot'?2.6:1.25,mv)}}
+ if(alive&&!(p.hero==='valkyrie'&&p.flyH>.1)){if(p.anim>R.la+.3){if(p.hero==='wizard'&&p.gat){}else if(H.atk==='throw'){R.throwN++;h3dPlay(R,R.throwN%2?'throwA':'throwB',(R.throwN%2?C.throwA.dur:C.throwB.dur)/.62,mv)}else{const ac=H.atk==='cast'?'cast':p.hero==='elf'&&p.xbow&&C.xshoot?'xshoot':'shoot';R.shootEnd=G.time+.5;if(R.act!==ac)h3dPlay(R,ac,ac==='cast'?1.1:ac==='xshoot'?2.6:1.25,mv)}}
   if(H.spec==='staff'&&p.anim2>R.la2+.3&&C.slash)h3dPlay(R,'slash',1.0,false);
   if(H.spec==='slam'&&p.anim2>R.la2+.3)h3dPlay(R,'slam',1.35,false);
   if(H.spec==='dash'&&p.dash>0&&!(R.ld>0))h3dPlay(R,'dash',1.1,false);
@@ -2050,6 +2058,7 @@ function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;if(H.state!==2){h3dLoad(
  R.la=p.anim;R.la2=p.anim2;R.lh=p.hurt;R.ld=p.dash;
  // what he's doing underneath
  const swim=alive&&p.swimY>.05&&G.flood&&C.swim;let base=!alive?'fall':swim?'swim':mv?(p.moving>.6?'run':'walk'):'idle';
+ if(p.hero==='valkyrie'&&alive&&p.flyH>.1&&C.fly){base='fly';R.act=null}
  if(p.hero==='wizard'&&p.gat&&alive&&!swim&&C.ghip){const shooting=p.local?!!p.gfire:(p.gspin||0)>.6;R.gfT=shooting?(R.gfT||0)+dt:0;if(shooting&&!mv)base=R.gfT>1.2&&C.gcrouch?'gcrouch':'ghip'}
  if(alive&&!mv&&!R.act){R.still+=dt;if(R.still>9&&base==='idle'){base=H.fid[Math.floor(Math.random()*H.fid.length)];R.still=-(C[base]?C[base].dur:8);R.fid=base}else if(R.fid&&R.still<0)base=R.fid;else R.fid=null}else{R.still=0;R.fid=null}
  if(!alive)R.act=null;
