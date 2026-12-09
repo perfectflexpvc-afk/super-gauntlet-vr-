@@ -301,7 +301,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261208210910',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261208211343',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -2025,7 +2025,7 @@ function ikArm(R,side,T,poleDir){const up=R.bones.find(b=>b.name===side+'Arm'),l
 const VWING_M=[-0.06828,-0.02403,0.47451,0,0.051,0.47624,0.03146,0,-0.47237,0.0549,-0.06519,0,-0.06783,0.01793,-0.00885,1];
 const VSW={state:0,geo:null,mat:null},VSW_M={RightHand:[0.00693,0.27989,-0.00368,0.0,0.27618,-0.00623,0.04564,0.0,0.04554,-0.00476,-0.27623,0.0,-0.0512,0.06001,0.026,1.0],LeftHand:[0.01253,0.27967,0.00548,0.0,0.27675,-0.01319,0.04047,0.0,0.04068,0.0036,-0.27701,0.0,-0.03948,0.05815,-0.04042,1.0]};
 // her fingers close around the blade handles (fixed fist on the four fingers)
-const VCURL=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),1.0);
+const VCURL=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-1.0);
 function valkGrip(R){if(!R.fing){R.fing=R.bones.filter(b=>/^(Left|Right)Hand(Index|Middle|Ring|Pinky)[123]$/.test(b.name)).map(b=>[b,b.quaternion.clone()])}for(const [b,q] of R.fing)b.quaternion.copy(q).multiply(VCURL)}
 function vswLoad(){fpModel(VSW,'vsword',(P,t)=>{VSW.geo=P.vsword;VSW.mat=new THREE.MeshStandardMaterial({map:t,metalness:.6,roughness:.35,emissive:0x1a1208})})}
 function valk3dTick(p,R,dt){vswLoad();if(VSW.state===2&&!R.vsw){R.vsw=[];for(const bn of ['RightHand','LeftHand']){const b=R.bones.find(x=>x.name===bn);if(!b)continue;const m=new THREE.Mesh(VSW.geo,VSW.mat);m.frustumCulled=false;m.matrixAutoUpdate=false;m.matrix.fromArray(VSW_M[bn]);b.add(m);R.vsw.push(m)}}
