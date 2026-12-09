@@ -151,8 +151,8 @@ body.safe .flash{background:#ffe9c8}
 
 #codePad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;margin-top:10px}#codePad button{font:800 24px/1 'Alegreya Sans',sans-serif;height:52px;border-radius:10px;border:1px solid var(--line);background:#2a1f16;color:#fff1d6;cursor:pointer}#codePad button:hover{background:#3a2a1c}#codePad .padgo{background:#7a3a0c;border-color:#ffcf7a;font-size:18px}
 .autoin{margin:.5em 0 0;font-size:.82em;opacity:.75;line-height:1.35}
-.logoh{margin:0 auto .2em;line-height:0}.logoh .logobox{position:relative;display:block;width:min(700px,97vw);margin:-2% auto 0}.logoh .logo{display:block;width:100%;height:auto;margin:0;animation:logoIn 3.5s ease-out both,logoPulse 5s ease-in-out 3.5s infinite}
-.logoh .seek{position:absolute;left:50%;top:25.7%;width:11.5%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(sprites/seeker_spin.webp) 0 0/3600% 100% no-repeat;animation:seekSpin 3.2s steps(36) infinite,seekGlow 3s ease-in-out infinite;pointer-events:none}
+.logoh{margin:0 auto .2em;line-height:0}.logoh .logobox{position:relative;display:block;width:100%;max-width:1000px;margin:-2% auto -4%}.logoh .logo{display:block;width:100%;height:auto;margin:0;animation:logoIn 3.5s ease-out both,logoPulse 5s ease-in-out 3.5s infinite}
+.logoh .seek{position:absolute;left:50%;top:25.85%;width:10.9%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(sprites/seeker_spin.webp) 0 0/3600% 100% no-repeat;animation:seekSpin 3.2s steps(36) infinite,seekGlow 3s ease-in-out infinite;pointer-events:none}
 @keyframes seekSpin{to{background-position:102.857% 0}}
 @keyframes seekGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(150,210,255,.6))}50%{filter:drop-shadow(0 0 16px rgba(170,225,255,.95))}}
 @keyframes logoIn{0%{filter:brightness(.3) saturate(.6)}100%{filter:brightness(1) drop-shadow(0 0 16px rgba(255,200,90,.4))}}
@@ -563,7 +563,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261209114604',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261209143947',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
