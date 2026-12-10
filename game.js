@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261209162842',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261209171439',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -420,10 +420,7 @@ function glenDress(lg,W,H,g){for(const c of lg.children.slice())if(c.isInstanced
  // drifting fireflies
  const n=60,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=15*T+rf(-22,22);pos[k*3+1]=rf(.6,3.5);pos[k*3+2]=15*T+rf(-22,22)}const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(pos,3));
  const ff=new THREE.Points(fg,new THREE.PointsMaterial({size:.22,map:haloTex(),color:0xd8ffb0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ff.frustumCulled=false;lg.add(ff);G.glenFF=ff;
- const moon=new THREE.PointLight(0xa8c8ff,1.2,90,1.6);moon.position.set(15*T,14,15*T);lg.add(moon);glenSky(lg);glenHole(lg,W,H)}
-// the night sky over the Glen: the space panorama on a dome, mirrored twice around so it has no seam, untouched by fog
-let GLENSKY=null;function glenSky(lg){if(!GLENSKY){GLENSKY=texLoader.load(V('sprites/glen_sky.jpg'));GLENSKY.wrapS=THREE.MirroredRepeatWrapping;GLENSKY.repeat.set(2,1);GLENSKY.encoding=THREE.sRGBEncoding}
- const m=new THREE.Mesh(new THREE.SphereGeometry(70,48,20,0,TAU,0,PI*.6),new THREE.MeshBasicMaterial({map:GLENSKY,side:THREE.BackSide,fog:false,depthWrite:false}));m.position.set(15*T,-3,15*T);m.renderOrder=-10;m.frustumCulled=false;lg.add(m);G.glenSky=m}
+ const moon=new THREE.PointLight(0xa8c8ff,1.2,90,1.6);moon.position.set(15*T,14,15*T);lg.add(moon);glenHole(lg,W,H)}
 const GLENHOLE=2.1;let GLENTEX=null,GLENSTONE=null;
 function glenHole(lg,W,H){const ex=G.exit,R=GLENHOLE;for(const c of lg.children)if(c.material===floorMat)c.visible=false;
  if(ex&&ex.g)for(const c of ex.g.children)if(!c.isLight)c.visible=false;else{c.color.setHex(0x8fb4ff);c.intensity=.6}
