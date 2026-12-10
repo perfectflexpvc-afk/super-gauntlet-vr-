@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261210081912',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261210151602',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -413,7 +413,7 @@ function genGlen(){const W=30,H=30,g=new Uint8Array(W*H).fill(1);for(let j=1;j<H
  const start={x:12,y:21,w:6,h:4,cx:15,cy:23},ex={x:14,y:6,w:3,h:3,cx:15,cy:7};return{W,H,g,rooms:[start,ex],start,ex,glen:true}}
 function glenDress(lg,W,H,g){for(const c of lg.children.slice())if(c.isInstancedMesh||(c.material&&(c.material===ceilMat)))c.visible=false;
  const near=k=>{const i=k%W,j=(k/W)|0;for(const [a,b] of N8){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<W&&y<H&&g[y*W+x]!==1)return true}return false};
- const spots=[];for(let k=0;k<W*H;k++)if(g[k]===1&&(near(k)||RNG()<.22))spots.push([(k%W)*T+T/2+rf(-.9,.9),((k/W)|0)*T+T/2+rf(-.9,.9),rf(.8,1.35)]);
+ const spots=[];for(let k=0;k<W*H;k++)if(g[k]===1&&(near(k)||RNG()<.36))spots.push([(k%W)*T+T/2+rf(-.9,.9),((k/W)|0)*T+T/2+rf(-.9,.9),rf(.8,1.35)]);
  const trunk=new THREE.InstancedMesh(Cy(.22,.34,4.4,7),stdv({color:0x4a3626,roughness:.95}),spots.length*1),leaf=new THREE.InstancedMesh(new THREE.ConeGeometry(1.9,3.4,8),stdv({color:0x1f3d27,roughness:.9,emissive:0x050c06}),spots.length*3),mm=new THREE.Matrix4(),q=new THREE.Quaternion();
  spots.forEach((s,n)=>{q.setFromAxisAngle(_up,Math.random()*TAU);mm.compose(new THREE.Vector3(s[0],2.2*s[2],s[1]),q,new THREE.Vector3(s[2],s[2],s[2]));trunk.setMatrixAt(n,mm);for(let t=0;t<3;t++){mm.compose(new THREE.Vector3(s[0],(3.4+t*1.55)*s[2],s[1]),q,new THREE.Vector3(s[2]*(1-t*.22),s[2],s[2]*(1-t*.22)));leaf.setMatrixAt(n*3+t,mm)}});
  trunk.castShadow=leaf.castShadow=true;lg.add(trunk,leaf);
@@ -421,9 +421,19 @@ function glenDress(lg,W,H,g){for(const c of lg.children.slice())if(c.isInstanced
  const n=60,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=15*T+rf(-22,22);pos[k*3+1]=rf(.6,3.5);pos[k*3+2]=15*T+rf(-22,22)}const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(pos,3));
  const ff=new THREE.Points(fg,new THREE.PointsMaterial({size:.22,map:haloTex(),color:0xd8ffb0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ff.frustumCulled=false;lg.add(ff);G.glenFF=ff;
  const moon=new THREE.PointLight(0xa8c8ff,1.2,90,1.6);moon.position.set(15*T,14,15*T);lg.add(moon);glenSky(lg);glenHole(lg,W,H)}
-// the night sky over the Glen: the nebula picture on a dome, mirrored four times around so it has no seam, untouched by fog
-let GLENSKY=null;function glenSky(lg){if(!GLENSKY){GLENSKY=texLoader.load(V('sprites/glen_sky2.jpg'));GLENSKY.wrapS=THREE.MirroredRepeatWrapping;GLENSKY.repeat.set(4,1);GLENSKY.encoding=THREE.sRGBEncoding}
- const m=new THREE.Mesh(new THREE.SphereGeometry(70,64,24,0,TAU,0,PI*.54),new THREE.MeshBasicMaterial({map:GLENSKY,side:THREE.BackSide,fog:false,depthWrite:false}));m.position.set(15*T,-3,15*T);m.renderOrder=-10;m.frustumCulled=false;lg.add(m);G.glenSky=m}
+// the night sky over the Glen and the mountain ranges ringing it. They ride along with whichever eye is drawing (like a real
+// horizon, you never get closer to them), draw behind everything near, and take no fog: far range hazy and soft, then a mid range, then dark sharp near ridges
+let GLENSKY=null,GLENMT=null;
+function skyRide(m,y){m.frustumCulled=false;m.onBeforeRender=function(r,sc,cam){const e=cam.matrixWorld.elements,w=this.matrixWorld.elements;w[12]=e[12];w[13]=y;w[14]=e[14]}}
+function glenSky(lg){if(!GLENSKY){GLENSKY=texLoader.load(V('sprites/glen_sky3.jpg'));GLENSKY.wrapS=THREE.MirroredRepeatWrapping;GLENSKY.repeat.set(4,1);GLENSKY.encoding=THREE.sRGBEncoding;
+  GLENMT={};for(const k of ['far','mid','near']){const t=texLoader.load(V('sprites/glen_mt_'+k+'.webp'));t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;GLENMT[k]=t}}
+ const m=new THREE.Mesh(new THREE.SphereGeometry(116,48,24,0,TAU,0,PI*.56),new THREE.MeshBasicMaterial({map:GLENSKY,side:THREE.BackSide,fog:false,depthWrite:false}));m.renderOrder=-10;skyRide(m,0);lg.add(m);G.glenSky=m;
+ // each range strip is 4096 px around the circle; its mountains' feet sit 400 px down a 512 px strip, the rest is misty base hiding the gap under the horizon
+ [['far',100,-9],['mid',94,-8],['near',88,-7]].forEach(([k,Rr,o],n)=>{const mpp=TAU*Rr/4096,h=512*mpp;
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(Rr,Rr,h,128,1,true),new THREE.MeshBasicMaterial({map:GLENMT[k],side:THREE.BackSide,transparent:true,depthWrite:false,fog:false}));
+  c.rotation.y=n*2.1;c.renderOrder=o;skyRide(c,h/2-112*mpp-.4);lg.add(c)});
+ // the sky lights the meadow: a cool blue wash from the nebula low in the north, and the bright sky above
+ const sl=new THREE.DirectionalLight(0x6cc6ff,.55);sl.position.set(15*T+40,22,15*T-60);sl.target.position.set(15*T,0,15*T);lg.add(sl,sl.target)}
 const GLENHOLE=2.1;let GLENTEX=null,GLENSTONE=null;
 function glenHole(lg,W,H){const ex=G.exit,R=GLENHOLE;for(const c of lg.children)if(c.material===floorMat)c.visible=false;
  if(ex&&ex.g)for(const c of ex.g.children)if(!c.isLight)c.visible=false;else{c.color.setHex(0x8fb4ff);c.intensity=.6}
@@ -539,7 +549,7 @@ function buildLevel(){statLevel();
  G.exit={x:L.ex.cx*T+T/2,z:L.ex.cy*T+T/2,beam,disc,g:exg};exg.position.set(G.exit.x,0,G.exit.z);lg.add(exg);
  floorMat.color.setHex(L.glen?0x86a467:0xffffff);if(L.glen)glenDress(lg,W,H,g);
  G.lair=!!L.boss;G.lava=!!L.lava;G.lavaM=null;G.lavaCells=null;G.uh=null;G.lavaRise=undefined;G.lcr=null;G.regrow=null;G.ldist=null;G.lavaIM=null;G.lavaIdx=null;G.uniBathMsg=0;UNI.corpse=null;UNI.netE=null;if(L.boss){G.exitLocked=true;exg.visible=false;G.arena={x:L.arena.i*T+T/2,z:L.arena.j*T+T/2,r:L.arena.r*T};if(L.lava)lavaDress(lg,L);else{lairDress(lg,W,H,g);makeFirePit(lg,L);wetRooms(lg,L)}}
- if(HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x8a6e5a);HEMI.intensity=L.lava?.16:L.boss?.045:L.glen?.85:.55;scene.fog.density=L.lava?.05:L.boss?.078:L.glen?.04:.034;scene.fog.color.setHex(L.lava?0x1c0703:L.boss?0x040202:L.glen?0x0e1a1c:0x0b0705);scene.background.setHex(L.lava?0x1c0703:L.boss?0x040202:L.glen?0x0e1a1c:0x0b0705);if(L.glen&&HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x9fb8c8);
+ if(HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x8a6e5a);HEMI.intensity=L.lava?.16:L.boss?.045:L.glen?.85:.55;scene.fog.density=L.lava?.05:L.boss?.078:L.glen?.033:.034;scene.fog.color.setHex(L.lava?0x1c0703:L.boss?0x040202:L.glen?0x0f1c2b:0x0b0705);scene.background.setHex(L.lava?0x1c0703:L.boss?0x040202:L.glen?0x0f1c2b:0x0b0705);if(L.glen&&HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x6fa6dc);if(L.glen)HEMI.intensity=.95;
  const inR=(c,r)=>c[0]>=r.x&&c[0]<r.x+r.w&&c[1]>=r.y&&c[1]<r.y+r.h;
  const nearSp=(i,j)=>!!L.spires&&L.spires.some(s=>Math.abs(s.i-i)<=1&&Math.abs(s.j-j)<=1);
  const cells=[];for(let j=0;j<H;j++)for(let i=0;i<Wd;i++)if(g[j*W+i]===0&&!nearSp(i,j)&&!inR([i,j],L.start)&&!(i===L.ex.cx&&j===L.ex.cy)&&!(L.secret&&inR([i,j],{x:L.secret.x,y:L.secret.y,w:3,h:3})))cells.push([i,j]);
@@ -1559,7 +1569,7 @@ function clientUpdate(dt){const nr=NET.nr;let hp=null;
 function lobbyHosts(peers){return peers.filter(p=>!p.sameTab&&p.presence&&p.presence.host&&typeof p.presence.host.code==='string'&&/^g[a-z0-9]{1,12}$/.test(p.presence.host.code)).map(p=>p.presence.host)
  .filter(h=>!NET.p2p||!h.vis||h.vis==='public'||(h.vis==='wifi'&&LAN.h&&h.lan===LAN.h)).sort((a,b)=>(b.lan===LAN.h)-(a.lan===LAN.h))}
 function renderLobby(){const box=$('#netList');if(!box)return;$('#joinCodeVR').hidden=!navigator.xr;if(!NET.room){box.innerHTML='';return}const hs=NET.hosts;
- $('#netStatus').textContent=hs.length?'Open games. Pick your hero in Player 1 above, then join:':NET.p2p?'No open games right now. Start one with “Enter the dungeon”. Phones, tablets and headsets on the same WiFi will see it here, or friends can type your room code.':'No game running yet. Start one on any device with “Enter the dungeon”. Then open this same page on your other devices (headset, phone, tablet); the game shows up here to join.';
+ $('#netStatus').textContent=hs.length?'Open games. Pick your hero in Player 1 above, then join:':NET.p2p?'No open games right now. Start one with “Enter the Glen”. Phones, tablets and headsets on the same WiFi will see it here, or friends can type your room code.':'No game running yet. Start one on any device with “Enter the Glen”. Then open this same page on your other devices (headset, phone, tablet); the game shows up here to join.';
  box.innerHTML=hs.map(h=>{const here=LAN.h&&h.lan===LAN.h;return`<div class="game"><span>Game on the ${esc(h.dv)} · Level ${h.lv|0} · ${h.n|0}/4 heroes${here?'<i class="tag">On your WiFi</i>':h.vis==='public'?'<i class="tag pub">Public</i>':''}</span>${(h.n|0)>=4?'<em>Full</em>':`<button class="alt" data-join="${esc(h.code)}">Join</button>${navigator.xr?`<button class="alt" data-joinvr="${esc(h.code)}">Join in VR</button>`:''}`}</div>`}).join('')}
 $('#netList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.join||b.dataset.joinvr;if(c&&/^g[a-z0-9]{1,12}$/.test(c))joinGame(c,!!b.dataset.joinvr)});
 // room codes: shown to the host on the pause screen, typed (or opened as a link / QR) by friends
