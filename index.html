@@ -563,7 +563,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261209172106',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261210081912',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1127,7 +1127,7 @@ function readInput(p,dt){
   if(s)for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes,sx=ax.length>=4?ax[2]:ax[0]||0,sy=ax.length>=4?ax[3]:ax[1]||0,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
    if(src.handedness==='left'){o.mx=dz(sx);o.mz=-dz(sy);now.lt=b(0);now.x=b(4);now.y=b(5);now.lg=b(1)}else{if(COMF.turn==='smooth')o.lx=dz(sx)*2.2*dt;else if(Math.abs(sx)>.7){if(!p.snap){o.lx=Math.sign(sx)*(COMF.turn==='snap45'?PI/4:PI/6);p.snap=true}}else p.snap=false;o.fire=b(0);now.g=b(1);now.a=b(4);now.b=b(5)}}
   now.rt=o.fire;if(p.hero==='barbarian'&&p.haxe&&XR.left&&XR.right){XR.left.getWorldPosition(_v);XR.right.getWorldPosition(_v2);surgeVR(p,_v,_v2,dt,o)}else surgeOff(p)
-  o.a1=now.g&&!pr.g;o.a2=now.lt&&!pr.lt;if(handSwap(p)){o.fire=!!now.lt;o.a2=now.rt&&!pr.rt}if(valkDual(p)){o.fire2=!!now.lt;o.dual=true}o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;o.talk=!!now.y;o.hold=!!now.g;p.vrPrev=now;return o}
+  o.a1=now.g&&!pr.g;o.a2=now.lt&&!pr.lt;if(handSwap(p)){o.fire=!!now.lt;o.a2=now.rt&&!pr.rt}if(valkDual(p)){o.fire2=!!now.lt;o.dual=true}o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;o.talk=!!now.y;o.hold=!!now.g;if(CAL.on){calTick(p,now,dt);o.fire=o.fire2=o.a1=o.a2=o.dash=o.pot=o.eat=o.shock=false}p.vrPrev=now;return o}
  if(c==='km'){o.mz=(keys.KeyW?1:0)-(keys.KeyS?1:0);o.mx=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   o.lx=mouse.dx*.0024+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*2.4*dt;o.ly=mouse.dy*.0024+((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0))*1.5*dt;
   o.fire=mouse.l||!!keys.ControlLeft;o.a1=pressed.has('Space')||mouse.rp;o.a2=pressed.has('KeyF')||pressed.has('KeyQ')||mouse.mp;o.pot=pressed.has('KeyR');o.eat=pressed.has('KeyE');o.dash=pressed.has('ShiftLeft')||pressed.has('ShiftRight');o.talk=!!keys.KeyV;o.hold=!!keys.Space||!!mouse.r}
@@ -1476,7 +1476,7 @@ function updatePlayer(p,dt){
 function vrPose(p){if(!(p.i===0&&p.local&&renderer.xr.isPresenting)){if(p.local)p.vrp=null;return}const c=p.cam,q=v=>Math.round(v*100);
  _v.setFromMatrixColumn?_v.set(0,0,-1).applyQuaternion(c.quaternion):_v.set(0,0,-1);const hy=Math.atan2(-_v.x,-_v.z),hp=Math.asin(clamp(_v.y,-1,1));
  const L=XR.left,Rr=XR.right;p.vrp=[q(c.position.x),q(c.position.y),q(c.position.z),L?q(L.position.x):0,L?q(L.position.y):0,L?q(L.position.z):0,Rr?q(Rr.position.x):0,Rr?q(Rr.position.y):0,Rr?q(Rr.position.z):0,q(hy),q(hp),L?1:0,Rr?1:0];p.vrpAt=G.time}
-function syncPlayer(p,vr,dt){vrPose(p);let sy=0;if(vr&&COMF.seat){const hy=p.cam.position.y;if(hy>.3){p._hy=p._hy==null?hy:p._hy+(hy-p._hy)*Math.min(1,(dt||.016)*.2);sy=clamp(1.62-p._hy,0,1.1)}}else p._hy=null;p.flyH=(p.flyH||0)+(((p.flyT>0)?Math.min(2.1,WALLH-p.H.eye-.55):0)-(p.flyH||0))*Math.min(1,(dt||.016)*4);p.dolly.position.set(p.x,sy+swimTick(p,dt)+p.flyH-(p.fallY||0),p.z);p.dolly.rotation.y=p.yaw;
+function syncPlayer(p,vr,dt){vrPose(p);let sy=0;if(vr&&COMF.seat){const hy=p.cam.position.y;if(hy>.3){p._hy=p._hy==null?hy:p._hy+(hy-p._hy)*Math.min(1,(dt||.016)*.2);sy=clamp(1.62-p._hy,0,1.1)}}else p._hy=null;p._sy=sy;p.flyH=(p.flyH||0)+(((p.flyT>0)?Math.min(2.1,WALLH-p.H.eye-.55):0)-(p.flyH||0))*Math.min(1,(dt||.016)*4);p.dolly.position.set(p.x,sy+swimTick(p,dt)+p.flyH-(p.fallY||0),p.z);p.dolly.rotation.y=p.yaw;
  if(!vr&&p.local){p.cam.rotation.x=p.pitch;const sh=p.shake*(SAFE.on?.06:.25);p.cam.position.set(rf(-sh,sh),p.H.eye+Math.sin(p.bob)*.05+rf(-sh,sh),0);const f=p.dash>0?88:75;if(Math.abs(p.cam.fov-f)>.1){p.cam.fov+=(f-p.cam.fov)*Math.min(1,dt*12);p.cam.updateProjectionMatrix()}p.vm.root.rotation.y=p.sway;p.vm.root.position.x=Math.sin(p.bob*.5)*.012}
  if(p.local){p.vm.update(p,G.time);p.vm.root.visible=vr||!FP_OK;if(!vr&&p._vmL!==p.tier){setLayer(p.vm.root,20+p.i);p._vmL=p.tier}}else p.vm.root.visible=false;/* allies' first-person weapons never show in the world */
  const b=p.body;b.root.position.set(p.x,(p.flyH>.02?p.flyH+Math.sin(G.time*4+p.i)*.06:p.swimY>.05?p.swimY+Math.sin(G.time*2.4+p.i)*.05:Math.abs(Math.sin(G.time*8))*.04*p.moving)-(p.fallY||0),p.z);if(p.hero==='valkyrie')wingTick(p,dt||.016);b.model.rotation.y=p.yaw+PI;b.anim(p.moving,G.time,p.anim);if(H3D[p.hero]&&G&&G.lg)h3dTick(p,dt||.016);
@@ -1679,7 +1679,7 @@ function onVRStart(){if(CINE.on&&CINE.stop)CINE.stop();const p=players[0];if(!p)
 function onVREnd(){vrMenuClose();vrArtHide();wizHide();const p=players[0];$('#hud').hidden=false;for(const k of ['hud','map','bossM'])if(XR[k]){if(XR[k].parent)XR[k].parent.remove(XR[k]);XR[k]=null};if(!p)return;p.cam.add(p.vm.root);p.vm.root.position.set(0,0,0);setLayer(p.vm.root,20);players.forEach(q=>setLayer(q.body.root,10+q.i));p.body.root.visible=p.alive;applyQuality();showTouch();if(running())setPause(true)}
 async function enterVR(){if(!navigator.xr){menuMsg('This browser has no VR support. Open the page in your headset’s browser.');return}
  if(voiceOK()&&!VOICE.track&&!VOICE.denied&&!VOICE.vrAsked){VOICE.vrAsked=1;voiceMic();menuMsg('Allow the microphone for voice chat, then press Enter VR again');if(G&&!G.demo)banner('Microphone','Allow it for voice chat, then press Enter VR again',5);return}
- try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});if(!G||G.demo)startGame(true);renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(s);onVRStart();watchXR(s)}
+ try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});if(!G||G.demo)startGame(true);renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(s);onVRStart();if(!COMF.cal)setTimeout(calStart,1500);watchXR(s)}
  catch(err){menuMsg('VR could not start here. Open this page directly in your headset’s browser, then press Enter VR.')}}
 if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('#vrNote').textContent='VR headset detected. Press Enter VR: Player 1 wears the headset.'}).catch(()=>{});
 
@@ -1964,7 +1964,7 @@ renderSlots();applyQuality();G=newState();G.demo=true;buildLevel();
 // ---------- pause menu inside the headset: click the left thumbstick to open it; thumbstick up/down to choose, trigger or A/X to press
 const XRSUP={ok:false};try{if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(v=>{XRSUP.ok=!!v}).catch(()=>{})}catch(e){}
 const VRM={mesh:null,c:null,sel:0,prev:{},nav:0,items:[]};
-function vrMenuItems(){return[['resume','Resume'],['turn','Turning: '+({snap30:'snap 30°',snap45:'snap 45°',smooth:'smooth'}[COMF.turn])],['vig','Comfort vignette: '+(COMF.vig?'on':'off')],['hands','Hands: '+(VRART.on?'my art':'3D models')],['seat','Play position: '+(COMF.seat?'seated':'standing')],['body','See my body: '+(COMF.body?'on':'off')],['wiz','Wizard staff hand: '+(COMF.wizSwap?'right':'left')],['xbl','Elf crossbow hand: '+(COMF.xbLeft?'left':'right')],['mic','Voice: '+(VOICE.open?'open mic':'push to talk')],['music','Music: '+(musicOn?'on':'off')],['help','Controls & how to play'],['quit',VRM.sure?'Press again to quit':'Quit to hero select']]}
+function vrMenuItems(){return[['resume','Resume'],['turn','Turning: '+({snap30:'snap 30°',snap45:'snap 45°',smooth:'smooth'}[COMF.turn])],['vig','Comfort vignette: '+(COMF.vig?'on':'off')],['hands','Hands: '+(VRART.on?'my art':'3D models')],['seat','Play position: '+(COMF.seat?'seated':'standing')],['body','See my body: '+(COMF.body?'on':'off')],['cal','Fit body to me'+(COMF.cal?' (done)':'')],['wiz','Wizard staff hand: '+(COMF.wizSwap?'right':'left')],['xbl','Elf crossbow hand: '+(COMF.xbLeft?'left':'right')],['mic','Voice: '+(VOICE.open?'open mic':'push to talk')],['music','Music: '+(musicOn?'on':'off')],['help','Controls & how to play'],['quit',VRM.sure?'Press again to quit':'Quit to hero select']]}
 function vrMenuDraw(){const c=VRM.c,x=c.getContext('2d');VRM.items=vrMenuItems();x.clearRect(0,0,1024,1300);
  x.fillStyle='rgba(14,9,6,.92)';x.strokeStyle='#ffc35a';x.lineWidth=6;x.beginPath();x.roundRect?x.roundRect(6,6,1012,1288,28):x.rect(6,6,1012,1288);x.fill();x.stroke();
  x.textAlign='center';x.fillStyle='#ffc35a';x.font='bold 64px serif';x.fillText('Paused',512,86);
@@ -1972,8 +1972,28 @@ function vrMenuDraw(){const c=VRM.c,x=c.getContext('2d');VRM.items=vrMenuItems()
   x.fillStyle='#bfae90';x.font='26px sans-serif';x.fillText('Open the game on another device, type the code under “Play together”',512,282)}
  else{x.fillStyle='#bfae90';x.font='28px sans-serif';x.fillText('Not playing online right now',512,170)}
  if(VRM.help){vrHelpDraw(x);VRM.mesh.material.map.needsUpdate=true;return}
- VRM.items.forEach(([k,t],i)=>{const y=300+i*80,on=i===VRM.sel;x.fillStyle=on?'#c8741e':'rgba(255,255,255,.08)';x.fillRect(212,y,600,70);x.strokeStyle=on?'#ffe0a0':'rgba(255,220,160,.35)';x.lineWidth=on?5:2;x.strokeRect(212,y,600,70);x.fillStyle='#fff4dc';x.font='bold 38px sans-serif';x.fillText(t,512,y+47)});
+ VRM.items.forEach(([k,t],i)=>{const y=296+i*70,on=i===VRM.sel;x.fillStyle=on?'#c8741e':'rgba(255,255,255,.08)';x.fillRect(212,y,600,60);x.strokeStyle=on?'#ffe0a0':'rgba(255,220,160,.35)';x.lineWidth=on?5:2;x.strokeRect(212,y,600,60);x.fillStyle='#fff4dc';x.font='bold 36px sans-serif';x.fillText(t,512,y+42)});
  if(VRM.sure){x.fillStyle='#ff9a70';x.font='bold 26px sans-serif';x.fillText(quitWarning(),512,1230)}x.fillStyle='#9d8c70';x.font='24px sans-serif';x.fillText('Thumbstick up/down to choose · trigger or A/X to press · click left stick to resume',512,1266);x.textAlign='left';VRM.mesh.material.map.needsUpdate=true}
+// ---------- fit the body to the player (like Asgard's Wrath): stand tall, arms straight out to the sides, pull both triggers.
+// It measures your eye height and the span between your hands; the hero's body is sized to match and remembered on this device.
+const CAL={on:false,mesh:null,c:null,hold:0,doneT:0};
+function calDraw(lines,col){const c=CAL.c,x=c.getContext('2d');x.clearRect(0,0,1024,512);x.fillStyle='rgba(14,9,6,.9)';x.strokeStyle='#ffc35a';x.lineWidth=6;x.beginPath();x.roundRect?x.roundRect(6,6,1012,500,28):x.rect(6,6,1012,500);x.fill();x.stroke();
+ x.textAlign='center';x.fillStyle='#ffc35a';x.font='bold 60px serif';x.fillText('Fit your body',512,86);x.fillStyle=col||'#fff1d0';x.font='38px sans-serif';lines.forEach((t,i)=>x.fillText(t,512,170+i*62));
+ // a little T-pose figure
+ x.strokeStyle='#ffe0a0';x.lineWidth=7;x.lineCap='round';x.beginPath();x.arc(512,384,15,0,TAU);x.moveTo(512,399);x.lineTo(512,452);x.moveTo(440,414);x.lineTo(584,414);x.moveTo(512,452);x.lineTo(494,494);x.moveTo(512,452);x.lineTo(530,494);x.stroke();CAL.mesh.material.map.needsUpdate=true}
+function calStart(){const p=players[0];if(!p||!renderer.xr.isPresenting)return;if(!CAL.mesh){CAL.c=document.createElement('canvas');CAL.c.width=1024;CAL.c.height=512;
+  CAL.mesh=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(CAL.c),transparent:true,depthTest:false,fog:false}));CAL.mesh.renderOrder=1000;CAL.mesh.frustumCulled=false}
+ p.cam.add(CAL.mesh);CAL.mesh.position.set(0,-.05,-1.1);CAL.mesh.visible=true;CAL.on=true;CAL.hold=0;CAL.doneT=0;
+ calDraw(['Stand up straight and look ahead.','Hold both arms straight out to your sides,','then pull both triggers together.'])}
+function calEnd(){CAL.on=false;if(CAL.mesh){CAL.mesh.visible=false;if(CAL.mesh.parent)CAL.mesh.parent.remove(CAL.mesh)}}
+function calTick(p,now,dt){if(!renderer.xr.isPresenting){calEnd();return}
+ if(CAL.doneT>0){CAL.doneT-=dt;if(CAL.doneT<=0)calEnd();return}
+ if(!(now.rt&&now.lt)){CAL.hold=0;return}CAL.hold+=dt;if(CAL.hold<.35||!XR.left||!XR.right)return;CAL.hold=-9;
+ const L=XR.left.position,Rr=XR.right.position,eye=p.cam.position.y+(p._sy||0),span=Math.hypot(L.x-Rr.x,L.y-Rr.y,L.z-Rr.z),hy=(L.y+Rr.y)/2;
+ // sanity: arms really out to the sides, at about shoulder height
+ if(span<.8||span>2.6||eye<.9||eye>2.3||Math.abs(hy-(eye-.25))>.4){calDraw(['That didn’t look like arms straight out.','Stand tall, arms out level with your shoulders,','and pull both triggers again.'],'#ffb08a');rumble(p,120,.3);return}
+ setComf('cal',{eye:+eye.toFixed(3),span:+span.toFixed(3)});p._eyeRef=null;rumble(p,250,.8);sfx('heal');
+ const ft=m=>{const i=m*39.37;return Math.floor(i/12)+'′'+Math.round(i%12)+'″'};calDraw(['Done! Your body now fits you.','You are about '+ft(eye+.12)+' tall','Redo it any time from the pause menu.'],'#b8ffb0');CAL.doneT=2.5}
 function vrMenuOpen(){const p=players[0];if(!p)return;if(!VRM.mesh){VRM.c=document.createElement('canvas');VRM.c.width=1024;VRM.c.height=1300;
   VRM.mesh=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.396),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(VRM.c),transparent:true,depthTest:false,fog:false}));VRM.mesh.renderOrder=999;VRM.mesh.frustumCulled=false}
  VRM.sel=0;VRM.sure=false;VRM.help=false;const pos=new THREE.Vector3(),dir=new THREE.Vector3();p.cam.getWorldPosition(pos);p.cam.getWorldDirection(dir);dir.y=0;if(dir.lengthSq()<1e-4)dir.set(0,0,-1);dir.normalize?dir.normalize():0;
@@ -1994,7 +2014,7 @@ function vrMenuTick(){const s=renderer.xr.getSession();if(!s)return;const now={}
  const d=sy>.6?1:sy<-.6?-1:0;if(d&&d!==VRM.nav){VRM.sure=false;VRM.sel=(VRM.sel+d+VRM.items.length)%VRM.items.length;vrMenuDraw();try{sfx('pick')}catch(e){}}VRM.nav=d;
  if(VRM.help){if(hit('rt')||hit('a')||hit('x')||hit('lt')||d){VRM.help=false;vrMenuDraw()}return}
  if(hit('rt')||hit('a')||hit('x')||hit('lt')){const k=VRM.items[VRM.sel][0];
-  if(k==='resume'){setPause(false);bgmT=-9999;music()}else if(k==='music'){musicOn=!musicOn;musicLbl();vrMenuDraw()}else if(k==='hands'){setVRArt(!VRART.on);vrMenuDraw()}else if(k==='turn'){setComf('turn',{snap30:'snap45',snap45:'smooth',smooth:'snap30'}[COMF.turn]);vrMenuDraw()}else if(k==='vig'){setComf('vig',!COMF.vig);vrMenuDraw()}else if(k==='seat'){setComf('seat',!COMF.seat);vrMenuDraw()}else if(k==='body'){setComf('body',!COMF.body);vrMenuDraw()}else if(k==='wiz'){setComf('wizSwap',!COMF.wizSwap);vrMenuDraw()}else if(k==='xbl'){setComf('xbLeft',!COMF.xbLeft);vrMenuDraw()}else if(k==='mic'){setOpenMic(!VOICE.open);vrMenuDraw()}else if(k==='help'){VRM.help=true;vrMenuDraw()}
+  if(k==='resume'){setPause(false);bgmT=-9999;music()}else if(k==='music'){musicOn=!musicOn;musicLbl();vrMenuDraw()}else if(k==='hands'){setVRArt(!VRART.on);vrMenuDraw()}else if(k==='turn'){setComf('turn',{snap30:'snap45',snap45:'smooth',smooth:'snap30'}[COMF.turn]);vrMenuDraw()}else if(k==='vig'){setComf('vig',!COMF.vig);vrMenuDraw()}else if(k==='seat'){setComf('seat',!COMF.seat);vrMenuDraw()}else if(k==='body'){setComf('body',!COMF.body);vrMenuDraw()}else if(k==='cal'){setPause(false);bgmT=-9999;music();calStart()}else if(k==='wiz'){setComf('wizSwap',!COMF.wizSwap);vrMenuDraw()}else if(k==='xbl'){setComf('xbLeft',!COMF.xbLeft);vrMenuDraw()}else if(k==='mic'){setOpenMic(!VOICE.open);vrMenuDraw()}else if(k==='help'){VRM.help=true;vrMenuDraw()}
   else if(k==='quit'){if(!VRM.sure){VRM.sure=true;vrMenuDraw()}else{VRM.sure=false;vrMenuClose();try{s.end()}catch(e){}toMenu()}}}}
 
 // ---------- your first-person art inside the headset: the same shots as on the screen, held in front of your view
@@ -2390,17 +2410,37 @@ function valk3dTick(p,R,dt){vswLoad();if(VSW.state===2&&!R.vsw){R.vsw=[];for(con
  if(R.vsw)for(const m of R.vsw){m.visible=p.alive&&!(p.local&&p.i===0&&renderer.xr.isPresenting);m.layers.mask=R.mesh.layers.mask}const fly=p.flyH>.1;R.g.rotation.order='YXZ';R.lean=(R.lean||0)+((fly?.22:0)-(R.lean||0))*Math.min(1,dt*4);R.g.rotation.x=R.lean;
  wingsLoad();if(WING.state!==2)return;if(!R.vw){const sp=R.bones.find(b=>b.name==='Spine2');if(!sp)return;const h=new THREE.Group();h.matrixAutoUpdate=false;h.matrix.fromArray(VWING_M);const l=new THREE.Mesh(WING.l,WING.mat),r=new THREE.Mesh(WING.r,WING.mat);for(const [m,sg] of [[l,-1],[r,1]]){m.frustumCulled=false;m.position.x=sg*.045/.48;m.sg=sg;h.add(m)}sp.add(h);R.vw=h}
  const t=G.time+p.i,beat=fly?.15+.8*(.5+.5*Math.sin(t*12)):.6+Math.sin(t*1.8)*.05,lm=R.mesh.layers.mask;R.vw.visible=p.alive;for(const m of R.vw.children){m.rotation.y=-m.sg*beat;m.layers.mask=lm}R.vw.layers.mask=lm}
-function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-(p.vrpAt||-9)>1||!p.alive||(p.swimY>.05)){R.ik=0;R.g.position.x=R.g.position.z=0;R.g.scale.setScalar(base);return}R.ik=1;const yw=p.yaw,cs=Math.cos(yw),sn=Math.sin(yw),root=p.body.root;
+// angle difference folded into -PI..PI
+const angD=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI};
+// your calibrated arm span: grow or shrink the model's arms (the hands stay their normal size) so its hands land on your controllers
+function h3dArms(R,on){const cal=on&&COMF.cal;if(!cal&&!R.armK)return;const B=n=>R.bones.find(b=>b.name===n);let k=1;
+ if(cal){const la=B('LeftArm'),ra=B('RightArm');if(!la||!ra)return;for(const sd of ['Left','Right']){const up=B(sd+'Arm'),hd=B(sd+'Hand');if(up)up.scale.setScalar(1);if(hd)hd.scale.setScalar(1)}R.g.updateMatrixWorld(true);
+  const up=B('RightArm'),lo=B('RightForeArm'),hd=B('RightHand');if(!up||!lo||!hd)return;up.getWorldPosition(_ik.a);lo.getWorldPosition(_ik.b);hd.getWorldPosition(_ik.c);const L=_ik.a.distanceTo(_ik.b)+_ik.b.distanceTo(_ik.c);
+  la.getWorldPosition(_ik.d1);ra.getWorldPosition(_ik.d2);const sh=_ik.d1.distanceTo(_ik.d2),real=(cal.span-.16-sh)/2;k=clamp(real/(L||1),.8,1.25)}
+ for(const sd of ['Left','Right']){const up=B(sd+'Arm'),hd=B(sd+'Hand');if(up)up.scale.setScalar(k);if(hd)hd.scale.setScalar(1/k)}R.armK=k===1?0:k;R.g.updateMatrixWorld(true)}
+function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-(p.vrpAt||-9)>1||!p.alive||(p.swimY>.05)){R.ik=0;R.g.position.x=R.g.position.z=0;R.g.scale.setScalar(base);h3dArms(R,false);return}R.ik=1;const yw=p.yaw,cs=Math.cos(yw),sn=Math.sin(yw),root=p.body.root;
  // dolly space to world: rotate by the player's turn, then add their position
  const W=(x,y,z,o)=>o.set(root.position.x+(x*cs+z*sn)/100,(y/100)+(p.dolly?p.dolly.position.y:0),root.position.z+(-x*sn+z*cs)/100);
  const head=W(v[0],v[1],v[2],new THREE.Vector3()),hyaw=yw+v[9]/100,hp=v[10]/100;
- // the body stands under the real head and faces where it looks
- // in your own headset the body is sized so its eyes sit at your real eye height, stands a little behind you, and has no head to see inside
- const mine=p.i===0&&p.local&&renderer.xr.isPresenting,back=mine?.16:.08;
- if(mine){const eye=head.y-root.position.y-R.g.position.y;R.g.scale.setScalar(base*clamp(eye/(H.h*.93),.5,1.15))}else R.g.scale.setScalar(base);
- R.g.position.x=head.x-root.position.x+Math.sin(hyaw)*back;R.g.position.z=head.z-root.position.z+Math.cos(hyaw)*back;R.g.rotation.y=hyaw+PI;R.g.updateMatrixWorld(true);
+ const mine=p.i===0&&p.local&&renderer.xr.isPresenting;let byaw=hyaw;
+ if(mine){
+  // size: your calibrated standing eye height, or failing that the tallest you have stood lately (so crouching doesn't shrink you)
+  const eyeNow=v[1]/100+(p._sy||0);p._eyeRef=COMF.cal?COMF.cal.eye:Math.max(eyeNow,(p._eyeRef||eyeNow)-.0002);R.g.scale.setScalar(base*clamp(p._eyeRef/(H.h*.93),.5,1.25));
+  // the chest turns with your head and your hands, not the thumbstick
+  let tgt=hyaw;if(v[11]&&v[12]){const m=W((v[3]+v[6])/2,0,(v[5]+v[8])/2,_ik.t);const hx=m.x-head.x,hz=m.z-head.z;if(Math.hypot(hx,hz)>.12){const d=angD(Math.atan2(-hx,-hz)-hyaw);if(Math.abs(d)<1.3)tgt=hyaw+d*.5}}
+  p._byaw=p._byaw==null||Math.abs(angD(p._byaw-hyaw))>2?tgt:p._byaw+angD(tgt-p._byaw)*.15;const lim=.8,dd=angD(p._byaw-hyaw);if(Math.abs(dd)>lim)p._byaw=hyaw+Math.sign(dd)*lim;byaw=p._byaw;
+  // how fast you are walking around your room (the legs step to keep up)
+  const t=G.time,hl=p._hl;if(hl&&t>hl[2]){const sp=Math.hypot(v[0]-hl[0],v[2]-hl[1])/100/(t-hl[2]);p._hsp=(p._hsp||0)+(Math.min(3,sp)-(p._hsp||0))*.2}p._hl=[v[0],v[2],t]}
+ else{const back=.08;R.g.scale.setScalar(base);R.g.position.x=head.x-root.position.x+Math.sin(hyaw)*back;R.g.position.z=head.z-root.position.z+Math.cos(hyaw)*back}
+ if(mine){R.g.position.x=head.x-root.position.x;R.g.position.z=head.z-root.position.z}
+ R.g.rotation.y=byaw+PI;R.g.updateMatrixWorld(true);
  const hb=R.bones.find(b=>b.name==='Head'),nk=R.bones.find(b=>b.name==='Neck');if(hb){_ik.q.setFromAxisAngle(new THREE.Vector3(Math.cos(hyaw),0,-Math.sin(hyaw)),-hp*.8);if(nk)ikTurn(nk,new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(hyaw),0,-Math.sin(hyaw)),-hp*.3));ikTurn(hb,_ik.q)}
- const out=new THREE.Vector3(Math.cos(hyaw),0,-Math.sin(hyaw)),dn=new THREE.Vector3(0,-1,0);
+ // your own body: lock its eyes to your headset every frame, whatever the animation is doing (running leans no longer push it out ahead of you).
+ // If you crouch lower than it stands, it sinks rather than leaving your eyes inside its chest
+ if(mine&&hb){hb.getWorldPosition(_ik.e);const s=p._eyeRef/1.65,fx=-Math.sin(byaw),fz=-Math.cos(byaw);const ex=_ik.e.x+fx*.09*s,ez=_ik.e.z+fz*.09*s,ey=_ik.e.y+.08*s;
+  R.g.position.x+=head.x-ex-fx*.06;R.g.position.z+=head.z-ez-fz*.06;R.g.position.y+=clamp(head.y-ey,-.7,0);R.g.updateMatrixWorld(true)}
+ h3dArms(R,mine);
+ const out=new THREE.Vector3(Math.cos(byaw),0,-Math.sin(byaw)),dn=new THREE.Vector3(0,-1,0);
  if(v[12])ikArm(R,'Right',W(v[6],v[7],v[8],new THREE.Vector3()),dn.clone().addScaledVector(out,-.6));
  if(v[11])ikArm(R,'Left',W(v[3],v[4],v[5],new THREE.Vector3()),dn.clone().addScaledVector(out,.6));
  // your own body from inside: no head in your eyes
@@ -2411,7 +2451,7 @@ function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
  if(H.state!==2){h3dLoad(p.hero);return}
  if(!b.h3){b.h3=h3dMake(p.hero);b.root.add(b.h3.g);const mk=b.root.layers.mask;b.h3.g.traverse(c=>c.layers.mask=mk)}
  const R=b.h3,D=H.data,C=D.clips,fps=D.m.fps;const myVR=p.i===0&&p.local&&renderer.xr.isPresenting;R.g.visible=!myVR||COMF.body;if(myVR&&COMF.body&&!b.root.visible)b.root.visible=p.alive;if(myVR&&!COMF.body&&b.root.visible)b.root.visible=false;if(b.bb)b.bb.visible=false;b.model.visible=false;R.g.rotation.y=p.yaw+PI;if(p.hero==='valkyrie')valk3dTick(p,R,dt);R.g.position.y=p.alive&&p.swimY>.05&&G.flood&&D.clips.swim?G.flood.h-.55-b.root.position.y:-b.root.position.y*.8;
- const mv=p.moving>.15,alive=p.alive;
+ const mv=p.moving>.15||(myVR&&(p._hsp||0)>.35),alive=p.alive;
  // what just happened: a throw, his power slam, a hit
  if(alive&&!(p.hero==='valkyrie'&&p.flyH>.1)){if(p.anim>R.la+.3){if(p.hero==='wizard'&&p.gat){}else if(H.atk==='throw'){R.throwN++;h3dPlay(R,R.throwN%2?'throwA':'throwB',(R.throwN%2?C.throwA.dur:C.throwB.dur)/.62,mv)}else{const ac=H.atk==='cast'?'cast':p.hero==='elf'&&p.xbow&&C.xshoot?'xshoot':'shoot';R.shootEnd=G.time+.5;if(R.act!==ac)h3dPlay(R,ac,ac==='cast'?1.1:ac==='xshoot'?2.6:1.25,mv)}}
   if(H.spec==='staff'&&p.anim2>R.la2+.3&&C.slash)h3dPlay(R,'slash',1.0,false);
@@ -3060,7 +3100,7 @@ function floodTick(dt){const f=G.flood;if(!f)return;if(f.frz>0){f.frz-=dt;if(f.f
  if(f.h>.3&&Math.random()<dt*3)for(const q of players)if(q.alive&&q.moving>.5)spark(q.x+rf(-.5,.5),f.h+.05,q.z+rf(-.5,.5),0xbfeaff,.4)}
 
 // ---------- VR comfort: turning style and a darkened edge while moving
-const COMF={turn:'snap30',vig:false,seat:false,body:false,wizSwap:false,xbLeft:false};try{const c=JSON.parse(localStorage.getItem('sgvr_comfort')||'{}');if(['snap30','snap45','smooth'].includes(c.turn))COMF.turn=c.turn;COMF.vig=!!c.vig;COMF.seat=!!c.seat;COMF.body=!!c.body;COMF.wizSwap=!!c.wizSwap;COMF.xbLeft=!!c.xbLeft}catch(e){}
+const COMF={turn:'snap30',vig:false,seat:false,body:false,wizSwap:false,xbLeft:false};try{const c=JSON.parse(localStorage.getItem('sgvr_comfort')||'{}');if(['snap30','snap45','smooth'].includes(c.turn))COMF.turn=c.turn;COMF.vig=!!c.vig;COMF.seat=!!c.seat;COMF.body=!!c.body;COMF.wizSwap=!!c.wizSwap;COMF.xbLeft=!!c.xbLeft;if(c.cal&&c.cal.eye>.9&&c.cal.eye<2.3&&c.cal.span>.8&&c.cal.span<2.6)COMF.cal={eye:+c.cal.eye,span:+c.cal.span}}catch(e){}
 function setComf(k,v){COMF[k]=v;try{localStorage.setItem('sgvr_comfort',JSON.stringify(COMF))}catch(e){}const t=$('#comfTurn'),g=$('#comfVig'),st=$('#comfSeat'),bd=$('#comfBody'),ws=$('#comfWiz'),xl=$('#comfXb');if(ws)ws.checked=COMF.wizSwap;if(xl)xl.checked=COMF.xbLeft;if(t)t.value=COMF.turn;if(g)g.checked=COMF.vig;if(st)st.checked=COMF.seat;if(bd)bd.checked=COMF.body}
 $('#comfTurn').value=COMF.turn;$('#comfVig').checked=COMF.vig;$('#comfTurn').addEventListener('change',e=>setComf('turn',e.target.value));$('#comfVig').addEventListener('change',e=>setComf('vig',e.target.checked));$('#comfSeat').checked=COMF.seat;$('#comfSeat').addEventListener('change',e=>setComf('seat',e.target.checked));$('#comfBody').checked=COMF.body;$('#comfBody').addEventListener('change',e=>setComf('body',e.target.checked));$('#comfWiz').checked=COMF.wizSwap;$('#comfWiz').addEventListener('change',e=>setComf('wizSwap',e.target.checked));$('#comfXb').checked=COMF.xbLeft;$('#comfXb').addEventListener('change',e=>setComf('xbLeft',e.target.checked));
 let VIG=null;
