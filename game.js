@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261210151602',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261210152624',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -421,15 +421,15 @@ function glenDress(lg,W,H,g){for(const c of lg.children.slice())if(c.isInstanced
  const n=60,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=15*T+rf(-22,22);pos[k*3+1]=rf(.6,3.5);pos[k*3+2]=15*T+rf(-22,22)}const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(pos,3));
  const ff=new THREE.Points(fg,new THREE.PointsMaterial({size:.22,map:haloTex(),color:0xd8ffb0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ff.frustumCulled=false;lg.add(ff);G.glenFF=ff;
  const moon=new THREE.PointLight(0xa8c8ff,1.2,90,1.6);moon.position.set(15*T,14,15*T);lg.add(moon);glenSky(lg);glenHole(lg,W,H)}
-// the night sky over the Glen and the mountain ranges ringing it. They ride along with whichever eye is drawing (like a real
+// the night sky over the Glen and the mountain ranges ringing it. All of it must stay inside the players' 80 m view distance. They ride along with whichever eye is drawing (like a real
 // horizon, you never get closer to them), draw behind everything near, and take no fog: far range hazy and soft, then a mid range, then dark sharp near ridges
 let GLENSKY=null,GLENMT=null;
 function skyRide(m,y){m.frustumCulled=false;m.onBeforeRender=function(r,sc,cam){const e=cam.matrixWorld.elements,w=this.matrixWorld.elements;w[12]=e[12];w[13]=y;w[14]=e[14]}}
 function glenSky(lg){if(!GLENSKY){GLENSKY=texLoader.load(V('sprites/glen_sky3.jpg'));GLENSKY.wrapS=THREE.MirroredRepeatWrapping;GLENSKY.repeat.set(4,1);GLENSKY.encoding=THREE.sRGBEncoding;
   GLENMT={};for(const k of ['far','mid','near']){const t=texLoader.load(V('sprites/glen_mt_'+k+'.webp'));t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;GLENMT[k]=t}}
- const m=new THREE.Mesh(new THREE.SphereGeometry(116,48,24,0,TAU,0,PI*.56),new THREE.MeshBasicMaterial({map:GLENSKY,side:THREE.BackSide,fog:false,depthWrite:false}));m.renderOrder=-10;skyRide(m,0);lg.add(m);G.glenSky=m;
+ const m=new THREE.Mesh(new THREE.SphereGeometry(77,48,24,0,TAU,0,PI*.56),new THREE.MeshBasicMaterial({map:GLENSKY,side:THREE.BackSide,fog:false,depthWrite:false}));m.renderOrder=-10;skyRide(m,0);lg.add(m);G.glenSky=m;
  // each range strip is 4096 px around the circle; its mountains' feet sit 400 px down a 512 px strip, the rest is misty base hiding the gap under the horizon
- [['far',100,-9],['mid',94,-8],['near',88,-7]].forEach(([k,Rr,o],n)=>{const mpp=TAU*Rr/4096,h=512*mpp;
+ [['far',70,-9],['mid',66,-8],['near',62,-7]].forEach(([k,Rr,o],n)=>{const mpp=TAU*Rr/4096,h=512*mpp;
   const c=new THREE.Mesh(new THREE.CylinderGeometry(Rr,Rr,h,128,1,true),new THREE.MeshBasicMaterial({map:GLENMT[k],side:THREE.BackSide,transparent:true,depthWrite:false,fog:false}));
   c.rotation.y=n*2.1;c.renderOrder=o;skyRide(c,h/2-112*mpp-.4);lg.add(c)});
  // the sky lights the meadow: a cool blue wash from the nebula low in the north, and the bright sky above
