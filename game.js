@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261210152624',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261210153051',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -1321,7 +1321,7 @@ const SAVEK='sgvr_save',SAVEF=['power','tier','score','potions','keys','holy','a
 function bossSave(lv,boss){try{const old=JSON.parse(localStorage.getItem(SAVEK)||'null'),hs={};for(const p of humans()){if(p.puppet)continue;const o={};for(const f of SAVEF)if(p[f]!==undefined)o[f]=p[f];hs[p.hero]=o}
  if(old&&old.lv>lv)return;localStorage.setItem(SAVEK,JSON.stringify({lv,boss,t:Date.now(),heroes:hs}));for(const q of humans())pmsg(q,'Save point! Next time you can continue from Level '+lv)}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEK)||'null');return s&&s.lv>1?s:null}catch(e){return null}}
-function exitReached(){G.transT=1.3;sfx('up');if(G.glen){G.transT=2.3;G.falling=true;for(const p of players)if(p.alive){p.fallV=0;p.fallY=0;p.fallD=Math.random()*.25}banner('Into the darkness…','',2);sfx('whoosh');return}if(G.treasure){for(const p of players)if(p.alive)gainPower(p,50);banner('Treasure claimed!','Your weapons grow stronger',1.6)}else banner('Level '+G.level+' cleared!','',1.4)}
+function exitReached(){G.transT=1.3;sfx('up');if(G.glen){G.transT=1.7;/* the fall bottoms out at ~1.4 s; level 1 starts right after so the landing feels instant */G.falling=true;for(const p of players)if(p.alive){p.fallV=0;p.fallY=0;p.fallD=Math.random()*.25}banner('Into the darkness…','',1.6);sfx('whoosh');return}if(G.treasure){for(const p of players)if(p.alive)gainPower(p,50);banner('Treasure claimed!','Your weapons grow stronger',1.6)}else banner('Level '+G.level+' cleared!','',1.4)}
 function nextLevel(){if(G.lair&&!G.glen&&!G.treasure)bossSave(G.level+1,G.lava?'the Dark Unicorn':'the Troll Spider');if(G.glen){G.glen=false;G.treasure=false;G.level=G.glenTo||1}else if(G.treasure){G.treasure=false;G.level++}else if(G.level%2===0)G.treasure=true;else G.level++;
  for(const p of players){if(!p.alive){p.alive=true;p.hp=Math.max(p.hp,p.max*.5);p.body.root.visible=!(p.i===0&&renderer.xr.isPresenting);p.shield=p.smax||0}p.dash=0}buildLevel();$('#timer').hidden=!G.treasure}
 function timeUp(){G.timer=0;for(const p of players)p.score-=p.tgold;banner("Time's up!",'The treasure fades away',1.6);G.transT=1.6}
