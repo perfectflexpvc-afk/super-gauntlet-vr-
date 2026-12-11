@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261210153051',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261211072236',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function tone(f,d,type,v,f2,at){if(!AC)return;const t=at||AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -354,8 +354,9 @@ function menuLoopTick(){if(!AC)return;const want=musicOn&&BOOTDONE&&!$('#menu').
  if(want&&!MENU.buf&&!MENU.loading){MENU.loading=true;fetch(V('music/menu-loop.wav')).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>{const p=AC.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)})).then(buf=>{MENU.buf=buf}).catch(()=>{MENU.loading=false})}
  if(want&&MENU.buf&&!MENU.src){if(!MENU.g){MENU.g=AC.createGain();MENU.g.gain.value=0;MENU.g.connect(AC.destination)}const s=AC.createBufferSource();s.buffer=MENU.buf;s.loop=true;s.loopStart=3.0;s.loopEnd=MENU.buf.duration;s.connect(MENU.g);s.start();MENU.src=s}
  if(MENU.g){const t=want?.1375:0;MENU.g.gain.value+=(t-MENU.g.gain.value)*(want?.04:.08);if(!want&&MENU.src&&MENU.g.gain.value<.01){try{MENU.src.stop()}catch(e){}MENU.src=null}}}
+const MARKET_SONG='music/light-below.mp3';
 function music(){menuLoopTick();const want=musicOn&&G&&!G.demo&&(CINE.on||(!G.over&&!G.paused&&!!G.lg));if(!want){if(!BGM.paused)BGM.pause();return}
- musicMix();voPreload();const me=players.find(p=>p.local)||players[0],src=CINE.on?GLEN_SONG:me&&inMarket(me)?'music/heavenly-market.mp3':G.glen?GLEN_SONG:G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lava?'music/dark-unicorn.mp3':G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
+ musicMix();voPreload();const me=players.find(p=>p.local)||players[0],mk=me&&inMarket(me),lk=G.level+(G.treasure?'t':'')+(G.glen?'g':'');if(G._mlk!==lk){G.mktCarry=G._mlk!==undefined&&!!G.mktHeard;G.mktHeard=false;G._mlk=lk}if(mk)G.mktHeard=true;/* the market song starts soft when you arrive, keeps playing through the portal and carries the whole next level (bosses keep their own music) */const src=CINE.on?GLEN_SONG:mk||(G.mktCarry&&!G.lair&&!G.lava&&!G.glen)?MARKET_SONG:G.glen?GLEN_SONG:G.pools&&G.pools.length?ANGEL_SONG:G.flood?'music/flooded-dungeon.mp3':G.treasure?TREASURE_SONG:G.lava?'music/dark-unicorn.mp3':G.lair?'music/troll-spider-boss.mp3':G.level>15?'music/dig-down.mp3':ROT[(G.level-1)%ROT.length];if(src!==bgmSrc){bgmSrc=src;BGM.src=V(src);bgmT=-9999;BGM._start=src===TREASURE_SONG?30:0}
  if(BGM._start&&BGM.readyState>=1){try{BGM.currentTime=BGM._start}catch(e){}BGM._start=0}
  if(BGM.paused&&performance.now()-bgmT>1500){bgmT=performance.now();try{const r=BGM.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 function unlockMusic(){try{bgmSrc=SONGS[0];BGM.src=V(SONGS[0]);const r=BGM.play();if(r&&r.then)r.then(()=>{if(!G||G.demo)BGM.pause()}).catch(()=>{})}catch(e){}}
@@ -1680,7 +1681,7 @@ function startGame(vr){let act=slots.filter(s=>s.ctrl!=='off').map(s=>({hero:s.h
  if(vr||!G.glen)go();else playIntro(humans().map(p=>p.hero),players.length>1,go)}
 // ---------- the story movies: each hero's two scenes, then the meeting at the pit (party) or the angel alone (solo); any key, click or tap skips
 const MOV={valkyrie:['01','05'],barbarian:['02','06'],elf:['03','07'],wizard:['04','08']},CINE={on:false};
-function playIntro(heroes,party,done){/* the movies only play when the hero line-up changed since they were last watched */{const key=[...new Set(heroes)].sort().join(',');let last=null;try{last=localStorage.getItem('hd_intro')}catch(e){}if(last===key){done();return}try{localStorage.setItem('hd_intro',key)}catch(e){}}const list=[];for(const h of [...new Set(heroes)])if(MOV[h])list.push(...MOV[h]);list.push(party?'09_1':'09_2');
+function playIntro(heroes,party,done){const list=[];for(const h of [...new Set(heroes)])if(MOV[h])list.push(...MOV[h]);list.push(party?'09_1':'09_2');
  // two video players take turns: the next clip loads hidden while this one plays, and a clip only shows once it is really playing (no white play-button screen)
  const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  let el=$('#cine');if(!el){el=document.createElement('div');el.id='cine';el.innerHTML='<video playsinline preload="auto" disablepictureinpicture></video><video playsinline preload="auto" disablepictureinpicture></video><button class="tb cskip">Skip ▶▶</button>';document.body.appendChild(el)}
