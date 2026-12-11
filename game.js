@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261211100131',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261211101258',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -422,7 +422,7 @@ function glenDress(lg,W,H,g){for(const c of lg.children.slice())if(c.isInstanced
  // drifting fireflies
  const n=60,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=15*T+rf(-22,22);pos[k*3+1]=rf(.6,3.5);pos[k*3+2]=15*T+rf(-22,22)}const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(pos,3));
  const ff=new THREE.Points(fg,new THREE.PointsMaterial({size:.22,map:haloTex(),color:0xd8ffb0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ff.frustumCulled=false;lg.add(ff);G.glenFF=ff;
- const moon=new THREE.PointLight(0xa8c8ff,1.2,90,1.6);moon.position.set(15*T,14,15*T);lg.add(moon);glenSky(lg);glenHole(lg,W,H)}
+ const moon=new THREE.PointLight(0xa8c8ff,.5,90,1.6);moon.position.set(15*T,14,15*T);lg.add(moon);glenSky(lg);glenHole(lg,W,H)}
 // the night sky over the Glen and the mountain ranges ringing it. All of it must stay inside the players' 80 m view distance. They ride along with whichever eye is drawing (like a real
 // horizon, you never get closer to them), draw behind everything near, and take no fog: far range hazy and soft, then a mid range, then dark sharp near ridges
 let GLENSKY=null,GLENMT=null;
@@ -435,27 +435,57 @@ function glenSky(lg){if(!GLENSKY){GLENSKY=texLoader.load(V('sprites/glen_sky3.jp
   const c=new THREE.Mesh(new THREE.CylinderGeometry(Rr,Rr,h,128,1,true),new THREE.MeshBasicMaterial({map:GLENMT[k],side:THREE.BackSide,transparent:true,depthWrite:false,fog:false}));
   c.rotation.y=n*2.1;c.renderOrder=o;skyRide(c,h/2-112*mpp-.4);lg.add(c)});
  // the sky lights the meadow: a cool blue wash from the nebula low in the north, and the bright sky above
- const sl=new THREE.DirectionalLight(0x6cc6ff,.55);sl.position.set(15*T+40,22,15*T-60);sl.target.position.set(15*T,0,15*T);lg.add(sl,sl.target)}
+ const sl=new THREE.DirectionalLight(0x6cc6ff,.2);sl.position.set(15*T+40,22,15*T-60);sl.target.position.set(15*T,0,15*T);lg.add(sl,sl.target)}
 const GLENHOLE=2.1;let GLENTEX=null,GLENSTONE=null;
 function glenHole(lg,W,H){const ex=G.exit,R=GLENHOLE;for(const c of lg.children)if(c.material===floorMat)c.visible=false;
- if(ex&&ex.g)for(const c of ex.g.children)if(!c.isLight)c.visible=false;else{c.color.setHex(0x8fb4ff);c.intensity=.6}
+ if(ex&&ex.g)for(const c of ex.g.children)if(!c.isLight)c.visible=false;else c.intensity=0;
  if(!GLENTEX){GLENTEX=texLoader.load(V('sprites/glen_ground.jpg'));GLENTEX.wrapS=GLENTEX.wrapT=THREE.RepeatWrapping;GLENTEX.repeat.set(1/7,1/7);GLENTEX.encoding=THREE.sRGBEncoding}
  // the meadow floor, with a round hole cut out where the pit is
  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(W*T,0);sh.lineTo(W*T,-H*T);sh.lineTo(0,-H*T);sh.lineTo(0,0);const ho=new THREE.Path();ho.absarc(ex.x,-ex.z,R,0,TAU,true);sh.holes.push(ho);
- const gm=new THREE.Mesh(new THREE.ShapeGeometry(sh,40),new THREE.MeshStandardMaterial({map:GLENTEX,color:0xb8c8a8,roughness:1,metalness:0}));gm.rotation.x=-PI/2;gm.position.y=.002;gm.receiveShadow=true;lg.add(gm);
+ const gm=new THREE.Mesh(new THREE.ShapeGeometry(sh,40),new THREE.MeshStandardMaterial({map:GLENTEX,color:0x9aa890,roughness:1,metalness:0}));gm.rotation.x=-PI/2;gm.position.y=.002;gm.receiveShadow=true;lg.add(gm);
  // stacked-stone walls going down into the dark
  if(!GLENSTONE){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle='#14110f';x.fillRect(0,0,256,256);
   for(let row=0;row<8;row++){let px=(row%2)*16;while(px<256){const w=rf(26,46),v=60+Math.random()*45|0;x.fillStyle=`rgb(${v},${v-4},${v-10})`;x.beginPath();x.roundRect?x.roundRect(px+2,row*32+2,w-4,28,6):x.rect(px+2,row*32+2,w-4,28);x.fill();if(Math.random()<.3){x.fillStyle='rgba(60,95,40,.55)';x.fillRect(px+2,row*32+2,w-4,6)}px+=w}}
   GLENSTONE=new THREE.CanvasTexture(c);GLENSTONE.wrapS=GLENSTONE.wrapT=THREE.RepeatWrapping;GLENSTONE.repeat.set(5,3)}
  const g=new THREE.Group();g.position.set(ex.x,0,ex.z);
- const wall=new THREE.Mesh(Cy(R,R*.92,12,36,true),new THREE.MeshStandardMaterial({map:GLENSTONE,color:0xffffff,roughness:1,side:THREE.BackSide}));wall.position.y=-6;g.add(wall);
+ const wall=new THREE.Mesh(Cy(R,R*.92,12,36,true),new THREE.MeshStandardMaterial({map:GLENSTONE,color:0x9a9a9a,roughness:1,side:THREE.BackSide}));wall.position.y=-6;g.add(wall);
  const bot=new THREE.Mesh(new THREE.CircleGeometry(R*.95,32),new THREE.MeshBasicMaterial({color:0x000000}));bot.rotation.x=-PI/2;bot.position.y=-11.9;g.add(bot);
  // inside darkness so it looks bottomless
- for(let k=1;k<6;k++){const m=new THREE.Mesh(new THREE.RingGeometry(0,R*1.02,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;m.position.y=-k*1.9;g.add(m)}
+ for(let k=1;k<7;k++){const m=new THREE.Mesh(new THREE.RingGeometry(0,R*1.02,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:k===1?.28:.42,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;m.position.y=-k*1.9;g.add(m)}
  // rim of mossy rocks
  const rockM=new THREE.MeshStandardMaterial({color:0x6a6a62,roughness:1,flatShading:true}),mossM=new THREE.MeshStandardMaterial({color:0x3f5a2c,roughness:1,flatShading:true});
  for(let k=0;k<26;k++){const a=k/26*TAU+rf(-.06,.06),r=R+rf(.15,.45),sz=rf(.32,.62),m=new THREE.Mesh(new THREE.DodecahedronGeometry(sz,0),k%4?rockM:mossM);m.position.set(Math.cos(a)*r,sz*.35,Math.sin(a)*r);m.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);m.scale.y=rf(.5,.8);m.castShadow=true;g.add(m)}
- lg.add(g);G.glenPit=g}
+ lg.add(g);G.glenPit=g;angelBuild(lg)}
+// ---------- the angel at the pit. Heaven's light pours down on her; she is what draws the heroes there, and she gives each one their power before they drop.
+// She is a picture that turns to face whoever looks at her and shows the right side of her (8 views; the big front picture when you're in front).
+let ANGT=null;
+function angelBuild(lg){const ex=G.exit;if(!ANGT){ANGT={views:texLoader.load(V('sprites/angel_views.webp')),front:texLoader.load(V('sprites/angel_front.webp'))};for(const k in ANGT){ANGT[k].encoding=THREE.sRGBEncoding}ANGT.views.repeat.set(1/8,1)}
+ const x=ex.x-3.9,z=ex.z+.7,yaw=0,Hh=2.85;G.blessAll=true;
+ const geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);const mat=new THREE.MeshBasicMaterial({map:ANGT.front,transparent:true,alphaTest:.04,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false});
+ const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=3;m.position.set(x,.02,z);
+ const Q=new THREE.Quaternion(),Pv=new THREE.Vector3(),Sv=new THREE.Vector3(),Ax=new THREE.Vector3(0,1,0);
+ m.onBeforeRender=function(r,sc,cam){const e=cam.matrixWorld.elements,dx=e[12]-x,dz=e[14]-z,look=Math.atan2(dx,dz),d=angD(look-yaw),k=((Math.round(-d/(PI/4))%8)+8)%8,bob=Math.sin(G.time*1.3)*.06;
+  if(k===0){mat.map=ANGT.front;Sv.set(Hh*.5,Hh,1)}else{mat.map=ANGT.views;ANGT.views.offset.x=k/8;Sv.set(Hh*.75,Hh,1)}
+  Q.setFromAxisAngle(Ax,look);Pv.set(x,.02+bob,z);this.matrixWorld.compose(Pv,Q,Sv);this.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse,this.matrixWorld);this.normalMatrix.getNormalMatrix(this.modelViewMatrix)};
+ lg.add(m);
+ // heaven's light: a soft shaft from the sky, a spotlight on her and the grass around her
+ const shaft=new THREE.Mesh(Cy(3.2,1.25,46,28,true),ADD({color:0xfff0c8,opacity:.13,side:THREE.DoubleSide}));shaft.position.set(x,23,z);shaft.material.fog=false;lg.add(shaft);
+ const shaft2=new THREE.Mesh(Cy(1.4,.7,46,20,true),ADD({color:0xfffaf0,opacity:.12,side:THREE.DoubleSide}));shaft2.position.set(x,23,z);shaft2.material.fog=false;lg.add(shaft2);
+ const sp=new THREE.SpotLight(0xfff0d0,4.2,40,.5,.75,1.1);sp.position.set(x,24,z);sp.target.position.set(x,0,z);lg.add(sp,sp.target);
+ const fill=new THREE.PointLight(0xffe8c0,1.6,12,1.5);fill.position.set(x,2.2,z+.9);lg.add(fill);
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(2.6,40),ADD({color:0xfff2c8,opacity:.22}));pool.rotation.x=-PI/2;pool.position.set(x,.03,z);lg.add(pool);
+ G.angel={x,z,m,shaft,shaft2,pool,fill}}
+function angelTick(dt){const A=G.angel;if(!A)return;const t=G.time;A.shaft.material.opacity=.11+Math.sin(t*1.1)*.03;A.shaft2.material.opacity=.1+Math.sin(t*1.7+1)*.03;A.pool.material.opacity=.18+Math.sin(t*1.3)*.05;A.fill.intensity=1.2+Math.sin(t*2.1)*.15;
+ // her glow and the motes drifting down the light
+ GL.halo.add(A.x,1.9,A.z,.55,.5,.36);GL.halo.add(A.x,2.7,A.z,.35,.32,.22);
+ if(Math.random()<dt*14&&G.parts.length<1300)G.parts.push({x:A.x+rf(-1.3,1.3),y:rf(3,8),z:A.z+rf(-1.3,1.3),vx:0,vy:rf(-1.2,-.5),vz:0,life:rf(1.5,3),c:Math.random()<.5?0xfff2c8:0xffffff,g:true,ng:true});
+ if(G.blessAll){G.blessAll=false;for(const q of players)if(!q.ai)q.blessed=false}
+ for(const p of players){if(p.blessed!==false||!p.alive)continue;if(!(G.net!=='client'||p.local))continue;if(Math.hypot(p.x-A.x,p.z-A.z)<4.6)bless(p)}}
+// she gives each hero their power: Valkyrie's Blade Fan, Barbarian's Axe Slam, Elf's Glimmer, Wizard's Heal
+function bless(p){p.blessed=true;const A=G.angel;if(A){for(let k=0;k<26;k++){const f=k/26;G.parts.push({x:A.x+(p.x-A.x)*f,y:2.2+(1.3-2.2)*f+Math.sin(f*PI)*.6,z:A.z+(p.z-A.z)*f,vx:rf(-.3,.3),vy:rf(.2,.8),vz:rf(-.3,.3),life:rf(.6,1.2),c:0xfff2c8,g:true,ng:true})}}
+ burst(p.x,1.3,p.z,0xfff2c8,40,3);ring(p.x,p.z,1.6,0xffe8a0);sfx('up');sfx('heal');rumble(p,300,.6);
+ const btn=p.ctrl==='touch'?'the '+p.H.a1+' button':p.ctrl&&p.ctrl.startsWith('gp')?'✕':p.i===0&&renderer.xr.isPresenting?'the grip':p.ctrl==='k2'?'M':'Space or right-click';
+ pmsg(p,'The angel gives you '+p.H.a1+'! Use it with '+btn);if(p.local&&humans()[0]===p){banner('The angel’s gift: '+p.H.a1,'Use it with '+btn,3.2);try{showTouch()}catch(e){}}}
 function genLevel(lv,tr,opt){
  if(!tr&&!opt){const nf=floorsOf(lv);if(nf>1)return genSpires(lv,nf)}
  const W=tr?26:opt&&opt.size?opt.size:Math.min(30+lv*3,64),H=W,g=new Uint8Array(W*H).fill(1),rooms=[];let tries=0;const want=tr?6:Math.min(7+Math.floor(lv*1.5),24);
@@ -551,7 +581,7 @@ function buildLevel(){statLevel();
  G.exit={x:L.ex.cx*T+T/2,z:L.ex.cy*T+T/2,beam,disc,g:exg};exg.position.set(G.exit.x,0,G.exit.z);lg.add(exg);
  floorMat.color.setHex(L.glen?0x86a467:0xffffff);if(L.glen)glenDress(lg,W,H,g);
  G.lair=!!L.boss;G.lava=!!L.lava;G.lavaM=null;G.lavaCells=null;G.uh=null;G.lavaRise=undefined;G.lcr=null;G.regrow=null;G.ldist=null;G.lavaIM=null;G.lavaIdx=null;G.uniBathMsg=0;UNI.corpse=null;UNI.netE=null;if(L.boss){G.exitLocked=true;exg.visible=false;G.arena={x:L.arena.i*T+T/2,z:L.arena.j*T+T/2,r:L.arena.r*T};if(L.lava)lavaDress(lg,L);else{lairDress(lg,W,H,g);makeFirePit(lg,L);wetRooms(lg,L)}}
- if(HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x8a6e5a);HEMI.intensity=L.lava?.16:L.boss?.045:L.glen?.85:.55;scene.fog.density=L.lava?.05:L.boss?.078:L.glen?.033:.034;scene.fog.color.setHex(L.lava?0x1c0703:L.boss?0x040202:L.glen?0x0f1c2b:0x0b0705);scene.background.setHex(L.lava?0x1c0703:L.boss?0x040202:L.glen?0x0f1c2b:0x0b0705);if(L.glen&&HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x6fa6dc);if(L.glen)HEMI.intensity=.95;
+ if(HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x8a6e5a);HEMI.intensity=L.lava?.16:L.boss?.045:L.glen?.85:.55;scene.fog.density=L.lava?.05:L.boss?.078:L.glen?.033:.034;scene.fog.color.setHex(L.lava?0x1c0703:L.boss?0x040202:L.glen?0x0f1c2b:0x0b0705);scene.background.setHex(L.lava?0x1c0703:L.boss?0x040202:L.glen?0x0f1c2b:0x0b0705);if(L.glen&&HEMI.color&&HEMI.color.setHex)HEMI.color.setHex(0x6fa6dc);if(L.glen)HEMI.intensity=.42;
  const inR=(c,r)=>c[0]>=r.x&&c[0]<r.x+r.w&&c[1]>=r.y&&c[1]<r.y+r.h;
  const nearSp=(i,j)=>!!L.spires&&L.spires.some(s=>Math.abs(s.i-i)<=1&&Math.abs(s.j-j)<=1);
  const cells=[];for(let j=0;j<H;j++)for(let i=0;i<Wd;i++)if(g[j*W+i]===0&&!nearSp(i,j)&&!inR([i,j],L.start)&&!(i===L.ex.cx&&j===L.ex.cy)&&!(L.secret&&inR([i,j],{x:L.secret.x,y:L.secret.y,w:3,h:3})))cells.push([i,j]);
@@ -1105,7 +1135,7 @@ function doDash(p){if(!p.alive)return;if(p.hero==='valkyrie'&&p.wings&&!(p.flyT>
  if(p.hero==='wizard'){const D=.22*28*DASHK.wizard,r=p.H.rad;let d=0;while(d+.2<=D&&!blockedAt(p.x+dx*(d+.2),p.z+dz*(d+.2),r))d+=.2;
   if(d<.6){pmsg(p,'No room to blink');return}burst(p.x,1.2,p.z,0xb39cff,28,4);ring(p.x,p.z,1.4,0xb39cff);p.x+=dx*d;p.z+=dz*d;burst(p.x,1.2,p.z,0xd0c0ff,28,4);ring(p.x,p.z,1.4,0xd0c0ff);sfx('magic');p.cdD=2.4;rumble(p,60,.3);return}
  p.dx=dx;p.dz=dz;p.dash=.22;p.dashSp=28*DASHK[p.hero];sfx('dash');p.cdD=p.hero==='elf'?1.8:2.4;rumble(p,60,.3)}
-function ability1(p){if(p.cd1>0)return;const H=p.H;
+function ability1(p){if(p.cd1>0)return;if(p.blessed===false){if(!(G.time-(p._blMsg||-9)<3)){p._blMsg=G.time;pmsg(p,'Go to the angel by the pit. She will give you your power')}return}const H=p.H;
  if(p.hero==='barbarian'){const R=6+p.tier*1.3;for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-p.x,e.z-p.z)<R){if(EDEF[e.type].boss){HEADOK=true;hurtEnemy(e,e.max*(.015+p.tier*.005),p,undefined,undefined,0,true);HEADOK=false}else killEnemy(e,p)}for(const g of G.gens.slice())if(Math.hypot(g.x-p.x,g.z-p.z)<R)hurtGen(g,6+p.tier*4,p);for(const c of G.chests.slice())if(Math.hypot(c.x-p.x,c.z-p.z)<R)openChest(c,p);breakAround(p.x,p.z,R*.6,99,p);ring(p.x,p.z,R,0xffb060);burst(p.x,.3,p.z,0xa08060,40,9);p.shake=.5;p.anim2=1;sfx('slam');rumble(p,350,1)}
  else if(p.hero==='elf'){if(p.xbow){shoot(p,'arrow',0,{speed:40,dmg:1,pierce:0,life:1.1,r:.45,knock:0,scale:1.2,tint:0x40c8ff,glow:0x90e8ff,glim:1});p.anim=1;sfx('potion');pmsg(p,'Glimmer bolt! Your copy appears where it lands')}else glimmer(p);
   if(elfTwo(p)&&!(p.glim2>0)){p.glim2=10;pmsg(p,'One more Glimmer before your power runs out');return}p.glim2=0}
@@ -1319,7 +1349,7 @@ function updateParts(dt){seekTick(dt);for(const q of G.parts){q.life-=dt;if(!q.n
  for(const f of G.fx){f.t+=dt;const k=f.t/f.dur;f.m.scale.setScalar(.5+k*f.r);f.m.material.opacity=Math.max(0,.9*(1-k))}G.fx=G.fx.filter(f=>{if(f.t>=f.dur){scene.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();return false}return true});
  const hs=humans().filter(p=>p.alive),ref=hs.length?hs:[G.start];for(const r of ref){if(!r)continue;while(G.embers.length<ref.length*45)G.embers.push({x:r.x+rf(-9,9),y:rf(0,WALLH),z:r.z+rf(-9,9),vy:rf(.1,.5),ph:Math.random()*9,c:Math.random()<.5?[1,.45,.12]:[.5,.42,.35]})}
  for(const m of G.embers){m.y+=m.vy*dt;m.x+=Math.sin(G.time+m.ph)*dt*.3;if(m.y>WALLH){m.y=0;const r=ref[rnd(ref.length)];if(r){m.x=r.x+rf(-9,9);m.z=r.z+rf(-9,9)}}}
- if(G.exit&&!G.exitLocked&&Math.random()<dt*25)G.parts.push({x:G.exit.x+rf(-1.4,1.4),y:.3,z:G.exit.z+rf(-1.4,1.4),vx:0,vy:rf(1,3),vz:0,life:rf(.8,1.6),c:0x60ff90,g:true,ng:true})}
+ if(G.angel)angelTick(dt);if(G.exit&&!G.exitLocked&&!G.glen&&Math.random()<dt*25)G.parts.push({x:G.exit.x+rf(-1.4,1.4),y:.3,z:G.exit.z+rf(-1.4,1.4),vx:0,vy:rf(1,3),vz:0,life:rf(.8,1.6),c:0x60ff90,g:true,ng:true})}
 function animItems(dt){for(const it of G.items){if(it.gone)continue;it.mesh.rotation.y=G.time*1.3+it.ph;it.mesh.position.y=.15+Math.sin(G.time*2.5+it.ph)*.12}
  for(const g of G.gens)g.mesh.scale.setScalar(.55+.45*clamp(g.hp/g.max,0,1));
  if(G.exit){G.exit.beam.material.opacity=.12+Math.sin(G.time*3)*.05;G.exit.disc.rotation.z=G.time*1.6}
@@ -1330,7 +1360,7 @@ const SAVEK='sgvr_save',SAVEF=['power','tier','score','potions','keys','holy','a
 function bossSave(lv,boss){try{const old=JSON.parse(localStorage.getItem(SAVEK)||'null'),hs={};for(const p of humans()){if(p.puppet)continue;const o={};for(const f of SAVEF)if(p[f]!==undefined)o[f]=p[f];hs[p.hero]=o}
  if(old&&old.lv>lv)return;localStorage.setItem(SAVEK,JSON.stringify({lv,boss,t:Date.now(),heroes:hs}));for(const q of humans())pmsg(q,'Save point! Next time you can continue from Level '+lv)}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEK)||'null');return s&&s.lv>1?s:null}catch(e){return null}}
-function exitReached(){G.transT=1.3;sfx('up');if(G.glen){G.transT=1.7;/* the fall bottoms out at ~1.4 s; level 1 starts right after so the landing feels instant */G.falling=true;for(const p of players)if(p.alive){p.fallV=0;p.fallY=0;p.fallD=Math.random()*.25}banner('Into the darkness…','',1.6);sfx('whoosh');return}if(G.treasure){for(const p of players)if(p.alive)gainPower(p,50);banner('Treasure claimed!','Your weapons grow stronger',1.6)}else banner('Level '+G.level+' cleared!','',1.4)}
+function exitReached(){G.transT=1.3;sfx('up');if(G.glen){for(const p of players)if(p.blessed===false)bless(p);G.transT=1.7;/* the fall bottoms out at ~1.4 s; level 1 starts right after so the landing feels instant */G.falling=true;for(const p of players)if(p.alive){p.fallV=0;p.fallY=0;p.fallD=Math.random()*.25}banner('Into the darkness…','',1.6);sfx('whoosh');return}if(G.treasure){for(const p of players)if(p.alive)gainPower(p,50);banner('Treasure claimed!','Your weapons grow stronger',1.6)}else banner('Level '+G.level+' cleared!','',1.4)}
 function nextLevel(){if(G.lair&&!G.glen&&!G.treasure)bossSave(G.level+1,G.lava?'the Dark Unicorn':'the Troll Spider');if(G.glen){G.glen=false;G.treasure=false;G.level=G.glenTo||1}else if(G.treasure){G.treasure=false;G.level++}else if(G.level%2===0)G.treasure=true;else G.level++;
  for(const p of players){if(!p.alive){p.alive=true;p.hp=Math.max(p.hp,p.max*.5);p.body.root.visible=!(p.i===0&&renderer.xr.isPresenting);p.shield=p.smax||0}p.dash=0}buildLevel();$('#timer').hidden=!G.treasure}
 function timeUp(){G.timer=0;for(const p of players)p.score-=p.tgold;banner("Time's up!",'The treasure fades away',1.6);G.transT=1.6}
@@ -1383,7 +1413,7 @@ function flushAll(){for(const k in POOLS)POOLS[k].n=0;for(const k in GL)GL[k].n=
  for(const g of G.gens)GL.halo.add(g.x,.9,g.z,g.c[0]*.5,g.c[1]*.5,g.c[2]*.5);
  for(const c of G.chests)GL.halo.add(c.x,.7,c.z,.35,.25,.08);
  for(const p of players)if(p.ai&&p.alive){const c=RGB(parseInt(p.H.css.slice(1),16));GL.orb.add(p.x,2.55,p.z,c[0]*.5,c[1]*.5,c[2]*.5)}
- if(G.exit&&!G.exitLocked){GL.halo.add(G.exit.x,.8,G.exit.z,.25,.9,.45);GL.halo.add(G.exit.x,2.4,G.exit.z,.12,.45,.22)}
+ if(G.exit&&!G.exitLocked){if(!G.glen){GL.halo.add(G.exit.x,.8,G.exit.z,.25,.9,.45);GL.halo.add(G.exit.x,2.4,G.exit.z,.12,.45,.22)}}
  for(const k in POOLS){const P=POOLS[k];P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true;if(P.m.instanceColor)P.m.instanceColor.needsUpdate=true}
  if(EELTOP)for(const P of EELTOP){P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true}for(const k in SKTOP){const P=SKTOP[k];P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true}
  for(const k in MPOOL){const P=MPOOL[k];P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true;P.yaw.needsUpdate=true;P.tint.needsUpdate=true}
@@ -1655,7 +1685,7 @@ addEventListener('touchstart',()=>autoCtrl('touch'),{passive:true});
 addEventListener('keydown',e=>{if(!e.repeat&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)))autoCtrl('km')});
 addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')autoCtrl('km')});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(Math.abs(e.movementX)+Math.abs(e.movementY)>6||document.pointerLockElement))autoCtrl('km')});
-function showTouch(){const p=humans()[0];const on=!!(p&&p.ctrl==='touch'&&running()&&!(G&&G.paused)&&!renderer.xr.isPresenting);$('#touch').hidden=!on;document.body.classList.toggle('touching',on);if(on){$('#tBtns [data-b=talk]').hidden=!voiceOK();{const b2=$('#tBtns [data-b=a2]');const l2=p.hero==='wizard'?(p.gat?'Seeker':'Staff'):p.hero==='barbarian'&&p.haxe?'Whirlwind':p.hero==='elf'&&p.xbow?'Bash':'';b2.hidden=!l2;if(l2)b2.textContent=l2}$('#tBtns [data-b=a1]').textContent=p.H.a1;$('#tBtns [data-b=dash]').textContent=p.hero==='wizard'?'Blink':'Dash'}}
+function showTouch(){const p=humans()[0];const on=!!(p&&p.ctrl==='touch'&&running()&&!(G&&G.paused)&&!renderer.xr.isPresenting);$('#touch').hidden=!on;document.body.classList.toggle('touching',on);if(on){$('#tBtns [data-b=talk]').hidden=!voiceOK();{const b2=$('#tBtns [data-b=a2]');const l2=p.hero==='wizard'?(p.gat?'Seeker':'Staff'):p.hero==='barbarian'&&p.haxe?'Whirlwind':p.hero==='elf'&&p.xbow?'Bash':'';b2.hidden=!l2;if(l2)b2.textContent=l2}$('#tBtns [data-b=a1]').textContent=p.H.a1;$('#tBtns [data-b=a1]').hidden=p.blessed===false;$('#tBtns [data-b=dash]').textContent=p.hero==='wizard'?'Blink':'Dash'}}
 
 // ---------- menu
 const CTRL=[['off','Not playing'],['km','Mouse + keyboard (WASD)'],['k2','Keyboard 2 (IJKL)'],['touch','Touch screen (phone / tablet)'],['gp0','Controller 1 (PS4 / Xbox)'],['gp1','Controller 2'],['gp2','Controller 3'],['gp3','Controller 4'],['ai','Computer ally']];
