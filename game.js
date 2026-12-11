@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261211153436',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261211153524',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -1131,13 +1131,15 @@ function aim(p){const a=aim0(p);a.dy=p.aim3d?(a.dy!==undefined?a.dy:Math.sin(cla
  if(p.hero==='elf'&&a.dy<0){let g=Math.asin(clamp(a.dy,-1,0));g=g>-.5?0:g+.5;a.dy=Math.sin(g)}
  return a}
 const _cv3=new THREE.Vector3(),_cd3=new THREE.Vector3(),_mz3=new THREE.Vector3();
-function aim0(p){if(p.net){const y=p.aimYaw!==undefined?p.aimYaw:p.yaw;let dx=-Math.sin(y),dz=-Math.cos(y);if(p.assist){const a=assistDir(p,dx,dz);if(a){dx=a[0];dz=a[1]}}const w=p.hero==='wizard'?.38:0;return{dx,dz,ox:p.x+dx*.5-dz*w,oy:p.H.eye-(w?.55:.4),oz:p.z+dz*.5+dx*w}}
+function aim0(p){if(p.net){const y=p.aimYaw!==undefined?p.aimYaw:p.yaw;let dx=-Math.sin(y),dz=-Math.cos(y);if(p.assist){const a=assistDir(p,dx,dz);if(a){dx=a[0];dz=a[1]}}if(p.hero==='elf'&&p.xbow&&!p.netVR)return xbFlat(p,dx,dz);const w=p.hero==='wizard'?.38:0;return{dx,dz,ox:p.x+dx*.5-dz*w,oy:p.H.eye-(w?.55:.4),oz:p.z+dz*.5+dx*w}}
  if(p.i===0&&p.local&&renderer.xr.isPresenting&&vrHandAim(p)&&VRART.on&&XR.right){vrAimVec(p,_v);const vy=_v.lengthSq()>1e-6?_v.y/_v.length():0;_v.y=0;if(_v.lengthSq()>1e-4){_v.normalize();vrAimPos(p,_v2);const o=handShot(p);o.dy=vy;if(p.hero==='elf'&&p.xbow)xbMuzzle(o);return o}}
- if(p.local&&(p.ctrl==='touch'||(p.ctrl&&p.ctrl.startsWith('gp')))){const f=fwd(p),a=assistDir(p,f.x,f.z);if(a)return{dx:a[0],dz:a[1],ox:p.x+a[0]*.5,oy:p.H.eye-.4,oz:p.z+a[1]*.5,as:1}}
+ if(p.local&&(p.ctrl==='touch'||(p.ctrl&&p.ctrl.startsWith('gp')))){const f=fwd(p),a=assistDir(p,f.x,f.z);if(a)return p.hero==='elf'&&p.xbow?Object.assign(xbFlat(p,a[0],a[1]),{as:1}):{dx:a[0],dz:a[1],ox:p.x+a[0]*.5,oy:p.H.eye-.4,oz:p.z+a[1]*.5,as:1}}
  if(p.i===0&&p.local&&renderer.xr.isPresenting&&XR.right&&!VRART.on){XR.right.getWorldQuaternion(_q);_v.set(0,0,-1).applyQuaternion(_q);const vy=_v.y;_v.y=0;if(_v.lengthSq()>1e-4){_v.normalize();XR.right.getWorldPosition(_v2);const o=handShot(p);o.dy=vy;if(p.hero==='elf'&&p.xbow)xbMuzzle(o);return o}}
- const f=fwd(p);if(p.hero==='wizard')return{dx:f.x,dz:f.z,ox:p.x+f.x*.5-f.z*.38,oy:p.H.eye-.55,oz:p.z+f.z*.5+f.x*.38};if(p.hero==='elf'&&p.xbow)return{dx:f.x,dz:f.z,ox:p.x+f.x*.6-f.z*.12,oy:p.H.eye-.24,oz:p.z+f.z*.6+f.x*.12};return{dx:f.x,dz:f.z,ox:p.x+f.x*.5,oy:p.H.eye-.4,oz:p.z+f.z*.5}}
+ const f=fwd(p);if(p.hero==='wizard')return{dx:f.x,dz:f.z,ox:p.x+f.x*.5-f.z*.38,oy:p.H.eye-.55,oz:p.z+f.z*.5+f.x*.38};if(p.hero==='elf'&&p.xbow)return xbFlat(p,f.x,f.z);return{dx:f.x,dz:f.z,ox:p.x+f.x*.5,oy:p.H.eye-.4,oz:p.z+f.z*.5}}
 // VR: shots leave from your hand itself (unless the hand is poking into a wall)
 // the crossbow's barrel sits above your grip and reaches forward: start the bolt there
+// on a screen: from where the crossbow's barrel sits in the picture, just right of and below your eyes
+function xbFlat(p,dx,dz){return{dx,dz,ox:p.x+dx*.55-dz*.17,oy:p.H.eye-.2,oz:p.z+dz*.55+dx*.17}}
 function xbMuzzle(o){o.oy+=.08;o.ox+=o.dx*.22;o.oz+=o.dz*.22}
 function handShot(p){let ox=_v2.x+_v.x*.12,oz=_v2.z+_v.z*.12;if(blockedAt(ox,oz,.15)){ox=p.x+_v.x*.5;oz=p.z+_v.z*.5}return{dx:_v.x,dz:_v.z,ox,oy:clamp(_v2.y,.6,2),oz}}
 function shoot(p,kind,ang,o){const a=aim(p),c=Math.cos(ang),s=Math.sin(ang),dy=clamp(a.dy||0,-.97,.97),hz=Math.sqrt(1-dy*dy),dx=(a.dx*c-a.dz*s)*hz,dz2=(a.dx*s+a.dz*c)*hz;G.proj.push(Object.assign({kind,x:a.ox,y:a.oy,z:a.oz,vx:dx*o.speed,vz:dz2*o.speed,vy:dy*o.speed,owner:p,hit:null,spin:Math.random()*6,tint:p.H.tint[p.tier-1],glow:p.H.glow[p.tier-1],tier:p.tier},o))}
