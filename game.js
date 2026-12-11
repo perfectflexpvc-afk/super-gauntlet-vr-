@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261211153258',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261211153436',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -956,7 +956,7 @@ function readInput(p,dt){
   if(s)for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes,sx=ax.length>=4?ax[2]:ax[0]||0,sy=ax.length>=4?ax[3]:ax[1]||0,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
    if(src.handedness==='left'){o.mx=dz(sx);o.mz=-dz(sy);now.lt=b(0);now.x=b(4);now.y=b(5);now.lg=b(1);now.ls=b(3)}else{now.rs=b(3);if(COMF.turn==='smooth')o.lx=dz(sx)*2.2*dt;else if(Math.abs(sx)>.7){if(!p.snap){o.lx=Math.sign(sx)*(COMF.turn==='snap45'?PI/4:PI/6);p.snap=true}}else p.snap=false;o.fire=b(0);now.g=b(1);now.a=b(4);now.b=b(5)}}
   now.rt=o.fire;if(p.hero==='barbarian'&&p.haxe&&XR.left&&XR.right){XR.left.getWorldPosition(_v);XR.right.getWorldPosition(_v2);surgeVR(p,_v,_v2,dt,o)}else surgeOff(p)
-  o.a1=now.g&&!pr.g;o.a2=now.lt&&!pr.lt;if(handSwap(p)){o.fire=!!now.lt;o.a2=now.rt&&!pr.rt}if(valkDual(p)){o.fire2=!!now.lt;o.dual=true}o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;o.talk=!!now.y;o.hold=!!now.g;o.ang=(now.ls&&!pr.ls)||(now.rs&&!pr.rs);if(CAL.on){calTick(p,now,dt);o.fire=o.fire2=o.a1=o.a2=o.dash=o.pot=o.eat=o.shock=false}p.vrPrev=now;return o}
+  o.a1=now.g&&!pr.g;o.a2=now.lt&&!pr.lt;if(handSwap(p)){o.fire=!!now.lt;o.a2=now.rt&&!pr.rt}if(valkDual(p)){o.fire2=!!now.lt;o.dual=true}o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;o.talk=!!now.y;o.hold=!!now.g;o.ang=(now.ls&&!pr.ls)||(now.rs&&!pr.rs);if(CAL.on){calTick(p,now,dt);o.fire=o.fire2=o.a1=o.a2=o.dash=o.pot=o.eat=o.shock=false}else calWatch(p,now,dt);p.vrPrev=now;return o}
  if(c==='km'){o.mz=(keys.KeyW?1:0)-(keys.KeyS?1:0);o.mx=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   o.lx=mouse.dx*.0024+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*2.4*dt;o.ly=mouse.dy*.0024+((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0))*1.5*dt;
   o.fire=mouse.l||!!keys.ControlLeft;o.a1=pressed.has('Space')||mouse.rp;o.a2=pressed.has('KeyF')||pressed.has('KeyQ')||mouse.mp;o.pot=pressed.has('KeyR');o.eat=pressed.has('KeyE');o.dash=pressed.has('ShiftLeft')||pressed.has('ShiftRight');o.ang=pressed.has('KeyT');o.talk=!!keys.KeyV;o.hold=!!keys.Space||!!mouse.r}
@@ -1833,6 +1833,17 @@ function calStart(mode){const p=players[0];if(!p||!renderer.xr.isPresenting)retu
   CAL.mesh=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(CAL.c),transparent:true,depthTest:false,fog:false}));CAL.mesh.renderOrder=1000;CAL.mesh.frustumCulled=false}
  p.cam.add(CAL.mesh);CAL.mesh.position.set(0,-.05,-1.1);CAL.mesh.visible=true;CAL.on=true;CAL.hold=0;CAL.doneT=0;
  if(CAL.mode==='pos'){CAL.hold=-1;calDraw(['Are you standing or sitting?','Right trigger: I am standing','Left trigger: I am sitting (you will stand tall in the game)'])}else calDraw([COMF.seat?'Sit up straight and look ahead.':'Stand up straight and look ahead.','Hold both arms straight out to your sides,','then pull both triggers together.'])}
+// ---------- if the fit stops matching the player (a taller or shorter person put the headset on, or the arms reach past the hero's),
+// a small panel offers a refit: hold both grips for 2 seconds. It never interrupts on its own and asks at most every 3 minutes.
+const CW={tall:0,arm:0,offer:0,hold:0,last:-999};
+function calWatch(p,now,dt){if(!COMF.cal||!XR.left||!XR.right||!p.alive)return;const t=G.time;
+ if(CW.offer>0){CW.offer-=dt;if(now.g&&now.lg){CW.hold+=dt;if(CW.hold>2){CW.offer=0;CW.hold=0;calEnd();calStart('fit');return}}else CW.hold=0;if(CW.offer<=0)calEnd();return}
+ const eye=p.cam.position.y+(p._sy||0),L=XR.left.position,Rr=XR.right.position,span=Math.hypot(L.x-Rr.x,L.y-Rr.y,L.z-Rr.z);
+ // standing taller than the fit for a while, or hands spread clearly wider than the fitted arms can reach
+ CW.tall=!COMF.seat&&eye>COMF.cal.eye+.13?CW.tall+dt:Math.max(0,CW.tall-dt*2);if(span>COMF.cal.span+.22)CW.arm+=dt;else CW.arm=Math.max(0,CW.arm-dt*.05);
+ if((CW.tall>8||CW.arm>1.2)&&t-CW.last>180){CW.last=t;CW.tall=CW.arm=0;CW.offer=7;CW.hold=0;calPanel();calDraw(['Your body fit looks off.','Hold both grips for 2 seconds to fit it again,','or keep playing and this goes away.'],'#ffe0a0')}}
+function calPanel(){const p=players[0];if(!CAL.mesh){CAL.c=document.createElement('canvas');CAL.c.width=1024;CAL.c.height=512;CAL.mesh=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(CAL.c),transparent:true,depthTest:false,fog:false}));CAL.mesh.renderOrder=1000;CAL.mesh.frustumCulled=false}
+ p.cam.add(CAL.mesh);CAL.mesh.position.set(0,-.05,-1.1);CAL.mesh.visible=true}
 function calEnd(){CAL.on=false;if(CAL.mesh){CAL.mesh.visible=false;if(CAL.mesh.parent)CAL.mesh.parent.remove(CAL.mesh)}}
 function calTick(p,now,dt){if(!renderer.xr.isPresenting){calEnd();return}
  if(CAL.doneT>0){CAL.doneT-=dt;if(CAL.doneT<=0){if(CAL.next){const n=CAL.next;CAL.next=null;calStart(n)}else calEnd()}return}
