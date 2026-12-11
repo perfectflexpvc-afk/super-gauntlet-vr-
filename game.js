@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261211102332',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261211104057',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -473,33 +473,61 @@ function glenHole(lg,W,H){const ex=G.exit,R=GLENHOLE;for(const c of lg.children)
 // ---------- the angel at the pit. Heaven's light pours down on her; she is what draws the heroes there, and she gives each one their power before they drop.
 // She is a picture that turns to face whoever looks at her and shows the right side of her (8 views; the big front picture when you're in front).
 let ANGT=null;
-function angelBuild(lg){const ex=G.exit;if(!ANGT){ANGT={views:texLoader.load(V('sprites/angel_views.webp')),front:texLoader.load(V('sprites/angel_front.webp'))};for(const k in ANGT){ANGT[k].encoding=THREE.sRGBEncoding}ANGT.views.repeat.set(1/8,1)}
+function angelBuild(lg){const ex=G.exit;if(!ANGT){ANGT={views:texLoader.load(V('sprites/angel_views.webp'))};for(const k in ANGT){ANGT[k].encoding=THREE.sRGBEncoding}ANGT.views.repeat.set(1/8,1)}
  const x=ex.x-5.2,z=ex.z+.9,yaw=0,Hh=2.85;G.blessAll=true;
- const geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);const mat=new THREE.MeshBasicMaterial({map:ANGT.front,transparent:true,alphaTest:.04,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false});
+ const geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);const mat=new THREE.MeshBasicMaterial({map:ANGT.views,transparent:true,alphaTest:.04,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false});
  const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=3;m.position.set(x,.02,z);
  const Q=new THREE.Quaternion(),Pv=new THREE.Vector3(),Sv=new THREE.Vector3(),Ax=new THREE.Vector3(0,1,0);
  m.onBeforeRender=function(r,sc,cam){const e=cam.matrixWorld.elements,dx=e[12]-x,dz=e[14]-z,look=Math.atan2(dx,dz),d=angD(look-yaw),k=((Math.round(-d/(PI/4))%8)+8)%8,bob=Math.sin(G.time*1.3)*.06;
-  if(k===0){mat.map=ANGT.front;Sv.set(Hh*.5,Hh,1)}else{mat.map=ANGT.views;ANGT.views.offset.x=k/8;Sv.set(Hh*.75,Hh,1)}
+  ANGT.views.offset.x=k/8;Sv.set(Hh*.75,Hh,1);
   Q.setFromAxisAngle(Ax,look);Pv.set(x,.02+bob,z);this.matrixWorld.compose(Pv,Q,Sv);this.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse,this.matrixWorld);this.normalMatrix.getNormalMatrix(this.modelViewMatrix)};
  lg.add(m);
- // heaven's light: a soft shaft from the sky, a spotlight on her and the grass around her
- const shaft=new THREE.Mesh(Cy(3.2,1.25,46,28,true),ADD({color:0xfff0c8,opacity:.13,side:THREE.DoubleSide}));shaft.position.set(x,23,z);shaft.material.fog=false;lg.add(shaft);
- const shaft2=new THREE.Mesh(Cy(1.4,.7,46,20,true),ADD({color:0xfffaf0,opacity:.12,side:THREE.DoubleSide}));shaft2.position.set(x,23,z);shaft2.material.fog=false;lg.add(shaft2);
- const sp=new THREE.SpotLight(0xfff0d0,4.2,40,.5,.75,1.1);sp.position.set(x,24,z);sp.target.position.set(x,0,z);lg.add(sp,sp.target);
- const fill=new THREE.PointLight(0xffe8c0,1.6,12,1.5);fill.position.set(x,2.2,z+.9);lg.add(fill);
- const pool=new THREE.Mesh(new THREE.CircleGeometry(2.6,40),ADD({color:0xfff2c8,opacity:.22}));pool.rotation.x=-PI/2;pool.position.set(x,.03,z);lg.add(pool);
- G.angel={x,z,m,shaft,shaft2,pool,fill}}
-function angelTick(dt){const A=G.angel;if(!A)return;const t=G.time;A.shaft.material.opacity=.11+Math.sin(t*1.1)*.03;A.shaft2.material.opacity=.1+Math.sin(t*1.7+1)*.03;A.pool.material.opacity=.18+Math.sin(t*1.3)*.05;A.fill.intensity=1.2+Math.sin(t*2.1)*.15;
- // her glow and the motes drifting down the light
- GL.halo.add(A.x,1.9,A.z,.55,.5,.36);GL.halo.add(A.x,2.7,A.z,.35,.32,.22);
- if(Math.random()<dt*14&&G.parts.length<1300)G.parts.push({x:A.x+rf(-1.3,1.3),y:rf(3,8),z:A.z+rf(-1.3,1.3),vx:0,vy:rf(-1.2,-.5),vz:0,life:rf(1.5,3),c:Math.random()<.5?0xfff2c8:0xffffff,g:true,ng:true});
+ // she glows: warm light on the grass around her, nothing from the sky
+ const fill=new THREE.PointLight(0xffe8c0,2.2,11,1.4);fill.position.set(x,1.8,z+.6);lg.add(fill);
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(3.2,40),ADD({color:0xfff2c8,opacity:.16}));pool.rotation.x=-PI/2;pool.position.set(x,.03,z);lg.add(pool);
+ G.angel={x,z,m,pool,fill}}
+function angelTick(dt){const A=G.angel;if(!A)return;const t=G.time;A.pool.material.opacity=.13+Math.sin(t*1.3)*.04;A.fill.intensity=2+Math.sin(t*2.1)*.25;
+ // her glow, and gold dust drifting around her
+ GL.halo.add(A.x,1.6,A.z,.62,.56,.4);GL.halo.add(A.x,2.5,A.z,.5,.46,.32);GL.halo.add(A.x,.6,A.z,.3,.27,.18);angelChatTick(dt);
+ if(Math.random()<dt*14&&G.parts.length<1300)G.parts.push({x:A.x+rf(-1.3,1.3),y:rf(.4,3.4),z:A.z+rf(-1.3,1.3),vx:rf(-.15,.15),vy:rf(-.3,.35),vz:0,life:rf(1.5,3),c:Math.random()<.5?0xfff2c8:0xffffff,g:true,ng:true});
  if(G.blessAll){G.blessAll=false;for(const q of players)if(!q.ai)q.blessed=false}
  for(const p of players){if(p.blessed!==false||!p.alive)continue;if(!(G.net!=='client'||p.local))continue;if(Math.hypot(p.x-A.x,p.z-A.z)<5.8)bless(p)}}
 // she gives each hero their power: Valkyrie's Blade Fan, Barbarian's Axe Slam, Elf's Glimmer, Wizard's Heal
 function bless(p){p.blessed=true;const A=G.angel;if(A){for(let k=0;k<26;k++){const f=k/26;G.parts.push({x:A.x+(p.x-A.x)*f,y:2.2+(1.3-2.2)*f+Math.sin(f*PI)*.6,z:A.z+(p.z-A.z)*f,vx:rf(-.3,.3),vy:rf(.2,.8),vz:rf(-.3,.3),life:rf(.6,1.2),c:0xfff2c8,g:true,ng:true})}}
  burst(p.x,1.3,p.z,0xfff2c8,40,3);ring(p.x,p.z,1.6,0xffe8a0);sfx('up');sfx('heal');rumble(p,300,.6);
  const btn=p.ctrl==='touch'?'the '+p.H.a1+' button':p.ctrl&&p.ctrl.startsWith('gp')?'✕':p.i===0&&renderer.xr.isPresenting?'the grip':p.ctrl==='k2'?'M':'Space or right-click';
- pmsg(p,'The angel gives you '+p.H.a1+'! Use it with '+btn);if(p.local&&humans()[0]===p){banner('The angel’s gift: '+p.H.a1,'Use it with '+btn,3.2);try{showTouch()}catch(e){}}}
+ if(!(p.local&&humans()[0]===p))pmsg(p,'The angel gives you '+p.H.a1+'! Use it with '+btn);if(p.local){try{showTouch()}catch(e){}angelChat(p,0)}}
+// ---------- talking with the angel: a chat box with her portrait. Her gift speech is written for each hero; then she tells them why they go down
+const ANGEL_GIFT={
+ valkyrie:'Valkyrie, daughter of the sky. I give you the Blade Fan. Call on it and a fan of holy blades flies out ahead of you, cutting through every dark thing in its path. The stronger you grow, the more blades it throws.',
+ barbarian:'Barbarian, your strength was made for this hour. I give you the Axe Slam. Bring your axe down and the ground itself breaks; every evil thing around you is thrown down.',
+ elf:'Elf of the old woods, swift and true. I give you Glimmer. Send a shining copy of yourself into the fight; it shoots beside you and draws the darkness away from you.',
+ wizard:'Wizard, keeper of the light. I give you my healing magic. Spend your magic to mend your wounds, and the wounds of every friend standing near you.'};
+const ANGEL_LORE=['Beneath this meadow lies the Hollow, where the darkness has made its home. It takes the lost and feeds on them. It must be put out, every last part of it.',
+ 'You will not walk alone down there. Heaven is on your side. Look for my market of light in the deep; I will keep it open for you.',
+ 'Go now, and come back to me whole.'];
+const ACHAT={p:null,page:0,t:0,el:null,vr:null,img:null};
+function angelKeys(p){const c=p.ctrl||'';const vr=p.i===0&&renderer.xr.isPresenting;
+ return{use:c==='touch'?'the '+p.H.a1+' button':c.startsWith('gp')?'✕':vr?'the grip':c==='k2'?'M':'Space or right-click',talk:c==='touch'?'tap Talk to the Angel':c.startsWith('gp')?'press D-pad ↑':vr?'click a thumbstick':'press T'}}
+function angelPage(p,n){const k=angelKeys(p);if(n===0)return{t:ANGEL_GIFT[p.hero]||'',s:'Use '+p.H.a1+' with '+k.use+'.  ·  '+k.talk+' to hear more'};const L=ANGEL_LORE[(n-1)%ANGEL_LORE.length];return{t:L,s:k.talk+(n%ANGEL_LORE.length===0?' to hear your gift again':' for more')}}
+function angelChat(p,n){if(!p.local)return;if(humans()[0]!==p){const pg=angelPage(p,n);pmsg(p,'Angel: '+pg.t);return}ACHAT.p=p;ACHAT.page=n;ACHAT.t=16;sfx('magic');
+ const pg=angelPage(p,n);if(p.i===0&&renderer.xr.isPresenting)angelVRDraw(pg);else{if(!ACHAT.el)ACHAT.el=document.getElementById('angelBox');const e=ACHAT.el;if(!e)return;e.querySelector('#angelTxt').textContent=pg.t;e.querySelector('#angelNext').textContent=pg.s;e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}}
+function angelTalk(p){if(!p.local||!G.angel||!p.alive)return;if(Math.hypot(p.x-G.angel.x,p.z-G.angel.z)>7){return}
+ if(p.blessed===false){bless(p);return}const n=ACHAT.p===p&&ACHAT.t>0?(ACHAT.page+1)%(ANGEL_LORE.length+1):0;angelChat(p,n)}
+function angelChatTick(dt){const A=G.angel,me=humans()[0];
+ // the hint to talk, when you are close and she isn't already talking
+ const near=!!(me&&A&&me.alive&&Math.hypot(me.x-A.x,me.z-A.z)<7);const tb=document.querySelector('#tBtns [data-b=ang]');if(tb)tb.hidden=!near;
+ if(near&&!(ACHAT.t>0)&&!me._angHint){me._angHint=1;pmsg(me,'The angel is waiting. '+angelKeys(me).talk[0].toUpperCase()+angelKeys(me).talk.slice(1)+' to talk with her')}
+ if(!(ACHAT.t>0))return;ACHAT.t-=dt;const p=ACHAT.p;if(ACHAT.t<=0||!p||!A||Math.hypot(p.x-A.x,p.z-A.z)>9||!G.glen)angelChatClose()}
+function angelChatClose(){ACHAT.t=0;if(ACHAT.el)ACHAT.el.hidden=true;if(ACHAT.vr){ACHAT.vr.visible=false;if(ACHAT.vr.parent)ACHAT.vr.parent.remove(ACHAT.vr)}}
+// in VR the chat box floats in front of you, lower down
+function angelVRDraw(pg){const p=players[0];if(!ACHAT.vr){const c=document.createElement('canvas');c.width=1024;c.height=320;ACHAT.c=c;ACHAT.vr=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.344),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,fog:false}));ACHAT.vr.renderOrder=1000;ACHAT.vr.frustumCulled=false;ACHAT.img=new Image();ACHAT.img.src=V('sprites/angel_face.jpg');ACHAT.img.onload=()=>{if(ACHAT.last)angelVRDraw(ACHAT.last)}}
+ ACHAT.last=pg;const x=ACHAT.c.getContext('2d');x.clearRect(0,0,1024,320);x.fillStyle='rgba(14,9,6,.9)';x.strokeStyle='#ffc35a';x.lineWidth=5;x.beginPath();x.roundRect?x.roundRect(4,4,1016,312,26):x.rect(4,4,1016,312);x.fill();x.stroke();
+ x.save();x.beginPath();x.arc(150,160,120,0,TAU);x.clip();if(ACHAT.img.complete&&ACHAT.img.naturalWidth)x.drawImage(ACHAT.img,30,40,240,240);x.restore();x.strokeStyle='#ffe0a0';x.lineWidth=4;x.beginPath();x.arc(150,160,120,0,TAU);x.stroke();
+ x.fillStyle='#ffc35a';x.font='bold 38px serif';x.fillText('The Angel',300,62);x.fillStyle='#fff1d0';x.font='29px sans-serif';
+ const words=pg.t.split(' ');let line='',y=108;for(const w of words){if(x.measureText(line+w).width>690){x.fillText(line,300,y);y+=37;line=''}line+=w+' '}x.fillText(line,300,y);
+ x.fillStyle='#d8b878';x.font='italic 22px sans-serif';x.fillText(pg.s,300,298);ACHAT.vr.material.map.needsUpdate=true;
+ p.cam.add(ACHAT.vr);ACHAT.vr.position.set(0,-.32,-1.15);ACHAT.vr.rotation.x=-.25;ACHAT.vr.visible=true}
 function genLevel(lv,tr,opt){
  if(!tr&&!opt){const nf=floorsOf(lv);if(nf>1)return genSpires(lv,nf)}
  const W=tr?26:opt&&opt.size?opt.size:Math.min(30+lv*3,64),H=W,g=new Uint8Array(W*H).fill(1),rooms=[];let tries=0;const want=tr?6:Math.min(7+Math.floor(lv*1.5),24);
@@ -632,7 +660,7 @@ function buildLevel(){statLevel();
  for(const p of players)applyGrowth(p,G.level===1&&!G.treasure&&!p.grown);for(const p of players)p.grown=true;
  G.cap=tr?0:Math.min(130+lv*30,380);G.dmgScale=1+(lv-1)*.1+Math.max(0,lv-20)*.04;G.spd=1+Math.min(lv,12)*.03;
  G.embers=[];drawMapBase();assignLights();
- if(!G.demo){if(L.glen){banner('The Glen Meadow','Gather here, then all stand on the dungeon pad together',4.5)}else if(tr){banner('Treasure Room','Grab the gold and reach the exit in 1:46',3)}
+ if(!G.demo){if(L.glen){banner('The Glen Meadow','Go to the angel by the pit, then jump in together',4.5)}else if(tr){banner('Treasure Room','Grab the gold and reach the exit in 1:46',3)}
   else if(L.lava){banner('Level 40 · The Dark Unicorn’s Lair','Cross the lava dungeon and find his cave at its burning heart',4.5);if(G.time>2)say('Level 40. The Dark Unicorn.',true)}
   else if(L.boss){banner('Level 30 · The Troll Spider’s Lair','Cut through the webs and find his cave at the heart of the dungeon',4.5);if(G.time>2)say('Level 30. The Troll Spider.',true)}
   else{banner('Level '+lv,lv===1?'Find the green portal of the exit':lv===25?'Beware: Death walks these halls':'The horde grows stronger',2.5);if(G.time>2)say(lv===25?'Level 25. Beware of Death.':'Level '+lv,true)}}
@@ -926,19 +954,19 @@ function readInput(p,dt){
  const o={mx:0,mz:0,lx:0,ly:0,fire:false,a1:false,a2:false,pot:false,eat:false,dash:false},c=p.ctrl;
  if(p.i===0&&renderer.xr.isPresenting){const s=renderer.xr.getSession();const pr=p.vrPrev||(p.vrPrev={});const now={};
   if(s)for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes,sx=ax.length>=4?ax[2]:ax[0]||0,sy=ax.length>=4?ax[3]:ax[1]||0,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
-   if(src.handedness==='left'){o.mx=dz(sx);o.mz=-dz(sy);now.lt=b(0);now.x=b(4);now.y=b(5);now.lg=b(1)}else{if(COMF.turn==='smooth')o.lx=dz(sx)*2.2*dt;else if(Math.abs(sx)>.7){if(!p.snap){o.lx=Math.sign(sx)*(COMF.turn==='snap45'?PI/4:PI/6);p.snap=true}}else p.snap=false;o.fire=b(0);now.g=b(1);now.a=b(4);now.b=b(5)}}
+   if(src.handedness==='left'){o.mx=dz(sx);o.mz=-dz(sy);now.lt=b(0);now.x=b(4);now.y=b(5);now.lg=b(1);now.ls=b(3)}else{now.rs=b(3);if(COMF.turn==='smooth')o.lx=dz(sx)*2.2*dt;else if(Math.abs(sx)>.7){if(!p.snap){o.lx=Math.sign(sx)*(COMF.turn==='snap45'?PI/4:PI/6);p.snap=true}}else p.snap=false;o.fire=b(0);now.g=b(1);now.a=b(4);now.b=b(5)}}
   now.rt=o.fire;if(p.hero==='barbarian'&&p.haxe&&XR.left&&XR.right){XR.left.getWorldPosition(_v);XR.right.getWorldPosition(_v2);surgeVR(p,_v,_v2,dt,o)}else surgeOff(p)
-  o.a1=now.g&&!pr.g;o.a2=now.lt&&!pr.lt;if(handSwap(p)){o.fire=!!now.lt;o.a2=now.rt&&!pr.rt}if(valkDual(p)){o.fire2=!!now.lt;o.dual=true}o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;o.talk=!!now.y;o.hold=!!now.g;if(CAL.on){calTick(p,now,dt);o.fire=o.fire2=o.a1=o.a2=o.dash=o.pot=o.eat=o.shock=false}p.vrPrev=now;return o}
+  o.a1=now.g&&!pr.g;o.a2=now.lt&&!pr.lt;if(handSwap(p)){o.fire=!!now.lt;o.a2=now.rt&&!pr.rt}if(valkDual(p)){o.fire2=!!now.lt;o.dual=true}o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;o.talk=!!now.y;o.hold=!!now.g;o.ang=(now.ls&&!pr.ls)||(now.rs&&!pr.rs);if(CAL.on){calTick(p,now,dt);o.fire=o.fire2=o.a1=o.a2=o.dash=o.pot=o.eat=o.shock=false}p.vrPrev=now;return o}
  if(c==='km'){o.mz=(keys.KeyW?1:0)-(keys.KeyS?1:0);o.mx=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   o.lx=mouse.dx*.0024+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*2.4*dt;o.ly=mouse.dy*.0024+((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0))*1.5*dt;
-  o.fire=mouse.l||!!keys.ControlLeft;o.a1=pressed.has('Space')||mouse.rp;o.a2=pressed.has('KeyF')||pressed.has('KeyQ')||mouse.mp;o.pot=pressed.has('KeyR');o.eat=pressed.has('KeyE');o.dash=pressed.has('ShiftLeft')||pressed.has('ShiftRight');o.talk=!!keys.KeyV;o.hold=!!keys.Space||!!mouse.r}
- else if(c==='touch'){o.mx=TOUCH.mx;o.mz=-TOUCH.my;o.lx=TOUCH.dx*.006;o.ly=TOUCH.dy*.004;o.fire=TOUCH.fire;o.a1=!!TOUCH.e.a1;o.a2=!!TOUCH.e.a2;o.pot=!!TOUCH.e.pot;o.eat=!!TOUCH.e.eat;o.dash=!!TOUCH.e.dash;o.talk=!!TOUCH.talk;o.hold=!!TOUCH.h.a1}
+  o.fire=mouse.l||!!keys.ControlLeft;o.a1=pressed.has('Space')||mouse.rp;o.a2=pressed.has('KeyF')||pressed.has('KeyQ')||mouse.mp;o.pot=pressed.has('KeyR');o.eat=pressed.has('KeyE');o.dash=pressed.has('ShiftLeft')||pressed.has('ShiftRight');o.ang=pressed.has('KeyT');o.talk=!!keys.KeyV;o.hold=!!keys.Space||!!mouse.r}
+ else if(c==='touch'){o.mx=TOUCH.mx;o.mz=-TOUCH.my;o.lx=TOUCH.dx*.006;o.ly=TOUCH.dy*.004;o.fire=TOUCH.fire;o.a1=!!TOUCH.e.a1;o.a2=!!TOUCH.e.a2;o.pot=!!TOUCH.e.pot;o.eat=!!TOUCH.e.eat;o.dash=!!TOUCH.e.dash;o.ang=!!TOUCH.e.ang;o.talk=!!TOUCH.talk;o.hold=!!TOUCH.h.a1}
  else if(c==='k2'){o.mz=(keys.KeyI?1:0)-(keys.KeyK?1:0);o.mx=(keys.KeyO?1:0)-(keys.KeyU?1:0);o.lx=((keys.KeyL?1:0)-(keys.KeyJ?1:0))*2.4*dt;o.fire=!!keys.KeyN;o.a1=pressed.has('KeyM');o.a2=pressed.has('KeyB');o.pot=pressed.has('KeyH');o.eat=pressed.has('KeyY');o.dash=pressed.has('KeyP');o.hold=!!keys.KeyM}
  else if(c&&c.startsWith('gp')){const pads=navigator.getGamepads?navigator.getGamepads():[];const gp=pads[+c[2]];if(gp){const b=i=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5)),ax=gp.axes;
   // standard mapping (PS4 / DualShock 4): 0 Cross, 1 Circle, 2 Square, 3 Triangle, 4 L1, 5 R1, 6 L2, 7 R2, 9 Options
   o.mx=dz(ax[0]||0);o.mz=-dz(ax[1]||0);o.lx=dz(ax[2]||0)*2.8*dt;o.ly=dz(ax[3]||0)*1.8*dt;o.fire=b(7)||b(5);const bx=p.hero==='barbarian'&&p.haxe,ex=p.hero==='elf'&&p.xbow,wz=p.hero==='wizard';if(bx){o.fire=b(5);o.fire2=b(4);o.dual=true}if(ex)o.fire=b(5);if(wz)o.fire=b(7);if(p.hero==='valkyrie'&&p.holy)o.fire2=b(4);
   // every hero dashes on Square (the Wizard blinks). The second power: Wizard R1 or L1 (staff swing / Seeker), dual-axe Barbarian and crossbow Elf R2
-  const st=[b(0)||b(6),bx||ex?b(7):wz?b(5)||b(4):false,b(3),b(1),b(2)];o.a1=st[0]&&!p.prev[0];o.a2=st[1]&&!p.prev[1];o.pot=st[2]&&!p.prev[2];o.eat=st[3]&&!p.prev[3];o.dash=st[4]&&!p.prev[4];o.talk=b(8);o.hold=st[0];p.prev=st}}
+  const st=[b(0)||b(6),bx||ex?b(7):wz?b(5)||b(4):false,b(3),b(1),b(2)];o.a1=st[0]&&!p.prev[0];o.a2=st[1]&&!p.prev[1];o.pot=st[2]&&!p.prev[2];o.eat=st[3]&&!p.prev[3];o.dash=st[4]&&!p.prev[4];o.talk=b(8);o.hold=st[0];o.ang=b(12)&&!p.prevU;p.prevU=b(12);p.prev=st}}
  return o;
 }
 let padStart=[];
@@ -1242,7 +1270,7 @@ function updatePlayer(p,dt){
  if(p.net){const m=p.netMe||{};inp={mx:0,mz:0,lx:0,ly:0,fire:!!m.f,a1:false,a2:false,pot:false,eat:false};if((m.fc|0)>(p.nc.fc|0)){p.fireLatch=true;p.nc.fc=m.fc|0}if(p.fireLatch&&p.cool<=0){inp.fire=true;p.fireLatch=false}
   for(const [k,f] of [['a1','a1'],['a2','a2'],['pt','pot'],['ea','eat'],['sk','shock']]){const v=m[k]|0;if(v>p.nc[k]){inp[f]=true}p.nc[k]=v}inp.hold=!!m.hd;if(Array.isArray(m.vb)&&m.vb.length===13){p.vrp=m.vb.map(x=>+x||0);p.vrpAt=G.time}else p.vrp=null;if(p.pfz>0)icy(inp);if(inMarket(p))calm(inp);p.aimPitch=typeof m.ap==='number'?clamp(m.ap,-1.3,1.3):0;p.netVR=!!m.vr;inp.fire2=!!m.f2;inp.dual=!!m.dl||p.netVR;p.aimYaw2=typeof m.ay2==='number'?m.ay2:undefined;p.aimPitch2=typeof m.ap2==='number'?clamp(m.ap2,-1.3,1.3):0;
   if(m.s===G.seed&&typeof m.x==='number'){p.x=clamp(m.x,0,G.W*T);p.z=clamp(m.z,0,G.H*T);p.yaw=+m.y||0;p.aimYaw=typeof m.ay==='number'?m.ay:p.yaw;p.moving=m.mv?1:0;p.assist=!!m.as}else if(p.spawn){p.x=p.spawn.x;p.z=p.spawn.z}}
- else{inp=readInput(p,dt);if(p===humans()[0])voiceTalk(voicePTT(!!inp.talk));if(p.pfz>0)icy(inp);if(inMarket(p))calm(inp);if(inp.dash)doDash(p);p.yaw-=inp.lx;p.pitch=clamp(p.pitch-inp.ly,-1.2,1.2);p.sway+=(clamp(inp.lx*6,-.25,.25)-p.sway)*Math.min(1,dt*10)}
+ else{inp=readInput(p,dt);if(inp.ang&&G.angel)angelTalk(p);if(p===humans()[0])voiceTalk(voicePTT(!!inp.talk));if(p.pfz>0)icy(inp);if(inMarket(p))calm(inp);if(inp.dash)doDash(p);p.yaw-=inp.lx;p.pitch=clamp(p.pitch-inp.ly,-1.2,1.2);p.sway+=(clamp(inp.lx*6,-.25,.25)-p.sway)*Math.min(1,dt*10)}
  p.cool-=dt;p.cool2=(p.cool2||0)-dt;p.animL=Math.max(0,(p.animL||0)-dt*4);p.cd1-=dt;p.cd2-=dt;if(p.glim2>0){p.glim2-=dt;if(p.glim2<=0){p.glim2=0;p.cd1=p.H.a1cd}}if(p.fan2>0){p.fan2-=dt;if(p.fan2<=0){p.fan2=0;p.fanN=0;p.cd1=p.H.a1cd}}p.cdD=(p.cdD||0)-dt;if(p.cdS>0)p.cdS-=dt;if(p.cdB>0)p.cdB-=dt;if(p.shOff>0){p.shOff-=dt;if(p.shOff<=0&&p.local&&!p.ai)pmsg(p,'Your shield is back')}if(p.hero==='barbarian'){heliTick(p,dt);if(G.net!=='client'){p.outR=!axFree(p.axR);p.outL=!axFree(p.axL)}}if(p.flyT>0){p.flyT-=dt;if(p.flyT<=0){p.flyT=0;pmsg(p,'Wings resting: ready again in a few seconds')}}if(p.flyCd>0)p.flyCd-=dt;if(p.buffT>0){p.buffT-=dt;if(p.buffT<=0){p.buff=null;if(p.charms>0&&!client&&p.alive){p.charms--;useCharm(p)}}}
  if(!p.net){
  let fx,fz;if(vr){p.cam.getWorldDirection(_v);_v.y=0;if(_v.lengthSq()<1e-4)_v.set(0,0,-1);_v.normalize();fx=_v.x;fz=_v.z}else{const f=fwd(p);fx=f.x;fz=f.z}
