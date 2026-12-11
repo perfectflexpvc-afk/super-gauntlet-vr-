@@ -563,7 +563,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261211101258',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261211102332',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -691,31 +691,45 @@ function glenSky(lg){if(!GLENSKY){GLENSKY=texLoader.load(V('sprites/glen_sky3.jp
   c.rotation.y=n*2.1;c.renderOrder=o;skyRide(c,h/2-112*mpp-.4);lg.add(c)});
  // the sky lights the meadow: a cool blue wash from the nebula low in the north, and the bright sky above
  const sl=new THREE.DirectionalLight(0x6cc6ff,.2);sl.position.set(15*T+40,22,15*T-60);sl.target.position.set(15*T,0,15*T);lg.add(sl,sl.target)}
-const GLENHOLE=2.1;let GLENTEX=null,GLENSTONE=null;
+const GLENHOLE=2.6;let GLENTEX=null,GLENSTONE=null;
 function glenHole(lg,W,H){const ex=G.exit,R=GLENHOLE;for(const c of lg.children)if(c.material===floorMat)c.visible=false;
  if(ex&&ex.g)for(const c of ex.g.children)if(!c.isLight)c.visible=false;else c.intensity=0;
  if(!GLENTEX){GLENTEX=texLoader.load(V('sprites/glen_ground.jpg'));GLENTEX.wrapS=GLENTEX.wrapT=THREE.RepeatWrapping;GLENTEX.repeat.set(1/7,1/7);GLENTEX.encoding=THREE.sRGBEncoding}
  // the meadow floor, with a round hole cut out where the pit is
  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(W*T,0);sh.lineTo(W*T,-H*T);sh.lineTo(0,-H*T);sh.lineTo(0,0);const ho=new THREE.Path();ho.absarc(ex.x,-ex.z,R,0,TAU,true);sh.holes.push(ho);
  const gm=new THREE.Mesh(new THREE.ShapeGeometry(sh,40),new THREE.MeshStandardMaterial({map:GLENTEX,color:0x9aa890,roughness:1,metalness:0}));gm.rotation.x=-PI/2;gm.position.y=.002;gm.receiveShadow=true;lg.add(gm);
- // stacked-stone walls going down into the dark
- if(!GLENSTONE){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle='#14110f';x.fillRect(0,0,256,256);
-  for(let row=0;row<8;row++){let px=(row%2)*16;while(px<256){const w=rf(26,46),v=60+Math.random()*45|0;x.fillStyle=`rgb(${v},${v-4},${v-10})`;x.beginPath();x.roundRect?x.roundRect(px+2,row*32+2,w-4,28,6):x.rect(px+2,row*32+2,w-4,28);x.fill();if(Math.random()<.3){x.fillStyle='rgba(60,95,40,.55)';x.fillRect(px+2,row*32+2,w-4,6)}px+=w}}
-  GLENSTONE=new THREE.CanvasTexture(c);GLENSTONE.wrapS=GLENSTONE.wrapT=THREE.RepeatWrapping;GLENSTONE.repeat.set(5,3)}
+ // like the film: a sinkhole of dark, fractured slate. Jagged columns of rock drop away into black, flat slabs crowd the lip, moss and brush grow around it
+ if(!GLENSTONE){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#24282d';x.fillRect(0,0,512,512);
+  let px=0;while(px<512){const w=rf(14,42),v=34+Math.random()*26|0,g=x.createLinearGradient(px,0,px+w,0);g.addColorStop(0,`rgb(${v+18},${v+20},${v+26})`);g.addColorStop(.55,`rgb(${v},${v+2},${v+7})`);g.addColorStop(1,`rgb(${v-14},${v-12},${v-8})`);x.fillStyle=g;x.fillRect(px,0,w,512);
+   // cracks across each column and a dark seam between columns
+   x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=1.5;for(let k=0;k<5;k++){const y=rf(0,512);x.beginPath();x.moveTo(px,y);x.lineTo(px+w,y+rf(-10,10));x.stroke()}
+   x.fillStyle='rgba(0,0,0,.7)';x.fillRect(px+w-2,0,2.5,512);
+   // wet blue-grey glints near the top
+   for(let k=0;k<4;k++){x.fillStyle=`rgba(150,175,200,${rf(.08,.22)})`;x.fillRect(px+rf(1,w*.5),rf(0,150),rf(2,6),rf(3,9))}
+   px+=w}
+  // light at the lip, black by a third of the way down
+  const d=x.createLinearGradient(0,0,0,512);d.addColorStop(0,'rgba(0,0,0,0)');d.addColorStop(.12,'rgba(0,0,0,.15)');d.addColorStop(.38,'rgba(0,0,0,.85)');d.addColorStop(.55,'rgba(0,0,0,1)');x.fillStyle=d;x.fillRect(0,0,512,512);
+  GLENSTONE=new THREE.CanvasTexture(c);GLENSTONE.wrapS=THREE.RepeatWrapping;GLENSTONE.repeat.set(3,1);GLENSTONE.encoding=THREE.sRGBEncoding}
  const g=new THREE.Group();g.position.set(ex.x,0,ex.z);
- const wall=new THREE.Mesh(Cy(R,R*.92,12,36,true),new THREE.MeshStandardMaterial({map:GLENSTONE,color:0x9a9a9a,roughness:1,side:THREE.BackSide}));wall.position.y=-6;g.add(wall);
- const bot=new THREE.Mesh(new THREE.CircleGeometry(R*.95,32),new THREE.MeshBasicMaterial({color:0x000000}));bot.rotation.x=-PI/2;bot.position.y=-11.9;g.add(bot);
+ // the wall: a cylinder pushed in and out so the rock columns stick out raggedly
+ const wg=Cy(R,R*.82,14,72,true);wg.translate(0,-7,0);{const P=wg.attributes.position,A=P&&P.array?P.array:[],ph=[rf(0,9),rf(0,9),rf(0,9)];for(let k=0;k<A.length/3;k++){const x0=A[k*3],y0=A[k*3+1],z0=A[k*3+2],a=Math.atan2(z0,x0),col=Math.floor((a+PI)/TAU*40),n=1+.07*Math.sin(a*3+ph[0])+.05*Math.sin(a*7+ph[1])+.06*((col*7919%13)/13-.5)+.03*Math.sin(y0*1.7+a*5+ph[2]);A[k*3]=x0*n;A[k*3+2]=z0*n}if(P)P.needsUpdate=true;wg.computeVertexNormals()}
+ const wall=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({map:GLENSTONE,color:0xffffff,roughness:.85,metalness:.05,side:THREE.BackSide}));g.add(wall);
+ const bot=new THREE.Mesh(new THREE.CircleGeometry(R*.95,32),new THREE.MeshBasicMaterial({color:0x000000}));bot.rotation.x=-PI/2;bot.position.y=-13.9;g.add(bot);
  // inside darkness so it looks bottomless
- for(let k=1;k<7;k++){const m=new THREE.Mesh(new THREE.RingGeometry(0,R*1.02,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:k===1?.28:.42,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;m.position.y=-k*1.9;g.add(m)}
- // rim of mossy rocks
- const rockM=new THREE.MeshStandardMaterial({color:0x6a6a62,roughness:1,flatShading:true}),mossM=new THREE.MeshStandardMaterial({color:0x3f5a2c,roughness:1,flatShading:true});
- for(let k=0;k<26;k++){const a=k/26*TAU+rf(-.06,.06),r=R+rf(.15,.45),sz=rf(.32,.62),m=new THREE.Mesh(new THREE.DodecahedronGeometry(sz,0),k%4?rockM:mossM);m.position.set(Math.cos(a)*r,sz*.35,Math.sin(a)*r);m.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);m.scale.y=rf(.5,.8);m.castShadow=true;g.add(m)}
+ for(let k=1;k<7;k++){const m=new THREE.Mesh(new THREE.RingGeometry(0,R*1.25,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:k===1?.3:.45,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;m.position.y=-k*1.9-.4;g.add(m)}
+ // the lip: flat slabs of slate, tipped toward the drop, in two rough rows
+ const slate=new THREE.MeshStandardMaterial({color:0x4a5058,roughness:.7,metalness:.08,flatShading:true}),slate2=new THREE.MeshStandardMaterial({color:0x353a41,roughness:.75,metalness:.06,flatShading:true});
+ for(const [n,rr,sz,y] of [[30,R+.25,.75,.06],[22,R+1.05,1.05,.02]])for(let k=0;k<n;k++){const a=k/n*TAU+rf(-.08,.08),r=rr+rf(-.15,.2),w=sz*rf(.8,1.4),d=sz*rf(.6,1),h=rf(.18,.42);
+  const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,0),Math.random()<.5?slate:slate2);m.scale.set(w,h,d);m.position.set(Math.cos(a)*r,y+h*.25,Math.sin(a)*r);m.rotation.order='YXZ';m.rotation.set(rf(-.08,.08),-a+PI/2+rf(-.3,.3),rr<R+.5?rf(.12,.3):rf(-.06,.12));m.castShadow=m.receiveShadow=true;g.add(m)}
+ // moss and brush around it
+ const moss=new THREE.MeshStandardMaterial({color:0x34502a,roughness:1,flatShading:true}),moss2=new THREE.MeshStandardMaterial({color:0x2a4222,roughness:1,flatShading:true});
+ for(let k=0;k<34;k++){const a=rf(0,TAU),r=R+rf(1.5,3.4),sz=rf(.35,.8),m=new THREE.Mesh(new THREE.IcosahedronGeometry(sz,0),Math.random()<.5?moss:moss2);m.scale.y=rf(.45,.8);m.position.set(Math.cos(a)*r,sz*.25,Math.sin(a)*r);m.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);g.add(m)}
  lg.add(g);G.glenPit=g;angelBuild(lg)}
 // ---------- the angel at the pit. Heaven's light pours down on her; she is what draws the heroes there, and she gives each one their power before they drop.
 // She is a picture that turns to face whoever looks at her and shows the right side of her (8 views; the big front picture when you're in front).
 let ANGT=null;
 function angelBuild(lg){const ex=G.exit;if(!ANGT){ANGT={views:texLoader.load(V('sprites/angel_views.webp')),front:texLoader.load(V('sprites/angel_front.webp'))};for(const k in ANGT){ANGT[k].encoding=THREE.sRGBEncoding}ANGT.views.repeat.set(1/8,1)}
- const x=ex.x-3.9,z=ex.z+.7,yaw=0,Hh=2.85;G.blessAll=true;
+ const x=ex.x-5.2,z=ex.z+.9,yaw=0,Hh=2.85;G.blessAll=true;
  const geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);const mat=new THREE.MeshBasicMaterial({map:ANGT.front,transparent:true,alphaTest:.04,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false});
  const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=3;m.position.set(x,.02,z);
  const Q=new THREE.Quaternion(),Pv=new THREE.Vector3(),Sv=new THREE.Vector3(),Ax=new THREE.Vector3(0,1,0);
@@ -735,7 +749,7 @@ function angelTick(dt){const A=G.angel;if(!A)return;const t=G.time;A.shaft.mater
  GL.halo.add(A.x,1.9,A.z,.55,.5,.36);GL.halo.add(A.x,2.7,A.z,.35,.32,.22);
  if(Math.random()<dt*14&&G.parts.length<1300)G.parts.push({x:A.x+rf(-1.3,1.3),y:rf(3,8),z:A.z+rf(-1.3,1.3),vx:0,vy:rf(-1.2,-.5),vz:0,life:rf(1.5,3),c:Math.random()<.5?0xfff2c8:0xffffff,g:true,ng:true});
  if(G.blessAll){G.blessAll=false;for(const q of players)if(!q.ai)q.blessed=false}
- for(const p of players){if(p.blessed!==false||!p.alive)continue;if(!(G.net!=='client'||p.local))continue;if(Math.hypot(p.x-A.x,p.z-A.z)<4.6)bless(p)}}
+ for(const p of players){if(p.blessed!==false||!p.alive)continue;if(!(G.net!=='client'||p.local))continue;if(Math.hypot(p.x-A.x,p.z-A.z)<5.8)bless(p)}}
 // she gives each hero their power: Valkyrie's Blade Fan, Barbarian's Axe Slam, Elf's Glimmer, Wizard's Heal
 function bless(p){p.blessed=true;const A=G.angel;if(A){for(let k=0;k<26;k++){const f=k/26;G.parts.push({x:A.x+(p.x-A.x)*f,y:2.2+(1.3-2.2)*f+Math.sin(f*PI)*.6,z:A.z+(p.z-A.z)*f,vx:rf(-.3,.3),vy:rf(.2,.8),vz:rf(-.3,.3),life:rf(.6,1.2),c:0xfff2c8,g:true,ng:true})}}
  burst(p.x,1.3,p.z,0xfff2c8,40,3);ring(p.x,p.z,1.6,0xffe8a0);sfx('up');sfx('heal');rumble(p,300,.6);
