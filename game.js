@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261211143127',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261211153026',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -1758,24 +1758,34 @@ function startGame(vr){let act=slots.filter(s=>s.ctrl!=='off').map(s=>({hero:s.h
  applyQuality();buildLevel();buildHud();$('#menu').hidden=true;$('#timer').hidden=true;
  startHosting();showTouch();const hn=humans().map(p=>p.H.name),an=players.filter(p=>p.ai).map(p=>p.H.name);
  const go=()=>{if(!vr&&players[0].ctrl==='km')lockPointer();say('Welcome, '+hn.join(' and ')+(an.length?'. Your allies: '+an.join(' and '):'')+'. '+(G.glen?'The Glen Meadow.':'Level '+G.level+'.'),true)};
- if(vr||!G.glen)go();else playIntro(humans().map(p=>p.hero),players.length>1,go)}
+ if(!G.glen)go();else playIntro(humans().map(p=>p.hero),players.length>1,go)}
 // ---------- the story movies: each hero's two scenes, then the meeting at the pit (party) or the angel alone (solo); any key, click or tap skips
 const MOV={valkyrie:['01','05'],barbarian:['02','06'],elf:['03','07'],wizard:['04','08']},CINE={on:false};
-function playIntro(heroes,party,done){const list=[];for(const h of [...new Set(heroes)])if(MOV[h])list.push(...MOV[h]);list.push(party?'09_1':'09_2');
+// ---------- VR cinema: the story movies play on a big, gently curved screen in the dark, about 9 m in front of you.
+// It is drawn over everything (the Glen is hidden behind black) and goes away when the films end, opening onto the Glen.
+function cinemaOpen(){const p=players[0];if(!p||!p.dolly)return null;const g=new THREE.Group(),R=14,W=12.5,Hh=W*9/16,th=W/R;
+ const black=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.BackSide,transparent:true,opacity:1,depthTest:false,depthWrite:false,fog:false}));black.renderOrder=9990;black.frustumCulled=false;g.add(black);
+ const scr=new THREE.Mesh(new THREE.CylinderGeometry(R,R,Hh,48,1,true,PI-th/2,th),new THREE.MeshBasicMaterial({color:0x000000,side:THREE.BackSide,transparent:true,opacity:1,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));scr.renderOrder=9991;scr.frustumCulled=false;
+ const eye=p.cam.position.y||1.6;scr.position.set(0,eye+.3,R-9);g.add(scr);black.position.y=eye;p.dolly.add(g);const tex=new Map(),t0=performance.now();let pr=true;
+ return{show(v){let t=tex.get(v);if(!t){t=new THREE.VideoTexture(v);t.encoding=THREE.sRGBEncoding;t.repeat.x=-1;t.offset.x=1;tex.set(v,t)}scr.material.map=t;scr.material.color.setHex(0xffffff);scr.material.needsUpdate=true},
+  // trigger or A/X skips, once the press that started the game has been let go
+  skip(){const s=renderer.xr.getSession&&renderer.xr.getSession();if(!s)return false;let d=false;for(const src of s.inputSources){const b=src.gamepad&&src.gamepad.buttons;if(b&&((b[0]&&b[0].pressed)||(b[4]&&b[4].pressed)))d=true}const r=d&&!pr&&performance.now()-t0>1500;pr=d;return r},
+  close(){p.dolly.remove(g);try{for(const t of tex.values())t.dispose();scr.geometry.dispose();black.geometry.dispose()}catch(e){}}}}
+function playIntro(heroes,party,done){const list=[],vrc=renderer.xr.isPresenting?cinemaOpen():null;for(const h of [...new Set(heroes)])if(MOV[h])list.push(...MOV[h]);list.push(party?'09_1':'09_2');
  // two video players take turns: the next clip loads hidden while this one plays, and a clip only shows once it is really playing (no white play-button screen)
  const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
  let el=$('#cine');if(!el){el=document.createElement('div');el.id='cine';el.innerHTML='<video playsinline preload="auto" disablepictureinpicture></video><video playsinline preload="auto" disablepictureinpicture></video><button class="tb cskip">Skip ▶▶</button>';document.body.appendChild(el)}
  const vs=[...el.querySelectorAll('video')],sk=el.querySelector('.cskip');for(const v of vs){v.poster=BLANK;v.controls=false;v.style.opacity=0}
  let i=0,cur=0,ended=false;CINE.on=true;el.hidden=false;el.classList.remove('out');requestAnimationFrame(()=>el.classList.add('in'));
  const load=(v,n)=>{v.src=V('movies/'+list[n]+'.mp4');v.load()};
- const finish=CINE.stop=()=>{if(ended)return;ended=true;CINE.on=false;CINE.playing=false;clearInterval(CINE.ramp);for(const v of vs){try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null}el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');for(const v of vs){v.removeAttribute('src');v.style.opacity=0}},700);removeEventListener('keydown',key,true);clearInterval(pad);done&&done()};
+ const finish=CINE.stop=()=>{if(ended)return;ended=true;CINE.on=false;CINE.playing=false;clearInterval(CINE.ramp);for(const v of vs){try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null}el.classList.remove('in');el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');for(const v of vs){v.removeAttribute('src');v.style.opacity=0}},700);removeEventListener('keydown',key,true);clearInterval(pad);if(vrc)vrc.close();done&&done()};
  const play=()=>{if(ended)return;if(i>=list.length){finish();return}const v=vs[cur],o=vs[1-cur],id=list[i];i++;
   // the Elf and Barbarian scenes start quieter (30%) and rise slowly to 69%; the Wizard's stay at 30%
   const wiz=id==='04'||id==='08',soft=['02','03','06','07'].includes(id);v.volume=soft||wiz?.3:1;clearInterval(CINE.ramp);if(soft){const t0=performance.now();CINE.ramp=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/5000);v.volume=.3+(.69-.3)*k;if(k>=1)clearInterval(CINE.ramp)},100)}
-  v.onplaying=()=>{CINE.playing=true;v.style.opacity=1;o.style.opacity=0;try{o.pause()}catch(e){}if(i<list.length)load(o,i)};v.onended=()=>{CINE.playing=false;cur=1-cur;play()};v.onerror=()=>{cur=1-cur;play()};
+  v.onplaying=()=>{CINE.playing=true;v.style.opacity=1;if(vrc)vrc.show(v);o.style.opacity=0;try{o.pause()}catch(e){}if(i<list.length)load(o,i)};v.onended=()=>{CINE.playing=false;cur=1-cur;play()};v.onerror=()=>{cur=1-cur;play()};
   const r=v.play();if(r&&r.catch)r.catch(()=>{v.muted=true;const r2=v.play();if(r2&&r2.catch)r2.catch(()=>{cur=1-cur;play()})})};
  const key=e=>{if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();finish()}};addEventListener('keydown',key,true);
- sk.onclick=e=>{e.stopPropagation();finish()};const pad=setInterval(()=>{for(const gp of (navigator.getGamepads?navigator.getGamepads():[]))if(gp&&gp.buttons&&(gp.buttons[9]&&gp.buttons[9].pressed||gp.buttons[1]&&gp.buttons[1].pressed))finish()},120);
+ sk.onclick=e=>{e.stopPropagation();finish()};const pad=setInterval(()=>{if(vrc&&vrc.skip())finish();for(const gp of (navigator.getGamepads?navigator.getGamepads():[]))if(gp&&gp.buttons&&(gp.buttons[9]&&gp.buttons[9].pressed||gp.buttons[1]&&gp.buttons[1].pressed))finish()},120);
  load(vs[0],0);setTimeout(play,4600)}
 function quitWarning(){const others=players.filter(q=>q.net).length;if(NET.mode==='host'&&others)return'You are the host. Quitting ends the game for everyone ('+others+(others>1?' other players':' other player')+').';if(NET.mode==='client')return'You will leave this game. The others keep playing.';return'Your progress in this dungeon will be lost.'}
 function toMenu(){$('#quitAsk').hidden=true;$('#vrReady').hidden=true;NET.wantVR=false;const ri=$('#roomInfo');if(ri){ri.hidden=true;ri.innerHTML=''}if(NET.nr){try{const r=NET.nr.leave();if(r&&r.catch)r.catch(()=>{})}catch(e){}NET.nr=null}NET.mode=null;advertise();setTimeout(prepRoom,300);$('#over h2').textContent='Game over';if(document.pointerLockElement)document.exitPointerLock();if(renderer.xr.isPresenting){try{renderer.xr.getSession().end()}catch(e){}}teardown();G=newState();G.demo=true;buildLevel();$('#pause').hidden=true;$('#over').hidden=true;$('#menu').hidden=false;$('#banner').classList.remove('show');renderSlots();renderLobby();showTouch();$('#startBtn').focus()}
