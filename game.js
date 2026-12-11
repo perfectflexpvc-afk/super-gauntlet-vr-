@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261211093915',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261211100131',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -892,7 +892,7 @@ function readInput(p,dt){
  else if(c==='k2'){o.mz=(keys.KeyI?1:0)-(keys.KeyK?1:0);o.mx=(keys.KeyO?1:0)-(keys.KeyU?1:0);o.lx=((keys.KeyL?1:0)-(keys.KeyJ?1:0))*2.4*dt;o.fire=!!keys.KeyN;o.a1=pressed.has('KeyM');o.a2=pressed.has('KeyB');o.pot=pressed.has('KeyH');o.eat=pressed.has('KeyY');o.dash=pressed.has('KeyP');o.hold=!!keys.KeyM}
  else if(c&&c.startsWith('gp')){const pads=navigator.getGamepads?navigator.getGamepads():[];const gp=pads[+c[2]];if(gp){const b=i=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5)),ax=gp.axes;
   // standard mapping (PS4 / DualShock 4): 0 Cross, 1 Circle, 2 Square, 3 Triangle, 4 L1, 5 R1, 6 L2, 7 R2, 9 Options
-  o.mx=dz(ax[0]||0);o.mz=-dz(ax[1]||0);o.lx=dz(ax[2]||0)*2.8*dt;o.ly=dz(ax[3]||0)*1.8*dt;o.fire=b(7)||b(5);const bx=p.hero==='barbarian'&&p.haxe,ex=p.hero==='elf'&&p.xbow,wz=p.hero==='wizard';if(bx){o.fire=b(5);o.fire2=b(4);o.dual=true}if(ex)o.fire=b(5);if(wz)o.fire=b(7);
+  o.mx=dz(ax[0]||0);o.mz=-dz(ax[1]||0);o.lx=dz(ax[2]||0)*2.8*dt;o.ly=dz(ax[3]||0)*1.8*dt;o.fire=b(7)||b(5);const bx=p.hero==='barbarian'&&p.haxe,ex=p.hero==='elf'&&p.xbow,wz=p.hero==='wizard';if(bx){o.fire=b(5);o.fire2=b(4);o.dual=true}if(ex)o.fire=b(5);if(wz)o.fire=b(7);if(p.hero==='valkyrie'&&p.holy)o.fire2=b(4);
   // every hero dashes on Square (the Wizard blinks). The second power: Wizard R1 or L1 (staff swing / Seeker), dual-axe Barbarian and crossbow Elf R2
   const st=[b(0)||b(6),bx||ex?b(7):wz?b(5)||b(4):false,b(3),b(1),b(2)];o.a1=st[0]&&!p.prev[0];o.a2=st[1]&&!p.prev[1];o.pot=st[2]&&!p.prev[2];o.eat=st[3]&&!p.prev[3];o.dash=st[4]&&!p.prev[4];o.talk=b(8);o.hold=st[0];p.prev=st}}
  return o;
@@ -1068,6 +1068,8 @@ function aim0(p){if(p.net){const y=p.aimYaw!==undefined?p.aimYaw:p.yaw;let dx=-M
 function handShot(p){let ox=_v2.x+_v.x*.12,oz=_v2.z+_v.z*.12;if(blockedAt(ox,oz,.15)){ox=p.x+_v.x*.5;oz=p.z+_v.z*.5}return{dx:_v.x,dz:_v.z,ox,oy:clamp(_v2.y,.6,2),oz}}
 function shoot(p,kind,ang,o){const a=aim(p),c=Math.cos(ang),s=Math.sin(ang),dy=clamp(a.dy||0,-.97,.97),hz=Math.sqrt(1-dy*dy),dx=(a.dx*c-a.dz*s)*hz,dz2=(a.dx*s+a.dz*c)*hz;G.proj.push(Object.assign({kind,x:a.ox,y:a.oy,z:a.oz,vx:dx*o.speed,vz:dz2*o.speed,vy:dy*o.speed,owner:p,hit:null,spin:Math.random()*6,tint:p.H.tint[p.tier-1],glow:p.H.glow[p.tier-1],tier:p.tier},o))}
 // VR Valkyrie from power 3: a dagger in each hand, each trigger throws from its own hand (two blades a hand at full power)
+// flat-screen or non-VR Valkyrie with her second blade: L1 throws it
+function valkFlat(p){return p.hero==='valkyrie'&&!!p.holy&&!valkDual(p)}
 function valkDual(p){return (p.hero==='valkyrie'&&!!p.holy||p.hero==='barbarian'&&!!p.haxe)&&(p.net?!!p.netVR:(p.i===0&&p.local&&renderer.xr.isPresenting&&!!XR.left))}
 function fireLeft(p){if(p.hero==='barbarian'&&p.haxe){barbThrow(p,'L');return}if(p.hero==='barbarian'){if(p.heliT>0)return;const t=p.tier,a=aim(p);let dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw),ox=p.x,oz=p.z,oy=1.3;
   if(p.net){const y=p.aimYaw2!==undefined?p.aimYaw2:p.yaw;dx=-Math.sin(y);dz=-Math.cos(y)}else if(XR.left){XR.left.getWorldQuaternion(_q);_v.set(0,0,-1).applyQuaternion(_q);_v.y=0;if(_v.lengthSq()>1e-4){_v.normalize();dx=_v.x;dz=_v.z}XR.left.getWorldPosition(_v2);if(!blockedAt(_v2.x,_v2.z,.15)){ox=_v2.x;oz=_v2.z;oy=clamp(_v2.y,.6,2)}}
@@ -1075,6 +1077,7 @@ function fireLeft(p){if(p.hero==='barbarian'&&p.haxe){barbThrow(p,'L');return}if
   p.cool2=p.H.rate*(1-.07*(t-1))*((p.buff==='haste'&&p.buffT>0)?.62:1);p.animL=1;sfx('axe');return}
  const t=p.tier,haste=(p.buff==='haste'&&p.buffT>0?.62:1)*(p.holy?.8:1),n=1,spd=22+t*5;let dx,dz,dy=0,ox,oy,oz;
  if(p.net){const y=p.aimYaw2!==undefined?p.aimYaw2:p.yaw;dx=-Math.sin(y);dz=-Math.cos(y);dy=p.aim3d?Math.sin(p.aimPitch2||0):0;ox=p.x+dx*.5+dz*.3;oz=p.z+dz*.5-dx*.3;oy=p.H.eye-.45}
+ else if(valkFlat(p)||!XR.left){const a=aim(p);dx=a.dx;dz=a.dz;dy=a.dy||0;ox=p.x+dx*.5+dz*.3;oz=p.z+dz*.5-dx*.3;oy=p.H.eye-.45;if(blockedAt(ox,oz,.15)){ox=p.x+dx*.4;oz=p.z+dz*.4}}
  else{XR.left.getWorldQuaternion(_q);_v.set(0,0,-1).applyQuaternion(_q);const l3=_v.length()||1;dy=p.aim3d?_v.y/l3:0;_v.y=0;if(_v.lengthSq()<1e-4)return;_v.normalize();dx=_v.x;dz=_v.z;XR.left.getWorldPosition(_v2);ox=_v2.x+dx*.12;oz=_v2.z+dz*.12;oy=clamp(_v2.y,.6,2);if(blockedAt(ox,oz,.15)){ox=p.x+dx*.5;oz=p.z+dz*.5}}
  const hz=Math.sqrt(1-clamp(dy,-.97,.97)**2);
  for(let k=0;k<n;k++){const a=(k-(n-1)/2)*.08,c=Math.cos(a),sn=Math.sin(a),vx=(dx*c-dz*sn)*hz,vz=(dx*sn+dz*c)*hz;G.proj.push({kind:'knife',x:ox,y:oy,z:oz,vx:vx*spd,vz:vz*spd,vy:dy*spd,owner:p,hit:null,spin:Math.random()*6,tint:p.H.tint[t-1],glow:p.H.glow[t-1],tier:t,speed:spd,dmg:2+t*.6,pierce:t>=4?1:0,life:(16+t*7)/spd,r:.55,knock:3,scale:1})}
@@ -1210,7 +1213,7 @@ function updatePlayer(p,dt){
  if(ml>.1)p.bob+=dt*sp*2.2;}
  p.holdNow=!!inp.hold;if(soulNear(p))inp.a1=false;if(!client)soulTick(p,!!inp.hold,dt);
  if(client){clientLocal(p,inp,dt);syncPlayer(p,vr,dt);return}
- p.dualIn=!!inp.dual;if(p.hero==='wizard'&&p.gat)gatSpin(p,!!inp.fire&&p.alive,dt);if(inp.fire&&p.cool<=0)fire(p);if(p.hero==='barbarian'&&p.haxe){if(inp.fire2)barbThrow(p,'L')}else if(inp.fire2&&(p.cool2||0)<=0&&valkDual(p))fireLeft(p);if(inp.a1)ability1(p);if(inp.a2)ability2(p);if(inp.shock&&p.hero==='barbarian')barbShock(p);if(inp.pot)usePotion(p);if(inp.eat)eat(p);
+ p.dualIn=!!inp.dual;if(p.hero==='wizard'&&p.gat)gatSpin(p,!!inp.fire&&p.alive,dt);if(inp.fire&&p.cool<=0)fire(p);if(p.hero==='barbarian'&&p.haxe){if(inp.fire2)barbThrow(p,'L')}else if(inp.fire2&&(p.cool2||0)<=0&&(valkDual(p)||valkFlat(p)))fireLeft(p);if(inp.a1)ability1(p);if(inp.a2)ability2(p);if(inp.shock&&p.hero==='barbarian')barbShock(p);if(inp.pot)usePotion(p);if(inp.eat)eat(p);
  if(G.time-p.lastHit>(H.sec==='shield'?2.5:3.5))p.shield=Math.min(p.smax,p.shield+p.smax*(H.sec==='shield'?.16:.1)*dt);
  if(H.sec==='shield'){if(G.time-p.lastHit>4)p.hp=Math.min(p.max,p.hp+4*growth()*dt)}
  else if(G.transT<=0&&!inMarket(p))p.hp-=.6*clamp(p.max/H.hp,.5,1)*clamp(p.moving,0,1)*dt;/* a slow trickle, only while you walk */
@@ -1550,7 +1553,7 @@ function applySnap(s){if(!s||typeof s!=='object')return;
  for(const f of Array.isArray(s.F)?s.F:[]){if(!Array.isArray(f))continue;if(f[0]===0){burst(f[1]/4,f[2]/4,f[3]/4,f[4]|0,Math.min(40,f[5]|0),5);sfx('kill')}else if(f[0]===2){shockFx(f[1]/4,f[2]/4,f[3]/4,(f[4]|0)/100)}else{ring(f[1]/4,f[3]/4,Math.min(30,f[5]|0),f[4]|0);sfx('slam')}}
  if(s.ov&&!G.over){G.over=true;if(document.pointerLockElement)document.exitPointerLock();showTouch();showOver('Game over','The party has fallen.')}}
 function showOver(t,sub){$('#vrReady').hidden=true;if(renderer.xr.isPresenting){try{renderer.xr.getSession().end()}catch(e){}}$('#over h2').textContent=t;$('#overSub').textContent=sub;$('#finalScores').innerHTML=players.map(p=>`<tr><td style="color:${p.H.css}">${p.H.name}${p.ai?' (ally)':''} · ${esc(p.H.tiers[p.tier-1])}</td><td>${p.score.toLocaleString()} gold · ${p.kills} foes</td></tr>`).join('');$('#over').hidden=false;$('#againBtn').focus()}
-function clientLocal(p,inp,dt){if(p.shOff>0)p.shOff-=dt;if(p.cdS>0)p.cdS-=dt;if(inp.fire&&!p.netFire)NET.cnt.fc=(NET.cnt.fc|0)+1;p.netFire=inp.fire;p.netFire2=!!inp.fire2;p.netDual=!!inp.dual;if(p.hero==='wizard'&&p.gat)gatSpin(p,!!inp.fire&&p.alive,dt);if(inp.fire2&&(p.cool2||0)<=0&&valkDual(p)){p.animL=1;p.cool2=p.hero==='barbarian'?p.H.rate:Math.max(.14,.32-p.tier*.035);sfx(p.hero==='barbarian'?'axe':'knife')}
+function clientLocal(p,inp,dt){if(p.shOff>0)p.shOff-=dt;if(p.cdS>0)p.cdS-=dt;if(inp.fire&&!p.netFire)NET.cnt.fc=(NET.cnt.fc|0)+1;p.netFire=inp.fire;p.netFire2=!!inp.fire2;p.netDual=!!inp.dual;if(p.hero==='wizard'&&p.gat)gatSpin(p,!!inp.fire&&p.alive,dt);if(inp.fire2&&(p.cool2||0)<=0&&(valkDual(p)||valkFlat(p))){p.animL=1;p.cool2=p.hero==='barbarian'?p.H.rate:Math.max(.14,.32-p.tier*.035);sfx(p.hero==='barbarian'?'axe':'knife')}
  const wzStaff=p.hero==='wizard'&&!p.holy&&!p.gat;if(p.hero==='wizard'&&p.gat){if(p.gover>0&&inp.fire&&p.cool<=0){p.anim2=1;p.staffAt=performance.now();p.cool=.55;sfx('swing')}}else if(inp.fire&&p.cool<=0&&!(p.hero==='wizard'&&!wzStaff&&p.mana<2)){if(wzStaff){p.anim2=1;p.staffAt=performance.now();p.cool=.55;sfx('swing')}else{p.anim=1;p.cool=(p.hero==='barbarian'&&p.haxe?.2:p.H.rate)*(p.buff==='haste'&&p.buffT>0?.62:1);if(p.hero==='elf')p.draw=0;sfx(p.hero==='elf'&&p.xbow?'swish':{barbarian:'axe',elf:'arrow',wizard:'magic',valkyrie:'knife'}[p.hero])}}
  if(inp.a1){NET.cnt.a1++;if(p.cd1<=0){if(p.hero==='elf'){p.spcAt=G.time;sfx('potion')}if(p.hero==='barbarian'){p.shake=.5;rumble(p,350,1)}if(p.hero==='valkyrie'){p.anim=1;p.spcAt=G.time}if(p.hero==='wizard'&&p.mana>=25)p.healAt=performance.now()}}
  if(inp.shock)NET.cnt.sk=(NET.cnt.sk|0)+1;if(inp.a2){NET.cnt.a2++;if(p.hero==='elf'&&p.xbow){p.anim2=1;sfx('swing')}else if(p.hero==='wizard'&&p.gat){gatLoad();seeker(p)}else if(p.hero==='wizard'){p.anim2=1;p.staffAt=performance.now();sfx('swing')}}
