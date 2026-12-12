@@ -570,7 +570,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261211154750',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261212100205',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -1691,7 +1691,7 @@ function update(dt){
  const hs=players.filter(p=>!p.ai);if(!G.over&&hs.length&&hs.every(p=>!p.alive))gameOver();
 }
 const ITEMGLOW={potion:[.25,.45,1],key:[.9,.7,.25],treasure:[.9,.7,.2],charm:[1,.3,.6],food:[.5,.3,.1]};
-function flushAll(){for(const k in POOLS)POOLS[k].n=0;for(const k in GL)GL[k].n=0;for(const k in MPOOL)MPOOL[k].n=0;if(EELTOP)for(const P of EELTOP)P.n=0;for(const k in SKTOP)SKTOP[k].n=0;
+function flushAll(){K3D.n=0;for(const k in POOLS)POOLS[k].n=0;for(const k in GL)GL[k].n=0;for(const k in MPOOL)MPOOL[k].n=0;if(EELTOP)for(const P of EELTOP)P.n=0;for(const k in SKTOP)SKTOP[k].n=0;
  const put=(k,x,y,z,ry,rx,rz,s,sz,col)=>{const P=POOLS[k];if(P.n>=P.max)return;D.position.set(x,y,z);D.rotation.set(rx,ry,rz);D.scale.set(s,s,s*sz);D.updateMatrix();P.m.setMatrixAt(P.n,D.matrix);P.m.setColorAt(P.n,TC.setHex(col).convertSRGBToLinear());P.n++};
  const t=G.time;
  // Heavenly Whirlwind: both axes circle the Barbarian like helicopter blades
@@ -1709,7 +1709,7 @@ function flushAll(){for(const k in POOLS)POOLS[k].n=0;for(const k in GL)GL[k].n=
   if(e.type==='sorcerer')GL.orb.add(e.x+c*.6+s*.3,y+2.2,e.z-s*.6+c*.3,.6,.3,.8)}
  shotLights();
  for(const b of G.proj){if(b.dead)continue;const ry=Math.atan2(b.vx,b.vz);
-  if(b.kind==='axe'){if(b.alt&&!HAXE.ok)haxeLoad();if(b.alt&&HAXE.ok){D.rotation.order='YXZ';put('haxe',b.x,b.y,b.z,b.spin*1.6,PI/2,0,b.scale*.55,1,0xffffff);D.rotation.order='XYZ'}else put(b.tier>=5?'axe5':'axe',b.x,b.y,b.z,ry,b.spin,0,b.scale*.55,1,b.tint)}else if(b.kind==='knife'){const kk=b.tier>=5?'knife5':'knife',KP=MPOOL[kk];if(KP&&KP.ok&&KP.n<KP.max){const i=KP.n++;D.position.set(b.x,b.y-MSPR[kk].h/2,b.z);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();KP.m.setMatrixAt(i,D.matrix);KP.yaw.array[i]=0;KP.tint.array[i*3]=KP.tint.array[i*3+1]=KP.tint.array[i*3+2]=1}else put(kk,b.x,b.y,b.z,ry,b.spin*1.4,0,1.5,1,b.tint)}
+  if(b.kind==='axe'){if(b.alt&&!HAXE.ok)haxeLoad();if(b.alt&&HAXE.ok){D.rotation.order='YXZ';put('haxe',b.x,b.y,b.z,b.spin*1.6,PI/2,0,b.scale*.55,1,0xffffff);D.rotation.order='XYZ'}else put(b.tier>=5?'axe5':'axe',b.x,b.y,b.z,ry,b.spin,0,b.scale*.55,1,b.tint)}else if(b.kind==='knife'){const kk=b.tier>=5?'knife5':'knife',KP=MPOOL[kk];if(k3dPut(b)){}else if(KP&&KP.ok&&KP.n<KP.max){const i=KP.n++;D.position.set(b.x,b.y-MSPR[kk].h/2,b.z);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();KP.m.setMatrixAt(i,D.matrix);KP.yaw.array[i]=0;KP.tint.array[i*3]=KP.tint.array[i*3+1]=KP.tint.array[i*3+2]=1}else put(kk,b.x,b.y,b.z,ry,b.spin*1.4,0,1.5,1,b.tint)}
   else if(b.kind==='arrow')put('arrow',b.x,b.y,b.z,ry,0,0,1,1,b.tint);else if(b.kind==='fire'){put('fire',b.x,b.y,b.z,0,0,0,1,1,0xff7020);GL.orb.add(b.x,b.y,b.z,1,.45,.1)}else if(b.kind==='rock')put('rock',b.x,b.y,b.z,b.spin,b.spin*.7,0,1,1,0xffffff);else{put('bolt',b.x,b.y,b.z,ry,0,0,b.scale,5,b.tint);const c=RGB(b.tint);GL.orb.add(b.x,b.y,b.z,c[0],c[1],c[2])}
   if(b.glow&&b.tier>=3&&b.kind!=='bolt'){const c=RGB(b.glow);GL.orb.add(b.x,b.y,b.z,c[0]*.6,c[1]*.6,c[2]*.6)}}
  for(const f of G.eproj)if(!f.dead){put('fire',f.x,f.y,f.z,0,0,0,1+Math.sin(t*20)*.1,1,0xff7020);GL.orb.add(f.x,f.y,f.z,1,.45,.1)}
@@ -1722,7 +1722,7 @@ function flushAll(){for(const k in POOLS)POOLS[k].n=0;for(const k in GL)GL[k].n=
  for(const c of G.chests)GL.halo.add(c.x,.7,c.z,.35,.25,.08);
  for(const p of players)if(p.ai&&p.alive){const c=RGB(parseInt(p.H.css.slice(1),16));GL.orb.add(p.x,2.55,p.z,c[0]*.5,c[1]*.5,c[2]*.5)}
  if(G.exit&&!G.exitLocked){if(!G.glen){GL.halo.add(G.exit.x,.8,G.exit.z,.25,.9,.45);GL.halo.add(G.exit.x,2.4,G.exit.z,.12,.45,.22)}}
- for(const k in POOLS){const P=POOLS[k];P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true;if(P.m.instanceColor)P.m.instanceColor.needsUpdate=true}
+ if(K3D.m){K3D.m.count=K3D.n;K3D.m.instanceMatrix.needsUpdate=true}for(const k in POOLS){const P=POOLS[k];P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true;if(P.m.instanceColor)P.m.instanceColor.needsUpdate=true}
  if(EELTOP)for(const P of EELTOP){P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true}for(const k in SKTOP){const P=SKTOP[k];P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true}
  for(const k in MPOOL){const P=MPOOL[k];P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true;P.yaw.needsUpdate=true;P.tint.needsUpdate=true}
  for(const k in GL)GL[k].end()}
@@ -2257,7 +2257,7 @@ function xbBend(m,p){const mi=m.morphTargetInfluences;if(!mi)return;const tg=cla
 function xbFP(p,vr){const want=p.local&&!p.ai&&p.alive&&p.hero==='elf'&&p.xbow&&!vr;if(!want){if(p.xbF)p.xbF.visible=false;return false}xbLoad();if(XB.state!==2)return false;
  if(!p.xbF){p.xbF=xbMesh(true);p.xbF.scale.setScalar(.62);p.xbF.rotation.set(.05,.1,0);p.cam.add(p.xbF);setLayer(p.xbF,20+p.i)}p.xbF.visible=true;p.xbF.position.set(.27,-.31+Math.sin(G.time*7)*.006*(p.moving||0),-.58+p.anim*.07);xbBend(p.xbF,p);return true}
 function elfModelTick(p){const M=HM.elf,a=p.anim;hmAttach(M);
- if(p.xbow){xbLoad();if(XB.state===2){if(!M.xb){M.xb=xbMesh(true);M.xb.scale.setScalar(.72);M.xb.position.set(0,.01,.03)}{const xh=xbSwap(p)?XR.left:XR.right;if(M.xb.parent!==xh)xh.add(M.xb)}M.xb.visible=true;M.l.parts.bow.visible=false;if(M.str)M.str.visible=false;if(M.arrow)M.arrow.visible=false;ELF.drawn=false;xbBend(M.xb,p);return}}
+ if(p.xbow){xbLoad();if(XB.state===2){if(!M.xb)M.xb=xbMesh(true);xbHold(M.xb,p);M.l.parts.bow.visible=false;if(M.str)M.str.visible=false;if(M.arrow)M.arrow.visible=false;ELF.drawn=false;return}}
  else if(M.xb){M.xb.visible=false;M.l.parts.bow.visible=true;if(M.str)M.str.visible=true}
  if(!M.rest){const g=M.l.parts.bow.geometry;M.rest=g.attributes.position.array.slice();M.k=-1;
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));M.str=new THREE.Line(sg,new THREE.LineBasicMaterial({color:0xe8e2d0}));M.str.frustumCulled=false;M.l.add(M.str);
@@ -2317,8 +2317,11 @@ function wizHandsTick(p){p0=p;hmLoad('wizard');if(HM.wizard.state===2){wizModelT
  sh.getWorldPosition(_wp);sh.getWorldQuaternion(_wq);_f.set(0,0,-1).applyQuaternion(_wq);_f.y+=.35;_f.normalize();
  WH.staff.quaternion.setFromRotationMatrix(faceBasis(_wp,_f));if(p.anim2>0)WH.staff.rotateZ(Math.sin(p.anim2*PI)*.7);WH.staff.position.copy(_wp);WH.staff.visible=true;WH.sl.visible=true}
 // with "See my body" on, you play with the hero's own hands and weapons: the separate floating arms are put away
+const BXB={m:null};
+function xbHold(m,p){const left=xbSwap(p),xh=left?XR.left:XR.right;if(m.parent!==xh)xh.add(m);m.scale.set(left?-.72:.72,.72,.72);m.position.set(0,.01,.03);m.visible=true;xbBend(m,p)}
+function bodyXb(p){if(!p||p.hero!=='elf'||!p.xbow||!XR.right){if(BXB.m)BXB.m.visible=false;return}xbLoad();if(XB.state!==2)return;if(!BXB.m)BXB.m=xbMesh(true);xbHold(BXB.m,p)}
 function bodyHands(p){return !!(p&&p.i===0&&p.local&&renderer.xr.isPresenting&&COMF.body&&p.body&&p.body.h3&&p.body.h3.ik&&p.alive)}
-function vrArtTick(p){if(bodyHands(p)){vrArtHide();wizHide();if(p.vm)p.vm.root.visible=false;return}if(p.vm&&!VRART.on&&!p.vm.root.visible)p.vm.root.visible=true;if(!VRART.on||!p.alive||(G&&G.paused)){vrArtHide();wizHide();return}
+function vrArtTick(p){if(bodyHands(p)){vrArtHide();wizHide();if(p.vm)p.vm.root.visible=false;bodyXb(p);return}bodyXb(null);if(p.vm&&!VRART.on&&!p.vm.root.visible)p.vm.root.visible=true;if(!VRART.on||!p.alive||(G&&G.paused)){vrArtHide();wizHide();return}
  if(p.hero==='wizard'&&XR.left&&XR.right){vrArtHide();hmHide('wizard');wizHandsTick(p);return}
  if(p.hero==='elf'&&XR.left&&XR.right){hmLoad('elf');if(HM.elf.state===2){vrArtHide();for(const k in WH)if(WH[k])WH[k].visible=false;hmHide('elf');elfModelTick(p);return}}
  if(p.hero==='barbarian'&&XR.left&&XR.right){hmLoad('barbarian');if(HM.barbarian.state===2){vrArtHide();for(const k in WH)if(WH[k])WH[k].visible=false;hmHide('barbarian');barbModelTick(p);return}}
@@ -2521,6 +2524,14 @@ function wizStaff(R,p){if(!R.staff){{const g=new THREE.Group(),wood=new THREE.Me
 const _ik={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),t:new THREE.Vector3(),e:new THREE.Vector3(),d1:new THREE.Vector3(),d2:new THREE.Vector3(),pole:new THREE.Vector3(),q:new THREE.Quaternion(),pq:new THREE.Quaternion(),wq:new THREE.Quaternion()};
 // turn a bone (in world space) by quaternion dq, keeping the result in its parent's space
 function ikTurn(bone,dq){bone.getWorldQuaternion(_ik.wq);_ik.wq.premultiply(dq);bone.parent.getWorldQuaternion(_ik.pq);bone.quaternion.copy(_ik.pq.invert?_ik.pq.invert():_ik.pq.inverse()).multiply(_ik.wq);bone.updateMatrixWorld(true)}
+// turn a hand so its fingers run along the controller and the thumb sits on top, as if gripping it
+const _hb={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),f:new THREE.Vector3(),t:new THREE.Vector3(),F:new THREE.Vector3(),T:new THREE.Vector3(),q:new THREE.Quaternion(),q2:new THREE.Quaternion(),m1:new THREE.Matrix4(),m2:new THREE.Matrix4()};
+function ikHand(R,side,ctrl){const B=n=>R.bones.find(b=>b.name===n),hd=B(side+'Hand'),mid=B(side+'HandMiddle1'),th=B(side+'HandThumb1');if(!hd||!mid||!th||!hd.parent)return;
+ hd.getWorldPosition(_hb.a);mid.getWorldPosition(_hb.b);th.getWorldPosition(_hb.c);_hb.f.copy(_hb.b).sub(_hb.a).normalize();_hb.t.copy(_hb.c).sub(_hb.a);_hb.t.addScaledVector(_hb.f,-_hb.t.dot(_hb.f)).normalize();
+ ctrl.getWorldQuaternion(_hb.q);_hb.F.set(0,-.35,-1).normalize().applyQuaternion(_hb.q);_hb.T.set(0,1,-.35).normalize().applyQuaternion(_hb.q);_hb.T.addScaledVector(_hb.F,-_hb.T.dot(_hb.F)).normalize();
+ const s1=new THREE.Vector3().crossVectors(_hb.f,_hb.t),s2=new THREE.Vector3().crossVectors(_hb.F,_hb.T);
+ _hb.m1.makeBasis(_hb.f,_hb.t,s1);_hb.m2.makeBasis(_hb.F,_hb.T,s2);_hb.m2.multiply(_hb.m1.transpose());_hb.q2.setFromRotationMatrix(_hb.m2);
+ hd.getWorldQuaternion(_hb.q);_hb.q.premultiply(_hb.q2);hd.parent.getWorldQuaternion(_hb.q2);hd.quaternion.copy(_hb.q2.invert().multiply(_hb.q));hd.updateMatrixWorld(true)}
 function ikArm(R,side,T,poleDir){const up=R.bones.find(b=>b.name===side+'Arm'),lo=R.bones.find(b=>b.name===side+'ForeArm'),hd=R.bones.find(b=>b.name===side+'Hand');if(!up||!lo||!hd)return;
  up.getWorldPosition(_ik.a);lo.getWorldPosition(_ik.b);hd.getWorldPosition(_ik.c);const l1=_ik.a.distanceTo(_ik.b),l2=_ik.b.distanceTo(_ik.c);
  _ik.t.copy(T).sub(_ik.a);let d=_ik.t.length();const dm=Math.max(.01,Math.min(d,(l1+l2)*.995));_ik.t.multiplyScalar(dm/(d||1));d=dm;
@@ -2535,9 +2546,17 @@ const VSW={state:0,geo:null,mat:null},VSW_M={RightHand:[-0.0786, 0.26861, -0.008
 // her fingers close around the blade handles (fixed fist on the four fingers)
 const VFIST={RightHandIndex1:[-0.2991, 0.5896, 0.5098, 0.5506],RightHandIndex2:[-0.4013, -0.3246, 0.5042, 0.6924],RightHandIndex3:[0.0329, 0.2932, 0.5655, 0.7702],RightHandMiddle1:[0.5656, -0.5006, 0.3034, 0.5808],RightHandMiddle2:[0.6564, 0.3013, -0.1548, 0.6741],RightHandMiddle3:[0.5213, 0.3765, -0.2002, 0.7392],RightHandRing1:[-0.6682, 0.696, 0.0722, -0.2527],RightHandRing2:[-0.1665, -0.4402, 0.6438, -0.6033],RightHandRing3:[0.0482, 0.4402, -0.5325, 0.7214],RightHandPinky1:[-0.6692, 0.7038, 0.175, -0.1618],RightHandPinky2:[-0.006, 0.4465, -0.6176, 0.6474],RightHandPinky3:[-0.12, 0.4739, -0.5236, 0.6977],LeftHandIndex1:[-0.5834, 0.0399, 0.0807, 0.8072],LeftHandIndex2:[-0.705, -0.003, 0.007, 0.7091],LeftHandIndex3:[-0.6972, -0.0069, 0.0113, 0.7168],LeftHandMiddle1:[-0.6273, 0.0306, 0.0938, 0.7725],LeftHandMiddle2:[0.7574, 0.0145, -0.0333, -0.6519],LeftHandMiddle3:[0.7412, 0.0243, -0.0402, -0.6696],LeftHandRing1:[-0.6595, 0.0059, 0.0899, 0.7462],LeftHandRing2:[0.7808, 0.0603, -0.0308, -0.6211],LeftHandRing3:[0.7655, 0.0987, -0.0211, -0.6354],LeftHandPinky1:[-0.6737, -0.0359, 0.1139, 0.7293],LeftHandPinky2:[0.7294, 0.0603, -0.0551, -0.6792],LeftHandPinky3:[0.7869, 0.1612, -0.0094, -0.5956],RightHandThumb1:[0.4104, 0.6484, 0.2472, 0.5916],LeftHandThumb1:[-0.0941, 0.1042, 0.0754, 0.9872],RightHandThumb2:[-0.2853, -0.1207, 0.364, 0.8784],LeftHandThumb2:[-0.0235, -0.0133, 0.6409, 0.7672],RightHandThumb3:[-0.0845, 0.0957, 0.4504, 0.8837],LeftHandThumb3:[-0.0589, -0.0288, 0.5257, 0.8481]};
 function valkGrip(R){if(!R.fing){R.fing=R.bones.filter(b=>VFIST[b.name]).map(b=>[b,new THREE.Quaternion().fromArray(VFIST[b.name])])}for(const [b,q] of R.fing)b.quaternion.copy(q)}
+// ---------- the Valkyrie's thrown blades: her own 3D sword model, flying point first and tumbling
+const K3D={m:null,n:0,base:null,len:1};
+function k3dPut(b){vswLoad();if(VSW.state!==2)return false;if(!K3D.m){const g=VSW.geo;g.computeBoundingBox();const bb=g.boundingBox,sz=new THREE.Vector3();bb.getSize(sz);const ax=sz.x>=sz.y&&sz.x>=sz.z?'x':sz.y>=sz.z?'y':'z';K3D.len=sz[ax];K3D.ctr=bb.getCenter(new THREE.Vector3());
+  K3D.base=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0),new THREE.Vector3(0,0,1));K3D.m=new THREE.InstancedMesh(g,VSW.mat,160);K3D.m.frustumCulled=false;K3D.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);K3D.m.count=0;scene.add(K3D.m)}
+ if(K3D.n>=160)return false;const L=(b.tier>=5?.95:.8),sc=L/K3D.len,yaw=Math.atan2(b.vx,b.vz);_kq.setFromAxisAngle(_kY,yaw);_kq2.setFromAxisAngle(_kX,b.spin!=null?b.spin:G.time*16+b.x);_kq.multiply(_kq2).multiply(K3D.base);
+ _kp.copy(K3D.ctr).multiplyScalar(-sc).applyQuaternion(_kq).add(_kv.set(b.x,b.y,b.z));_km.compose(_kp,_kq,_ks.setScalar(sc));K3D.m.setMatrixAt(K3D.n++,_km);
+ if(b.tier>=3)GL.halo.add(b.x,b.y,b.z,.2,.18,.12);return true}
+const _kq=new THREE.Quaternion(),_kq2=new THREE.Quaternion(),_kY=new THREE.Vector3(0,1,0),_kX=new THREE.Vector3(1,0,0),_kp=new THREE.Vector3(),_kv=new THREE.Vector3(),_ks=new THREE.Vector3(),_km=new THREE.Matrix4();
 function vswLoad(){fpModel(VSW,'vsword',(P,t)=>{VSW.geo=P.vsword;VSW.mat=new THREE.MeshStandardMaterial({map:t,metalness:.3,roughness:.5,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.08})})}
 function valk3dTick(p,R,dt){vswLoad();if(VSW.state===2&&!R.vsw){R.vsw=[];for(const bn of ['RightHand','LeftHand']){const b=R.bones.find(x=>x.name===bn);if(!b)continue;const m=new THREE.Mesh(VSW.geo,VSW.mat);m.frustumCulled=false;m.matrixAutoUpdate=false;m.matrix.fromArray(VSW_M[bn]);b.add(m);R.vsw.push(m)}}
- if(R.vsw)for(const m of R.vsw){m.visible=p.alive&&(!(p.local&&p.i===0&&renderer.xr.isPresenting)||bodyHands(p));m.layers.mask=R.mesh.layers.mask}const fly=p.flyH>.1;R.g.rotation.order='YXZ';R.lean=(R.lean||0)+((fly?.22:0)-(R.lean||0))*Math.min(1,dt*4);R.g.rotation.x=R.lean;
+ if(R.vsw)R.vsw.forEach((m,k)=>{const a=k===0?p.anim:(p.animL||0),out=a>.12&&a<.75;m.visible=p.alive&&!out&&(!(p.local&&p.i===0&&renderer.xr.isPresenting)||bodyHands(p));m.layers.mask=R.mesh.layers.mask});const fly=p.flyH>.1;R.g.rotation.order='YXZ';R.lean=(R.lean||0)+((fly?.22:0)-(R.lean||0))*Math.min(1,dt*4);R.g.rotation.x=R.lean;
  wingsLoad();if(WING.state!==2)return;if(!R.vw){const sp=R.bones.find(b=>b.name==='Spine2');if(!sp)return;const h=new THREE.Group();h.matrixAutoUpdate=false;h.matrix.fromArray(VWING_M);const l=new THREE.Mesh(WING.l,WING.mat),r=new THREE.Mesh(WING.r,WING.mat);for(const [m,sg] of [[l,-1],[r,1]]){m.frustumCulled=false;m.position.x=sg*.045/.48;m.sg=sg;h.add(m)}sp.add(h);R.vw=h}
  const t=G.time+p.i,beat=fly?.15+.8*(.5+.5*Math.sin(t*12)):.6+Math.sin(t*1.8)*.05,lm=R.mesh.layers.mask;R.vw.visible=p.alive;for(const m of R.vw.children){m.rotation.y=-m.sg*beat;m.layers.mask=lm}R.vw.layers.mask=lm}
 // angle difference folded into -PI..PI
@@ -2573,6 +2592,7 @@ function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-
  const out=new THREE.Vector3(Math.cos(byaw),0,-Math.sin(byaw)),dn=new THREE.Vector3(0,-1,0);
  if(v[12])ikArm(R,'Right',W(v[6],v[7],v[8],new THREE.Vector3()),dn.clone().addScaledVector(out,-.6));
  if(v[11])ikArm(R,'Left',W(v[3],v[4],v[5],new THREE.Vector3()),dn.clone().addScaledVector(out,.6));
+ if(mine){if(XR.right&&v[12])ikHand(R,'Right',XR.right);if(XR.left&&v[11])ikHand(R,'Left',XR.left)}
  // your own body from inside: no head in your eyes
  if(hb)hb.scale.setScalar(mine?.001:1)}
 function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
@@ -2611,7 +2631,7 @@ function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
  if(p.hero==='barbarian'){if(p.haxe){haxeLoad();if(HAXE.ok&&!R.hxR){const mk=(bn,mir)=>{const lb=R.bones.find(b=>b.name===bn);if(!lb)return null;const m=new THREE.Mesh(HAXE.h,mir?HAXE.matM:HAXE.mat);m.frustumCulled=false;if(mir){m.matrixAutoUpdate=false;m.matrix.fromArray(HAXE_LM)}lb.add(m);return m};
    if(!HAXE.matM){HAXE.matM=HAXE.mat.clone();HAXE.matM.side=THREE.DoubleSide}R.hxR=mk('RightHand',false);R.hxL=mk('LeftHand',true)}}
   const thr=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||p.heliT>0,on=!!(p.haxe&&R.hxR)&&(!(p.local&&p.i===0&&renderer.xr.isPresenting)||bodyHands(p));for(const [m,v] of [[R.hxR,on&&!p.outR&&!(p.heliT>0)],[R.hxL,on&&!p.outL&&!(p.heliT>0)]])if(m){m.visible=v;m.layers.mask=R.mesh.layers.mask}}
- if(R.ax.length){const thrown=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||!!R.hxR&&!!p.haxe,t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'){if(p.xbow){xbLoad();if(XB.state===2&&!R.xb){const rb=R.bones.find(b=>b.name==='RightHand');R.xb=xbMesh(true);R.xb.matrixAutoUpdate=false;R.xb.matrix.fromArray(XB_RM);(rb||R.ax[0].parent).add(R.xb)}if(R.xb){R.ax[0].visible=false;R.xb.visible=R.g.visible&&(!(p.local&&p.i===0&&renderer.xr.isPresenting)||bodyHands(p));R.xb.layers.mask=R.mesh.layers.mask;xbBend(R.xb,p)}}else if(R.xb)R.xb.visible=false}
+ if(R.ax.length){const thrown=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||!!R.hxR&&!!p.haxe,t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'){if(p.xbow){xbLoad();if(XB.state===2&&!R.xb){const rb=R.bones.find(b=>b.name==='RightHand');R.xb=xbMesh(true);R.xb.matrixAutoUpdate=false;R.xb.matrix.fromArray(XB_RM);(rb||R.ax[0].parent).add(R.xb)}if(R.xb){R.ax[0].visible=false;R.xb.visible=R.g.visible&&!(p.local&&p.i===0&&renderer.xr.isPresenting);R.xb.layers.mask=R.mesh.layers.mask;xbBend(R.xb,p)}}else if(R.xb)R.xb.visible=false}
   if(p.hero==='elf'&&!p.xbow&&R.ax[0].morphTargetInfluences){if(p.anim>(p._ls||0)+.3)p.lastShot=G.time;p._ls=p.anim;const shooting=G.time-(p.lastShot||-9)<.9;const tg=shooting?clamp(1-p.anim*1.6,0,1):0;const mi=R.ax[0].morphTargetInfluences;mi[0]+=(tg-mi[0])*Math.min(1,(tg<mi[0]?40:9)*(dt||.016))}if(p.hero==='barbarian'){const am=R.ax[t5?1:0].material,t=p.tier;texGlow(am);am.emissive.setHex(t>=3?(p.H.glow&&p.H.glow[t-1])||0xff8040:0xffffff);am.emissiveIntensity=t>=3?.4:.1}}
  if(p.hero==='valkyrie'&&R.vsw)valkGrip(R);R.g.updateMatrixWorld(true);h3dIK(p,R);if(!R.ik){const hb=R.bones.find(x=>x.name==='Head');if(hb&&hb.scale.x<.5)hb.scale.setScalar(1)}
  const fl=p.hurt>.5&&alive;R.mat.emissive.setHex(fl?0x5a1008:0x1a1410)}
