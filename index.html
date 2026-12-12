@@ -559,7 +559,7 @@ const POOLS={
  sorcerer:new Pool(GEO.sorcerer,stdv({roughness:.55,emissive:0x14061e}),300),
  gargoyle:new Pool(GEO.demon,stdv({roughness:.5,emissive:0x0a2004,side:THREE.DoubleSide}),420),naga:new Pool(GEO.grunt,stdv({roughness:.6}),300),eel:new Pool(GEO.ghost,stdv({roughness:.3,emissive:0x0a3a14}),200),drowned:new Pool(GEO.grunt,stdv({roughness:.8}),300),gremlin:new Pool(GEO.grunt,stdv({roughness:.7}),120),drownbrute:new Pool(GEO.grunt,stdv({roughness:.8}),200),
  death:new Pool(GEO.death,stdv({roughness:.95,metalness:.1,side:THREE.DoubleSide}),20),
- axe:new Pool(GEO.axe,stdv({metalness:.85,roughness:.32}),150),haxe:new Pool(new THREE.BoxGeometry(.001,.001,.001),stdv({metalness:.55,roughness:.35,emissive:0x302818}),80),axe5:new Pool(GEO.axe5,stdv({metalness:.85,roughness:.32,emissive:0x203040}),150),
+ axe:new Pool(GEO.axe,stdv({metalness:.85,roughness:.32}),150),haxe:new Pool(new THREE.BoxGeometry(.001,.001,.001),stdv({metalness:.55,roughness:.35,emissive:0x302818}),80),naxe:new Pool(new THREE.BoxGeometry(.001,.001,.001),stdv({metalness:.25,roughness:.6}),150),axe5:new Pool(GEO.axe5,stdv({metalness:.85,roughness:.32,emissive:0x203040}),150),
  arrow:new Pool(GEO.arrow,stdv({roughness:.6}),400),
  knife:new Pool(GEO.knife,stdv({metalness:.85,roughness:.3}),400),knife5:new Pool(GEO.knife5,stdv({metalness:.85,roughness:.3,emissive:0x103040}),400),
  rock:new Pool(Dd(.22),std({color:0x7a7068,roughness:.95}),80),
@@ -570,7 +570,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261212100205',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261212150807',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -1709,7 +1709,7 @@ function flushAll(){K3D.n=0;for(const k in POOLS)POOLS[k].n=0;for(const k in GL)
   if(e.type==='sorcerer')GL.orb.add(e.x+c*.6+s*.3,y+2.2,e.z-s*.6+c*.3,.6,.3,.8)}
  shotLights();
  for(const b of G.proj){if(b.dead)continue;const ry=Math.atan2(b.vx,b.vz);
-  if(b.kind==='axe'){if(b.alt&&!HAXE.ok)haxeLoad();if(b.alt&&HAXE.ok){D.rotation.order='YXZ';put('haxe',b.x,b.y,b.z,b.spin*1.6,PI/2,0,b.scale*.55,1,0xffffff);D.rotation.order='XYZ'}else put(b.tier>=5?'axe5':'axe',b.x,b.y,b.z,ry,b.spin,0,b.scale*.55,1,b.tint)}else if(b.kind==='knife'){const kk=b.tier>=5?'knife5':'knife',KP=MPOOL[kk];if(k3dPut(b)){}else if(KP&&KP.ok&&KP.n<KP.max){const i=KP.n++;D.position.set(b.x,b.y-MSPR[kk].h/2,b.z);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();KP.m.setMatrixAt(i,D.matrix);KP.yaw.array[i]=0;KP.tint.array[i*3]=KP.tint.array[i*3+1]=KP.tint.array[i*3+2]=1}else put(kk,b.x,b.y,b.z,ry,b.spin*1.4,0,1.5,1,b.tint)}
+  if(b.kind==='axe'){if(b.alt&&!HAXE.ok)haxeLoad();if(b.alt&&HAXE.ok){D.rotation.order='YXZ';put('haxe',b.x,b.y,b.z,b.spin*1.6,PI/2,0,b.scale*.55,1,0xffffff);D.rotation.order='XYZ'}else{if(!NAXE.ok)naxeLoad();if(NAXE.ok){D.rotation.order='YXZ';put('naxe',b.x,b.y,b.z,b.spin*1.6,PI/2,0,b.scale*.55,1,b.tint||0xffffff);D.rotation.order='XYZ';if(b.tier>=3)GL.halo.add(b.x,b.y,b.z,.16,.12,.08)}else put(b.tier>=5?'axe5':'axe',b.x,b.y,b.z,ry,b.spin,0,b.scale*.55,1,b.tint)}}else if(b.kind==='knife'){const kk=b.tier>=5?'knife5':'knife',KP=MPOOL[kk];if(k3dPut(b)){}else if(KP&&KP.ok&&KP.n<KP.max){const i=KP.n++;D.position.set(b.x,b.y-MSPR[kk].h/2,b.z);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();KP.m.setMatrixAt(i,D.matrix);KP.yaw.array[i]=0;KP.tint.array[i*3]=KP.tint.array[i*3+1]=KP.tint.array[i*3+2]=1}else put(kk,b.x,b.y,b.z,ry,b.spin*1.4,0,1.5,1,b.tint)}
   else if(b.kind==='arrow')put('arrow',b.x,b.y,b.z,ry,0,0,1,1,b.tint);else if(b.kind==='fire'){put('fire',b.x,b.y,b.z,0,0,0,1,1,0xff7020);GL.orb.add(b.x,b.y,b.z,1,.45,.1)}else if(b.kind==='rock')put('rock',b.x,b.y,b.z,b.spin,b.spin*.7,0,1,1,0xffffff);else{put('bolt',b.x,b.y,b.z,ry,0,0,b.scale,5,b.tint);const c=RGB(b.tint);GL.orb.add(b.x,b.y,b.z,c[0],c[1],c[2])}
   if(b.glow&&b.tier>=3&&b.kind!=='bolt'){const c=RGB(b.glow);GL.orb.add(b.x,b.y,b.z,c[0]*.6,c[1]*.6,c[2]*.6)}}
  for(const f of G.eproj)if(!f.dead){put('fire',f.x,f.y,f.z,0,0,0,1+Math.sin(t*20)*.1,1,0xff7020);GL.orb.add(f.x,f.y,f.z,1,.45,.1)}
@@ -2209,6 +2209,15 @@ function haxeLoad(){fpModel(HAXE,'haxe',(P,t)=>{HAXE.h=P.haxe_h;HAXE.mat=new THR
 const HAXE_LM=[0.0651,-0.0027,0.9979,0,0.0365,0.9993,0.0003,0,0.9972,-0.0364,-0.0651,0,-0.0031,-0.0054,0.0005,1];
 const XB_RM=[-0.27593,-0.16262,0.0795,0,-0.15715,0.14329,-0.25233,0,0.08982,-0.24884,-0.19725,0,-0.01392,0.03273,0.01862,1];
 const HAXEV={state:0,geo:null,mat:null};
+// ---------- the Barbarian's axe for power levels 1-5 (the Heavenly Axe stays the bought weapon). Each power level tints it.
+// One model in three placements like the Heavenly Axe: on his body's hand, thrown, and in VR hands. VR uses the 4K picture.
+const NAXE={state:0,ok:0,h:null,t:null,mat:null,tex:null,k4:0},NAXEV={state:0,geo:null,mat:null};
+function naxeLoad(){fpModel(NAXE,'naxe',(P,t)=>{NAXE.h=P.naxe_h;NAXE.t=P.naxe_t;NAXEV.geo=P.naxe_v;NAXE.tex=t;NAXE.mat=new THREE.MeshStandardMaterial({map:t,metalness:.25,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.08});
+  NAXE.matM=NAXE.mat.clone();NAXE.matM.side=THREE.DoubleSide;NAXEV.mat=NAXE.mat.clone();NAXEV.mat.side=THREE.DoubleSide;const pl=POOLS.naxe;if(pl){pl.m.geometry=P.naxe_t;pl.m.material.map=t;texGlow(pl.m.material);pl.m.material.emissiveIntensity=.08;pl.m.material.needsUpdate=true}NAXE.ok=1;NAXEV.state=2})}
+function naxevLoad(){naxeLoad()}
+function naxe4k(){if(NAXE.k4||!NAXE.ok||!renderer.xr.isPresenting)return;NAXE.k4=1;texLoader.load(V('fp/naxe_4k.jpg'),t=>{t.encoding=THREE.sRGBEncoding;sharpTex(t);for(const m of [NAXE.mat,NAXE.matM,NAXEV.mat,POOLS.naxe&&POOLS.naxe.m.material])if(m){m.map=t;m.emissiveMap=t;m.needsUpdate=true}},undefined,()=>{NAXE.k4=0})}
+// power-level colour: a tint over the steel and wood, and from level 3 a glow in the hero's colour
+function naxeTier(m,p){const t=p.tier||1;m.color.setHex((p.H.tint&&p.H.tint[t-1])||0xffffff);m.emissive.setHex(t>=3?(p.H.glow&&p.H.glow[t-1])||0xff8040:0xffffff);m.emissiveIntensity=t>=3?.32:.08}
 function haxevLoad(){fpModel(HAXEV,'haxe_v',(P,t)=>{HAXEV.geo=P.haxe_v;HAXEV.mat=new THREE.MeshStandardMaterial({map:t,metalness:.2,roughness:.62,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.1,side:THREE.DoubleSide})},'haxe')}
 // ---------- Heavenly Gatling Staff: staff body, a spinning barrel, and the winged cap (the Heavenly Seeker)
 const GAT={state:0,body:null,bar:null,cap:null,mat:null,snd:{}};
@@ -2286,13 +2295,13 @@ function barbModelTick(p){const M=HM.barbarian,a=p.anim,t=p.tier;hmAttach(M);
  const out=a>.12&&a<.7,five=t>=5,P=M.r.parts;P.hand.visible=P.axe.visible=!out&&!five;P.hand5.visible=P.axe5.visible=!out&&five;P.empty.visible=out;
  const ax=five?P.axe5:P.axe;texGlow(ax.material);ax.material.emissive.setHex(t>=3?(p.H.glow&&p.H.glow[t-1])||0xff8040:0xffffff);ax.material.emissiveIntensity=t>=3?.4:.12;
  M.l.position.set(0,Math.sin(p.bob||0)*.006,0);
- if(p.haxe){haxevLoad();if(HAXEV.state===2){
-  if(!M.hxr){M.hxr=new THREE.Mesh(HAXEV.geo,HAXEV.mat);M.hxr.frustumCulled=false;M.r.add(M.hxr);
-   const g=new THREE.Group(),fist=new THREE.Mesh(P.hand.geometry,P.hand.material.clone()),ax=new THREE.Mesh(HAXEV.geo,HAXEV.mat);fist.material.side=THREE.DoubleSide;for(const m of [fist,ax]){m.frustumCulled=false;g.add(m)}g.scale.x=-1;g.fist=fist;g.ax=ax;M.lx=g;g.traverse(c=>{c.renderOrder=986;c.layers.mask=M.r.layers.mask})}
-  const whirl=p.heliT>0,outR=!!p.outR||whirl,aL=p.animL||0,outL=!!p.outL||whirl;
-  P.axe.visible=P.axe5.visible=P.hand5.visible=false;P.hand.visible=!outR;P.empty.visible=outR;M.hxr.visible=!outR;
-  if(M.lx.parent!==XR.left)XR.left.add(M.lx);const sL=aL>.55?Math.sin((1-aL)/.45*PI):0;M.lx.position.set(0,sL*.04,-sL*.14);M.lx.rotation.x=-sL*.7;M.lx.visible=!outL&&handNear(XR.left);M.l.visible=outL&&handNear(XR.left);return}}
- if(M.hxr){M.hxr.visible=false;if(M.lx)M.lx.visible=false}}
+ {const hv=!!p.haxe,VS=hv?HAXEV:NAXEV;if(hv)haxevLoad();else{naxevLoad();naxe4k()}const oth=hv?M.nx:M.hx;if(oth){oth.r.visible=false;oth.l.visible=false}
+ if(VS.state===2){let C=hv?M.hx:M.nx;if(!C){const r=new THREE.Mesh(VS.geo,hv?VS.mat:VS.mat.clone());r.frustumCulled=false;M.r.add(r);
+   const g=new THREE.Group(),fist=new THREE.Mesh(P.hand.geometry,P.hand.material.clone()),ax=new THREE.Mesh(VS.geo,hv?VS.mat:VS.mat.clone());fist.material.side=THREE.DoubleSide;for(const m of [fist,ax]){m.frustumCulled=false;g.add(m)}g.scale.x=-1;g.fist=fist;g.ax=ax;g.traverse(c=>{c.renderOrder=986;c.layers.mask=M.r.layers.mask});C={r,l:g};if(hv)M.hx=C;else M.nx=C}
+  const dual=hv||!!p.axe2,whirl=p.heliT>0,outR=(dual?!!p.outR:out)||whirl,aL=p.animL||0,outL=!!p.outL||whirl;if(!hv){naxeTier(C.r.material,p);naxeTier(C.l.ax.material,p)}
+  P.axe.visible=P.axe5.visible=P.hand5.visible=false;P.hand.visible=!outR;P.empty.visible=outR;C.r.visible=!outR;
+  if(dual){if(C.l.parent!==XR.left)XR.left.add(C.l);const sL=aL>.55?Math.sin((1-aL)/.45*PI):0;C.l.position.set(0,sL*.04,-sL*.14);C.l.rotation.x=-sL*.7;C.l.visible=!outL&&handNear(XR.left);M.l.visible=outL&&handNear(XR.left)}else{C.l.visible=false;M.l.visible=handNear(XR.left)}return}}
+ }
 function wizModelTick(p){const M=HM.wizard,firing=p.anim>.05,sw=wizSwap(p),mh=sw?XR.left:XR.right,sh=sw?XR.right:XR.left;
  if(M.r.parent!==mh)mh.add(M.r);if(M.l.parent!==sh)sh.add(M.l);M.r.scale.x=M.l.scale.x=sw?-1:1;if(sw&&!M.dbl){M.dbl=1;for(const g of [M.r,M.l])g.traverse(c=>{if(c.material){c.material.side=THREE.DoubleSide;c.material.needsUpdate=true}})}M.r.visible=handNear(mh);M.l.visible=handNear(sh);
  if(p.gat){gatLoad();if(GAT.state===2){if(!M.gat){M.gat=gatMesh();M.gat.scale.setScalar(.8);M.gat.position.set(0,-.035,.08);M.gat.traverse(c=>c.renderOrder=986)}if(M.gat.parent!==mh)mh.add(M.gat);M.gat.layers.mask=M.r.layers.mask;M.gat.traverse(c=>c.layers.mask=M.r.layers.mask);M.gat.visible=handNear(mh);gatPose(M.gat,p);M.l.visible=false;M.r.parts.disk.visible=false;M.r.position.set(0,p.gfire?Math.random()*.004:0,0);for(const k of ['hand','staff','sr','sl'])if(WH[k])WH[k].visible=false;return}}
@@ -2628,10 +2637,13 @@ function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
  if(aw>0&&!R.aup){const pb=skPel(X,fps,R.at,false,R.pb);for(let k=0;k<3;k++)pa[k]+=(pb[k]-pa[k])*aw}R.bones[0].position.set(pa[0],pa[1],pa[2]);
  // the axe leaves his hand as he throws it
  if(p.hero==='wizard')wizStaff(R,p);
- if(p.hero==='barbarian'){if(p.haxe){haxeLoad();if(HAXE.ok&&!R.hxR){const mk=(bn,mir)=>{const lb=R.bones.find(b=>b.name===bn);if(!lb)return null;const m=new THREE.Mesh(HAXE.h,mir?HAXE.matM:HAXE.mat);m.frustumCulled=false;if(mir){m.matrixAutoUpdate=false;m.matrix.fromArray(HAXE_LM)}lb.add(m);return m};
-   if(!HAXE.matM){HAXE.matM=HAXE.mat.clone();HAXE.matM.side=THREE.DoubleSide}R.hxR=mk('RightHand',false);R.hxL=mk('LeftHand',true)}}
-  const thr=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||p.heliT>0,on=!!(p.haxe&&R.hxR)&&(!(p.local&&p.i===0&&renderer.xr.isPresenting)||bodyHands(p));for(const [m,v] of [[R.hxR,on&&!p.outR&&!(p.heliT>0)],[R.hxL,on&&!p.outL&&!(p.heliT>0)]])if(m){m.visible=v;m.layers.mask=R.mesh.layers.mask}}
- if(R.ax.length){const thrown=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||!!R.hxR&&!!p.haxe,t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'){if(p.xbow){xbLoad();if(XB.state===2&&!R.xb){const rb=R.bones.find(b=>b.name==='RightHand');R.xb=xbMesh(true);R.xb.matrixAutoUpdate=false;R.xb.matrix.fromArray(XB_RM);(rb||R.ax[0].parent).add(R.xb)}if(R.xb){R.ax[0].visible=false;R.xb.visible=R.g.visible&&!(p.local&&p.i===0&&renderer.xr.isPresenting);R.xb.layers.mask=R.mesh.layers.mask;xbBend(R.xb,p)}}else if(R.xb)R.xb.visible=false}
+ if(p.hero==='barbarian'){const hv=!!p.haxe,S=hv?HAXE:NAXE,key=hv?'hx':'nx',oth=hv?'nx':'hx';if(hv)haxeLoad();else{naxeLoad();naxe4k()}
+  if(S.ok&&!R[key+'R']){if(hv&&!HAXE.matM){HAXE.matM=HAXE.mat.clone();HAXE.matM.side=THREE.DoubleSide}const mat=hv?HAXE.mat:NAXE.mat.clone(),matM=hv?HAXE.matM:NAXE.matM.clone();
+   const mk=(bn,mir)=>{const lb=R.bones.find(b=>b.name===bn);if(!lb)return null;const m=new THREE.Mesh(S.h,mir?matM:mat);m.frustumCulled=false;if(mir){m.matrixAutoUpdate=false;m.matrix.fromArray(HAXE_LM)}lb.add(m);return m};R[key+'R']=mk('RightHand',false);R[key+'L']=mk('LeftHand',true)}
+  for(const m of [R[oth+'R'],R[oth+'L']])if(m)m.visible=false;
+  const thr=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55),on=!!R[key+'R']&&(!(p.local&&p.i===0&&renderer.xr.isPresenting)||bodyHands(p)),dual=hv||!!p.axe2;
+  for(const [m,v] of [[R[key+'R'],on&&!p.outR&&!(p.heliT>0)&&(dual||!thr)],[R[key+'L'],on&&dual&&!p.outL&&!(p.heliT>0)]])if(m){m.visible=v;m.layers.mask=R.mesh.layers.mask;if(!hv)naxeTier(m.material,p)}}
+ if(R.ax.length){const thrown=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||(p.hero==='barbarian'&&!!(p.haxe?R.hxR:R.nxR)),t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'){if(p.xbow){xbLoad();if(XB.state===2&&!R.xb){const rb=R.bones.find(b=>b.name==='RightHand');R.xb=xbMesh(true);R.xb.matrixAutoUpdate=false;R.xb.matrix.fromArray(XB_RM);(rb||R.ax[0].parent).add(R.xb)}if(R.xb){R.ax[0].visible=false;R.xb.visible=R.g.visible&&!(p.local&&p.i===0&&renderer.xr.isPresenting);R.xb.layers.mask=R.mesh.layers.mask;xbBend(R.xb,p)}}else if(R.xb)R.xb.visible=false}
   if(p.hero==='elf'&&!p.xbow&&R.ax[0].morphTargetInfluences){if(p.anim>(p._ls||0)+.3)p.lastShot=G.time;p._ls=p.anim;const shooting=G.time-(p.lastShot||-9)<.9;const tg=shooting?clamp(1-p.anim*1.6,0,1):0;const mi=R.ax[0].morphTargetInfluences;mi[0]+=(tg-mi[0])*Math.min(1,(tg<mi[0]?40:9)*(dt||.016))}if(p.hero==='barbarian'){const am=R.ax[t5?1:0].material,t=p.tier;texGlow(am);am.emissive.setHex(t>=3?(p.H.glow&&p.H.glow[t-1])||0xff8040:0xffffff);am.emissiveIntensity=t>=3?.4:.1}}
  if(p.hero==='valkyrie'&&R.vsw)valkGrip(R);R.g.updateMatrixWorld(true);h3dIK(p,R);if(!R.ik){const hb=R.bones.find(x=>x.name==='Head');if(hb&&hb.scale.x<.5)hb.scale.setScalar(1)}
  const fl=p.hurt>.5&&alive;R.mat.emissive.setHex(fl?0x5a1008:0x1a1410)}
