@@ -570,7 +570,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261212151626',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261212151935',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -2637,13 +2637,13 @@ function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
  if(aw>0&&!R.aup){const pb=skPel(X,fps,R.at,false,R.pb);for(let k=0;k<3;k++)pa[k]+=(pb[k]-pa[k])*aw}R.bones[0].position.set(pa[0],pa[1],pa[2]);
  // the axe leaves his hand as he throws it
  if(p.hero==='wizard')wizStaff(R,p);
- if(p.hero==='barbarian'){const hv=!!p.haxe,nb=!hv&&bodyHands(p),S=hv?HAXE:NAXE,key=hv?'hx':'nx',oth=hv?'nx':'hx';if(hv)haxeLoad();else if(nb){naxeLoad();naxe4k()}
+ if(p.hero==='barbarian'){const hv=!!p.haxe,nb=!hv&&(bodyHands(p)||(!p.local&&!!p.vrp&&G.time-(p.vrpAt||-9)<1)),/* the new axe: in your own VR body, and on other players' screens for anyone playing in VR */S=hv?HAXE:NAXE,key=hv?'hx':'nx',oth=hv?'nx':'hx';if(hv)haxeLoad();else if(nb){naxeLoad();naxe4k()}
   if(S.ok&&!R[key+'R']){if(hv&&!HAXE.matM){HAXE.matM=HAXE.mat.clone();HAXE.matM.side=THREE.DoubleSide}const mat=hv?HAXE.mat:NAXE.mat.clone(),matM=hv?HAXE.matM:NAXE.matM.clone();
    const mk=(bn,mir)=>{const lb=R.bones.find(b=>b.name===bn);if(!lb)return null;const m=new THREE.Mesh(S.h,mir?matM:mat);m.frustumCulled=false;if(mir){m.matrixAutoUpdate=false;m.matrix.fromArray(HAXE_LM)}lb.add(m);return m};R[key+'R']=mk('RightHand',false);R[key+'L']=mk('LeftHand',true)}
   for(const m of [R[oth+'R'],R[oth+'L']])if(m)m.visible=false;
   const thr=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55),on=(hv||nb)&&!!R[key+'R']&&(!(p.local&&p.i===0&&renderer.xr.isPresenting)||bodyHands(p)),dual=hv||!!p.axe2;
   for(const [m,v] of [[R[key+'R'],on&&!p.outR&&!(p.heliT>0)&&(dual||!thr)],[R[key+'L'],on&&dual&&!p.outL&&!(p.heliT>0)]])if(m){m.visible=v;m.layers.mask=R.mesh.layers.mask;if(!hv)naxeTier(m.material,p)}}
- if(R.ax.length){const thrown=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||(p.hero==='barbarian'&&(p.haxe?!!R.hxR:!!R.nxR&&bodyHands(p))),t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'){if(p.xbow){xbLoad();if(XB.state===2&&!R.xb){const rb=R.bones.find(b=>b.name==='RightHand');R.xb=xbMesh(true);R.xb.matrixAutoUpdate=false;R.xb.matrix.fromArray(XB_RM);(rb||R.ax[0].parent).add(R.xb)}if(R.xb){R.ax[0].visible=false;R.xb.visible=R.g.visible&&!(p.local&&p.i===0&&renderer.xr.isPresenting);R.xb.layers.mask=R.mesh.layers.mask;xbBend(R.xb,p)}}else if(R.xb)R.xb.visible=false}
+ if(R.ax.length){const thrown=(X&&/^throw/.test(R.act)&&R.at/X.dur>.55)||(p.hero==='barbarian'&&(p.haxe?!!R.hxR:!!R.nxR&&(bodyHands(p)||(!p.local&&!!p.vrp&&G.time-(p.vrpAt||-9)<1)))),t5=p.tier>=5&&R.ax.length>1;R.ax[0].visible=!t5&&!thrown;if(R.ax[1])R.ax[1].visible=t5&&!thrown;if(p.hero==='elf'){if(p.xbow){xbLoad();if(XB.state===2&&!R.xb){const rb=R.bones.find(b=>b.name==='RightHand');R.xb=xbMesh(true);R.xb.matrixAutoUpdate=false;R.xb.matrix.fromArray(XB_RM);(rb||R.ax[0].parent).add(R.xb)}if(R.xb){R.ax[0].visible=false;R.xb.visible=R.g.visible&&!(p.local&&p.i===0&&renderer.xr.isPresenting);R.xb.layers.mask=R.mesh.layers.mask;xbBend(R.xb,p)}}else if(R.xb)R.xb.visible=false}
   if(p.hero==='elf'&&!p.xbow&&R.ax[0].morphTargetInfluences){if(p.anim>(p._ls||0)+.3)p.lastShot=G.time;p._ls=p.anim;const shooting=G.time-(p.lastShot||-9)<.9;const tg=shooting?clamp(1-p.anim*1.6,0,1):0;const mi=R.ax[0].morphTargetInfluences;mi[0]+=(tg-mi[0])*Math.min(1,(tg<mi[0]?40:9)*(dt||.016))}if(p.hero==='barbarian'){const am=R.ax[t5?1:0].material,t=p.tier;texGlow(am);am.emissive.setHex(t>=3?(p.H.glow&&p.H.glow[t-1])||0xff8040:0xffffff);am.emissiveIntensity=t>=3?.4:.1}}
  if(p.hero==='valkyrie'&&R.vsw)valkGrip(R);R.g.updateMatrixWorld(true);h3dIK(p,R);if(!R.ik){const hb=R.bones.find(x=>x.name==='Head');if(hb&&hb.scale.x<.5)hb.scale.setScalar(1)}
  const fl=p.hurt>.5&&alive;R.mat.emissive.setHex(fl?0x5a1008:0x1a1410)}
