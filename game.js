@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261213092754',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261213100017',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -636,7 +636,7 @@ function buildLevel(){statLevel();
  const sx=L.start.cx*T+T/2,sz=L.start.cy*T+T/2;G.start={x:sx,z:sz};
  const put=(type,n,arr)=>{for(let k=0;k<n;k++){const p=wc(take(arr||cells));addItem(type,p[0],p[1])}};
  if(L.glen){}
- else if(tr){put('treasure',34,roomCells.length?roomCells:cells);put('food',3);put('charm',2);put('potion',2);put('key',3);for(let k=0;k<8;k++){const p=wc(take(cells));addChest(p[0],p[1])}for(let k=0;k<2;k++){const p=wc(take(roomCells.length?roomCells:cells));addBigChest(p[0],p[1])}G.timer=106;if(!G.demo)voice('treasure')}
+ else if(tr){put('treasure',34,roomCells.length?roomCells:cells);put('food',3);put('charm',2);put('potion',2);put('key',3);for(let k=0;k<8;k++){const p=wc(take(cells));addChest(p[0],p[1])}for(let k=0;k<2;k++){const p=wc(take(roomCells.length?roomCells:cells));addBigChest(p[0],p[1])}G.timer=106;G.hurry=0;if(!G.demo)voice('treasure')}
  else if(L.boss){const inA=c=>L.arenaMask[c[1]*W+c[0]],dung=cells.filter(c=>!inA(c)),arC=cells.filter(inA);
   put('food',4,arC);put('potion',2,arC);put('food',12,dung);put('potion',4,dung);put('charm',3,dung);put('treasure',30,dung);for(let k=0;k<8;k++){const p=wc(take(dung));addChest(p[0],p[1])}
   if(G.net!=='client'){if(L.lava){spawnUnicorn();lavaCritters(L,dung)}else{spawnBoss();lairCritters(L,dung)}}}
@@ -1453,7 +1453,28 @@ function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEK)||'null');
 function exitReached(){G.transT=1.3;sfx('up');if(G.glen){for(const p of players)if(p.blessed===false)bless(p);G.transT=1.7;/* the fall bottoms out at ~1.4 s; level 1 starts right after so the landing feels instant */G.falling=true;for(const p of players)if(p.alive){p.fallV=0;p.fallY=0;p.fallD=Math.random()*.25}banner('Into the darkness…','',1.6);sfx('whoosh');return}if(G.treasure){for(const p of players)if(p.alive)gainPower(p,50);banner('Treasure claimed!','Your weapons grow stronger',1.6)}else banner('Level '+G.level+' cleared!','',1.4)}
 function nextLevel(){if(G.lair&&!G.glen&&!G.treasure)bossSave(G.level+1,G.lava?'the Dark Unicorn':'the Troll Spider');if(G.glen){G.glen=false;G.treasure=false;G.level=G.glenTo||1}else if(G.treasure){G.treasure=false;G.level++}else if(G.level%2===0)G.treasure=true;else G.level++;
  for(const p of players){if(!p.alive){p.alive=true;p.hp=Math.max(p.hp,p.max*.5);p.body.root.visible=!(p.i===0&&renderer.xr.isPresenting);p.shield=p.smax||0}p.dash=0}buildLevel();$('#timer').hidden=!G.treasure}
-function timeUp(){G.timer=0;for(const p of players)p.score-=p.tgold;banner("Time's up!",'The treasure fades away',1.6);G.transT=1.6}
+function timeUp(){G.timer=0;for(const p of players)p.score-=p.tgold;banner("Time's up!",'The treasure gold is lost · potions, food, charms and keys stay with you',2.2);G.transT=1.6}
+// the treasure room's countdown: big real-gold numbers in the middle of the view (straight ahead in VR), and at 11 seconds a call to hurry to the exit
+// before the gold is lost (only the gold: potions, food, charms and keys are kept)
+const TT={n:null,h:null,el:null,last:'',vrT:0};
+function treasureTimer(dt){const el=TT.el||(TT.el=$('#timer'));if(!el)return;const on=!!(G&&G.treasure&&!G.over&&G.timer>0),vr=renderer.xr.isPresenting;
+ if(!on){if(!el.hidden)el.hidden=true;if(XR.tmr)XR.tmr.visible=false;return}
+ const sec=Math.max(0,Math.ceil(G.timer)),hurry=sec<=11;
+ if(hurry&&!G.hurry){G.hurry=1;banner('Hurry!','Get to the exit with your gold!',2.6);sfx('clang');sfx('gen');for(const q of humans()){pmsg(q,'Hurry to the exit or the treasure gold is lost!');rumble(q,250,.7)}}
+ el.hidden=vr;const key=sec+'|'+(hurry?1:0);if(!vr&&key!==TT.last){TT.last=key;(TT.n||(TT.n=$('#tNum'))).textContent=sec;(TT.h||(TT.h=$('#tHurry'))).textContent=hurry?'Hurry to the exit!':'';el.classList.toggle('low',hurry)}
+ if(vr&&XR.tmrC){XR.tmr.visible=true;TT.vrT-=dt||.016;if(TT.vrT<=0){TT.vrT=.08;vrTimerDraw(sec,hurry)}}}
+function vrTimerDraw(sec,hurry){const c=XR.tmrC,x=c.getContext('2d'),W=c.width,Hh=c.height,t=performance.now()/1000;x.clearRect(0,0,W,Hh);
+ const txt=String(sec);x.font='900 150px Cinzel, serif';x.textAlign='center';x.textBaseline='middle';const cy=hurry?92:118,tw=x.measureText(txt).width;
+ // molten gold: a shine band sweeps across the numbers
+ const sh=((t*.45)%1.6)-.3,g=x.createLinearGradient(W/2-tw/2,0,W/2+tw/2,0);const st=(o,c2)=>g.addColorStop(clamp(o,0,1),c2);
+ st(0,'#8a5410');st(sh-.18,'#c88a1c');st(sh-.06,'#ffe9a0');st(sh,'#fffbe8');st(sh+.06,'#f4c24a');st(sh+.2,'#a86a10');st(1,'#d8962a');
+ x.shadowColor='rgba(255,200,80,.85)';x.shadowBlur=26;x.fillStyle=g;x.fillText(txt,W/2,cy);x.shadowBlur=0;x.lineWidth=3;x.strokeStyle='rgba(90,50,6,.9)';x.strokeText(txt,W/2,cy);
+ // sparkles and little rainbow glints, like light catching cut gold
+ for(let k=0;k<7;k++){const ph=(t*1.3+k*.37)%1,a=Math.sin(ph*PI),px=W/2-tw/2+((k*97+Math.floor(t*1.3+k*.37)*53)%Math.max(1,Math.round(tw))),py=cy-55+((k*61+Math.floor(t*1.3+k*.37)*29)%110),r=4+10*a;
+  x.globalAlpha=a;x.strokeStyle=k%3===0?'#bfe8ff':k%3===1?'#ffd0f0':'#fffbe6';x.lineWidth=2.2;x.beginPath();x.moveTo(px-r,py);x.lineTo(px+r,py);x.moveTo(px,py-r);x.lineTo(px,py+r);x.stroke();
+  x.fillStyle='#fff';x.beginPath();x.arc(px,py,2+2*a,0,TAU);x.fill()}x.globalAlpha=1;
+ if(hurry){const a=.6+.4*Math.abs(Math.sin(t*6));x.globalAlpha=a;x.font='800 40px Cinzel, serif';x.fillStyle='#ffe08a';x.shadowColor='#ff7a1a';x.shadowBlur=14;x.fillText('Hurry to the exit!',W/2,205);x.shadowBlur=0;x.globalAlpha=1}
+ XR.tmr.material.map.needsUpdate=true}
 function gameOver(){G.over=true;advertise();showTouch();if(document.pointerLockElement)document.exitPointerLock();say('Game over',true);
  setTimeout(()=>{$('#overSub').textContent=`The party fell on ${G.treasure?'a treasure room after level '+G.level:'level '+G.level}.`;$('#finalScores').innerHTML=players.map(p=>`<tr><td style="color:${p.H.css}">${p.H.name}${p.ai?' (ally)':''} · ${p.H.tiers[p.tier-1]}</td><td>${p.score.toLocaleString()} gold · ${p.kills} foes</td></tr>`).join('');$('#over').hidden=false;$('#againBtn').focus();if(renderer.xr.isPresenting){try{renderer.xr.getSession().end()}catch(e){}}},1400)}
 function update(dt){
@@ -1463,7 +1484,7 @@ function update(dt){
  if(G.net==='host')hostNet(dt);
  if(G.transT>0){G.transT-=dt;if(G.falling&&G.glen)for(const p of players){if(!p.alive)continue;if((p.fallD-=dt)>0)continue;const a=Math.min(1,dt*5);p.x+=(G.exit.x-p.x)*a*.6;p.z+=(G.exit.z-p.z)*a*.6;p.fallV+=22*dt;p.fallY=Math.min(14,p.fallY+p.fallV*dt);if(p.local&&!p.ai)G.flash=0}
   if(G.transT<=0){G.falling=false;for(const p of players){p.fallY=0;p.fallV=0}nextLevel();return}}
- if(G.treasure&&G.transT<=0&&!G.over){G.timer-=dt;$('#timer').textContent=Math.max(0,Math.ceil(G.timer))+'s';if(G.timer<=0)timeUp()}
+ if(G.treasure&&G.transT<=0&&!G.over){G.timer-=dt;treasureTimer(dt);if(G.timer<=0)timeUp()}
  if((G.flowT-=dt)<=0){computeFlow();G.flowT=.25}
  buildBuckets();
  for(const p of players)updatePlayer(p,dt);heroSpace();
@@ -1551,7 +1572,7 @@ function drawVRHud(){const p=players[0],c=XR.hudC,x=c.getContext('2d'),H=p.H;x.c
  bar(98,f,'#0b2238',H.sec==='mana'?'#6a8cff':'#4fb6e8',t);
  x.font='bold 30px sans-serif';const items=[['🗝',p.keys,'#ffd060'],['🧪',p.potions,'#ff7ad0'],['🍖',p.pouch,'#ffb070'],['✨',p.charms|0,'#b0e8ff']];let ix=18;
  for(const [ic,n,col] of items){x.fillStyle=col;x.fillText(ic+' '+n,ix,170);ix+=104}x.fillStyle='#ffd34a';x.font='bold 24px sans-serif';x.textAlign='right';x.fillText('💰 '+p.score.toLocaleString(),496,212);x.textAlign='left';
- x.font='22px sans-serif';x.fillStyle='#e8dcc8';x.fillText(H.tiers[p.tier-1]+' ('+p.tier+'/5)'+(G.treasure?'   Time '+Math.ceil(G.timer)+'s':''),18,212);
+ x.font='22px sans-serif';x.fillStyle='#e8dcc8';x.fillText(H.tiers[p.tier-1]+' ('+p.tier+'/5)',18,212);
  XR.hud.material.map.needsUpdate=true;
  if(XR.map){const m=XR.mapC,y=m.getContext('2d');drawMini(m,p);y.fillStyle='rgba(10,6,4,.75)';y.fillRect(0,m.height-44,m.width,44);y.fillStyle='#ffd890';y.font='bold 30px sans-serif';y.textAlign='center';y.fillText('Level '+G.level+(G.floors?' · Floor '+(floorOfX(p.x)+1)+'/'+G.floors.n:''),m.width/2,m.height-12);y.textAlign='left';y.globalCompositeOperation='destination-over';y.fillStyle='rgba(10,6,4,.6)';y.fillRect(0,0,m.width,m.height);y.globalCompositeOperation='source-over';XR.map.material.map.needsUpdate=true}}
 function roomCode(){return NET.code&&NET.nr?NET.code.slice(1).toUpperCase():''}
@@ -1560,7 +1581,8 @@ function onVRStart(){if(CINE.on&&CINE.stop&&!CINE.vr)CINE.stop();const p=players
  const hp=(w,h,cv)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:.9,depthTest:false,depthWrite:false,fog:false}));m.renderOrder=999;m.frustumCulled=false;p.cam.add(m);return m};
  XR.hudC=document.createElement('canvas');XR.hudC.width=512;XR.hudC.height=300;XR.hud=hp(.34,.2,XR.hudC);XR.hud.position.set(-.37,.25,-.9);XR.hud.rotation.order='YXZ';XR.hud.rotation.set(.3,.38,0);
  XR.mapC=document.createElement('canvas');XR.mapC.width=384;XR.mapC.height=384;XR.map=hp(.28,.28,XR.mapC);XR.map.position.set(-.37,-.27,-.9);XR.map.rotation.order='YXZ';XR.map.rotation.set(-.3,.38,0);
- XR.bossC=document.createElement('canvas');XR.bossC.width=512;XR.bossC.height=64;XR.bossM=hp(.36,.045,XR.bossC);XR.bossM.position.set(0,.34,-.9);XR.bossM.rotation.x=-.3;XR.bossM.visible=false;$('#hud').hidden=true}
+ XR.tmrC=document.createElement('canvas');XR.tmrC.width=512;XR.tmrC.height=256;XR.tmr=hp(.36,.18,XR.tmrC);XR.tmr.position.set(0,.1,-1.05);XR.tmr.rotation.x=.1;XR.tmr.visible=false;
+  XR.bossC=document.createElement('canvas');XR.bossC.width=512;XR.bossC.height=64;XR.bossM=hp(.36,.045,XR.bossC);XR.bossM.position.set(0,.34,-.9);XR.bossM.rotation.x=-.3;XR.bossM.visible=false;$('#hud').hidden=true}
 function onVREnd(){vrMenuClose();vrArtHide();wizHide();const p=players[0];$('#hud').hidden=false;for(const k of ['hud','map','bossM'])if(XR[k]){if(XR[k].parent)XR[k].parent.remove(XR[k]);XR[k]=null};if(!p)return;p.cam.add(p.vm.root);p.vm.root.position.set(0,0,0);setLayer(p.vm.root,20);players.forEach(q=>setLayer(q.body.root,10+q.i));p.body.root.visible=p.alive;applyQuality();showTouch();if(running())setPause(true)}
 async function enterVR(){if(!navigator.xr){menuMsg('This browser has no VR support. Open the page in your headset’s browser.');return}
  if(voiceOK()&&!VOICE.track&&!VOICE.denied&&!VOICE.vrAsked){VOICE.vrAsked=1;voiceMic();menuMsg('Allow the microphone for voice chat, then press Enter VR again');if(G&&!G.demo)banner('Microphone','Allow it for voice chat, then press Enter VR again',5);return}
@@ -1694,7 +1716,7 @@ function clientUpdate(dt){const nr=NET.nr;let hp=null;
  for(const e of G.enemies){if(e.tx===undefined)continue;const k=Math.min(1,dt*14),ox=e.x,oz=e.z;if(e.ty!==undefined)e.y+=(e.ty-e.y)*k;e.x+=(e.tx-e.x)*k;e.z+=(e.tz-e.z)*k;e.moving+=((Math.hypot(e.x-ox,e.z-oz)>dt*.4?1:0)-e.moving)*Math.min(1,dt*6)}
  for(const b of G.proj){b.x+=b.vx*dt;b.z+=b.vz*dt;b.spin+=dt*16}
  updateParts(dt);animItems(dt);G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);cloneDraw();spireTick();if(G.net!=='client')for(const q of players)doorTouch(q);
- const tmr=$('#timer');if(G.treasure){tmr.hidden=false;tmr.textContent=G.timer+'s'}else tmr.hidden=true;
+ treasureTimer(dt);
 }
 function lobbyHosts(peers){return peers.filter(p=>!p.sameTab&&p.presence&&p.presence.host&&typeof p.presence.host.code==='string'&&/^g[a-z0-9]{1,12}$/.test(p.presence.host.code)).map(p=>p.presence.host)
  .filter(h=>!NET.p2p||!h.vis||h.vis==='public'||(h.vis==='wifi'&&LAN.h&&h.lan===LAN.h)).sort((a,b)=>(b.lan===LAN.h)-(a.lan===LAN.h))}
