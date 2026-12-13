@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261212230835',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261213071939',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -956,7 +956,7 @@ function readInput(p,dt){
   if(s)for(const src of s.inputSources){const gp=src.gamepad;if(!gp)continue;const ax=gp.axes,sx=ax.length>=4?ax[2]:ax[0]||0,sy=ax.length>=4?ax[3]:ax[1]||0,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
    if(src.handedness==='left'){o.mx=dz(sx);o.mz=-dz(sy);now.lt=b(0);now.x=b(4);now.y=b(5);now.lg=b(1);now.ls=b(3)}else{now.rs=b(3);if(COMF.turn==='smooth')o.lx=dz(sx)*2.2*dt;else if(Math.abs(sx)>.7){if(!p.snap){o.lx=Math.sign(sx)*(COMF.turn==='snap45'?PI/4:PI/6);p.snap=true}}else p.snap=false;o.fire=b(0);now.g=b(1);now.a=b(4);now.b=b(5)}}
   now.rt=o.fire;if(p.hero==='barbarian'&&p.haxe&&XR.left&&XR.right&&barbStones(p,_v,_v2))surgeVR(p,_v,_v2,dt,o);else surgeOff(p)
-  o.a1=now.g&&!pr.g;o.a2=(p.hero==='barbarian'&&valkDual(p))?(now.rs&&!pr.rs):(now.lt&&!pr.lt);if(handSwap(p)){o.fire=!!now.lt;o.a2=now.rt&&!pr.rt}if(valkDual(p)){o.fire2=!!now.lt;o.dual=true}o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;o.talk=!!now.y;o.hold=!!now.g;o.ang=(now.ls&&!pr.ls)||(now.rs&&!pr.rs);if(CAL.on){calTick(p,now,dt);o.fire=o.fire2=o.a1=o.a2=o.dash=o.pot=o.eat=o.shock=false}else calWatch(p,now,dt);p.vrPrev=now;return o}
+  o.a1=now.g&&!pr.g;o.a2=(p.hero==='barbarian'&&valkDual(p))?(now.rs&&!pr.rs):(now.lt&&!pr.lt);if(handSwap(p)){o.fire=!!now.lt;o.a2=now.rt&&!pr.rt}if(p.hero==='wizard'&&!p.holy&&!p.gat){o.fire=!!(wizSwap(p)?now.rt:now.lt);o.a2=false}if(valkDual(p)){o.fire2=!!now.lt;o.dual=true}o.dash=now.a&&!pr.a;o.pot=(now.b&&!pr.b)||(now.x&&!pr.x);o.eat=now.lg&&!pr.lg;o.talk=!!now.y;o.hold=!!now.g;o.ang=(now.ls&&!pr.ls)||(now.rs&&!pr.rs);if(CAL.on){calTick(p,now,dt);o.fire=o.fire2=o.a1=o.a2=o.dash=o.pot=o.eat=o.shock=false}else calWatch(p,now,dt);p.vrPrev=now;return o}
  if(c==='km'){o.mz=(keys.KeyW?1:0)-(keys.KeyS?1:0);o.mx=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   o.lx=mouse.dx*.0024+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*2.4*dt;o.ly=mouse.dy*.0024+((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0))*1.5*dt;
   o.fire=mouse.l||!!keys.ControlLeft;o.a1=pressed.has('Space')||mouse.rp;o.a2=pressed.has('KeyF')||pressed.has('KeyQ')||mouse.mp;o.pot=pressed.has('KeyR');o.eat=pressed.has('KeyE');o.dash=pressed.has('ShiftLeft')||pressed.has('ShiftRight');o.ang=pressed.has('KeyT');o.talk=!!keys.KeyV;o.hold=!!keys.Space||!!mouse.r}
@@ -2077,6 +2077,7 @@ function wizModelTick(p){const M=HM.wizard,firing=p.anim>.05,sw=wizSwap(p),mh=sw
    if(M.arm2.parent!==sh)sh.add(M.arm2);M.arm2.scale.x=sw?1:-1;M.arm2.traverse(c=>c.layers.mask=M.r.layers.mask);M.arm2.visible=handNear(sh);M.r.parts.disk.visible=false;M.r.position.set(0,p.gfire?Math.random()*.004:0,0);for(const k of ['hand','staff','sr','sl'])if(WH[k])WH[k].visible=false;return}}
  else if(M.gat){M.gat.visible=false;M.r.parts.disk.visible=true}
  if(M.arm2)M.arm2.visible=false;
+ M.r.parts.disk.visible=!!p.holy;
  M.r.position.set(0,0,firing?-.03*p.anim:0);M.r.parts.disk.material.color.setScalar(1+(firing?p.anim*.8:0));
  M.l.rotation.x=p.anim2>0?-Math.sin(Math.min(1,p.anim2)*PI)*.7:0;
  for(const k of ['hand','staff','sr','sl'])if(WH[k])WH[k].visible=false}
