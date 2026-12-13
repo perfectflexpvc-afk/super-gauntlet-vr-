@@ -570,7 +570,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261213083856',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261213092754',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -1820,8 +1820,8 @@ function roomCode(){return NET.code&&NET.nr?NET.code.slice(1).toUpperCase():''}
 for(let i=0;i<2;i++){const c=renderer.xr.getController(i);c.addEventListener('connected',e=>{c.userData.hand=e.data.handedness;if(e.data.handedness==='right')XR.right=c;if(e.data.handedness==='left')XR.left=c});c.addEventListener('disconnected',()=>{if(XR.right===c)XR.right=null;if(XR.left===c)XR.left=null});XR.c.push(c)}
 function onVRStart(){if(CINE.on&&CINE.stop&&!CINE.vr)CINE.stop();const p=players[0];if(!p)return;showTouch();for(const c of XR.c)p.dolly.add(c);for(const q of players)setLayer(q.body.root,0);p.body.root.visible=false;applyQuality();
  const hp=(w,h,cv)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,opacity:.9,depthTest:false,depthWrite:false,fog:false}));m.renderOrder=999;m.frustumCulled=false;p.cam.add(m);return m};
- XR.hudC=document.createElement('canvas');XR.hudC.width=512;XR.hudC.height=300;XR.hud=hp(.34,.2,XR.hudC);XR.hud.position.set(-.37,.25,-.9);XR.hud.rotation.set(-.22,.38,0);
- XR.mapC=document.createElement('canvas');XR.mapC.width=384;XR.mapC.height=384;XR.map=hp(.28,.28,XR.mapC);XR.map.position.set(.42,.24,-.9);XR.map.rotation.set(-.22,-.4,0);
+ XR.hudC=document.createElement('canvas');XR.hudC.width=512;XR.hudC.height=300;XR.hud=hp(.34,.2,XR.hudC);XR.hud.position.set(-.37,.25,-.9);XR.hud.rotation.order='YXZ';XR.hud.rotation.set(.3,.38,0);
+ XR.mapC=document.createElement('canvas');XR.mapC.width=384;XR.mapC.height=384;XR.map=hp(.28,.28,XR.mapC);XR.map.position.set(-.37,-.27,-.9);XR.map.rotation.order='YXZ';XR.map.rotation.set(-.3,.38,0);
  XR.bossC=document.createElement('canvas');XR.bossC.width=512;XR.bossC.height=64;XR.bossM=hp(.36,.045,XR.bossC);XR.bossM.position.set(0,.34,-.9);XR.bossM.rotation.x=-.3;XR.bossM.visible=false;$('#hud').hidden=true}
 function onVREnd(){vrMenuClose();vrArtHide();wizHide();const p=players[0];$('#hud').hidden=false;for(const k of ['hud','map','bossM'])if(XR[k]){if(XR[k].parent)XR[k].parent.remove(XR[k]);XR[k]=null};if(!p)return;p.cam.add(p.vm.root);p.vm.root.position.set(0,0,0);setLayer(p.vm.root,20);players.forEach(q=>setLayer(q.body.root,10+q.i));p.body.root.visible=p.alive;applyQuality();showTouch();if(running())setPause(true)}
 async function enterVR(){if(!navigator.xr){menuMsg('This browser has no VR support. Open the page in your headset’s browser.');return}
