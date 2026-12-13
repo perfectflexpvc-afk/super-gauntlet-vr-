@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261213100017',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261213112629',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -773,9 +773,9 @@ function viewModel(hk){
   const armR=makeArm(root,MAT.skin,MAT.gold,.056,MAT.robe,2.1),armL=makeArm(root,MAT.skin,MAT.gold,.056,MAT.robe,2.1);
   vm.setTier=t=>{const c=H.tint[t-1];staff.halo.material.color.setHex(c);staff.orb.material.color.setHex(t>=4?0xffffff:0xdff4ff);rc.material.color.setHex(c);beamG.material.color.setHex(c);glow.material.color.setHex(c)};
   const pal=new THREE.Vector3();
-  vm.update=(p,t)=>{const a=p.anim,b=p.anim2,bob=Math.sin(p.bob)*.015;
+  let up=0;vm.update=(p,t)=>{const a=p.holy?p.anim:0,b=p.anim2,bob=Math.sin(p.bob)*.015;up+=((p.holy?1:0)-up)*Math.min(1,(G?.04:.04)*6);const dn=(1-up)*.9;
    st.rotation.z=-.18+Math.sin(b*PI)*1.4;st.rotation.x=-.25-Math.sin(b*PI)*.6;st.position.y=-.42+bob;
-   lh.g.position.set(-.26,-.2+bob,-.62-a*.08);pal.set(lh.g.position.x+.005,lh.g.position.y+.06,lh.g.position.z-.03);
+   lh.g.position.set(-.26,-.2+bob-dn,-.62-a*.08);lh.g.visible=up>.02;glow.visible=up>.02;pal.set(lh.g.position.x+.005,lh.g.position.y+.06,lh.g.position.z-.03);
    rc.position.set(pal.x-.01,pal.y+.03,pal.z-.09);rc.rotation.z=t*1.2;rc.scale.setScalar(.75+a*.45);rc.material.opacity=Math.min(.95,a*1.3)+(p.tier>=3?.08:0);
    const bo=a>.45?(a-.45)*1.8:0,L=11;for(const m of [beamC,beamG]){m.position.set(pal.x,pal.y,pal.z-L/2-.05);m.scale.set(1+bo*.5,L,1+bo*.5);m.material.opacity=bo*(m===beamC?1:.5)}
    glow.position.copy(pal);glow.scale.setScalar(.5+a*2.4);staff.halo.scale.setScalar(1+Math.sin(t*5)*.15);
@@ -972,7 +972,7 @@ function readInput(p,dt){
   // standard mapping (PS4 / DualShock 4): 0 Cross, 1 Circle, 2 Square, 3 Triangle, 4 L1, 5 R1, 6 L2, 7 R2, 9 Options
   o.mx=dz(ax[0]||0);o.mz=-dz(ax[1]||0);o.lx=dz(ax[2]||0)*2.8*dt;o.ly=dz(ax[3]||0)*1.8*dt;o.fire=b(7)||b(5);const bx=p.hero==='barbarian'&&p.haxe,ex=p.hero==='elf'&&p.xbow,wz=p.hero==='wizard';if(bx){o.fire=b(5);o.fire2=b(4);o.dual=true}if(ex)o.fire=b(5);if(wz)o.fire=b(7);if(p.hero==='valkyrie'&&p.holy)o.fire2=b(4);
   // every hero dashes on Square (the Wizard blinks). The second power: Wizard R1 or L1 (staff swing / Seeker), dual-axe Barbarian and crossbow Elf R2
-  const st=[b(0)||b(6),bx||ex?b(7):wz?b(5)||b(4):false,b(3),b(1),b(2)];o.a1=st[0]&&!p.prev[0];o.a2=st[1]&&!p.prev[1];o.pot=st[2]&&!p.prev[2];o.eat=st[3]&&!p.prev[3];o.dash=st[4]&&!p.prev[4];o.talk=b(8);o.hold=st[0];o.ang=b(12)&&!p.prevU;p.prevU=b(12);o.wingL=b(10)&&!p.prevL3;o.wingR=b(11)&&!p.prevR3;p.prevL3=b(10);p.prevR3=b(11);p.prev=st}}
+  const wz0=wz&&!p.holy&&!p.gat;if(wz0)o.fire=false;const st=[b(0)||b(6),bx||ex?b(7):wz0?b(4):wz?b(5)||b(4):false,b(3),b(1),b(2)];o.a1=st[0]&&!p.prev[0];o.a2=st[1]&&!p.prev[1];o.pot=st[2]&&!p.prev[2];o.eat=st[3]&&!p.prev[3];o.dash=st[4]&&!p.prev[4];o.talk=b(8);o.hold=st[0];o.ang=b(12)&&!p.prevU;p.prevU=b(12);o.wingL=b(10)&&!p.prevL3;o.wingR=b(11)&&!p.prevR3;p.prevL3=b(10);p.prevR3=b(11);p.prev=st}}
  return o;
 }
 let padStart=[];
@@ -1460,8 +1460,8 @@ const TT={n:null,h:null,el:null,last:'',vrT:0};
 function treasureTimer(dt){const el=TT.el||(TT.el=$('#timer'));if(!el)return;const on=!!(G&&G.treasure&&!G.over&&G.timer>0),vr=renderer.xr.isPresenting;
  if(!on){if(!el.hidden)el.hidden=true;if(XR.tmr)XR.tmr.visible=false;return}
  const sec=Math.max(0,Math.ceil(G.timer)),hurry=sec<=11;
- if(hurry&&!G.hurry){G.hurry=1;banner('Hurry!','Get to the exit with your gold!',2.6);sfx('clang');sfx('gen');for(const q of humans()){pmsg(q,'Hurry to the exit or the treasure gold is lost!');rumble(q,250,.7)}}
- el.hidden=vr;const key=sec+'|'+(hurry?1:0);if(!vr&&key!==TT.last){TT.last=key;(TT.n||(TT.n=$('#tNum'))).textContent=sec;(TT.h||(TT.h=$('#tHurry'))).textContent=hurry?'Hurry to the exit!':'';el.classList.toggle('low',hurry)}
+ if(hurry&&!G.hurry){G.hurry=1;sfx('clang');sfx('gen');for(const q of humans()){pmsg(q,'Hurry to the exit or the treasure gold is lost!');rumble(q,250,.7)}}
+ el.hidden=vr;const key=sec+'|'+(hurry?1:0);if(!vr&&key!==TT.last){TT.last=key;{const n=TT.n||(TT.n=$('#tNum'));n.textContent=sec;n.dataset.n=sec}(TT.h||(TT.h=$('#tHurry'))).textContent=hurry?'Hurry to the exit!':'';el.classList.toggle('low',hurry)}
  if(vr&&XR.tmrC){XR.tmr.visible=true;TT.vrT-=dt||.016;if(TT.vrT<=0){TT.vrT=.08;vrTimerDraw(sec,hurry)}}}
 function vrTimerDraw(sec,hurry){const c=XR.tmrC,x=c.getContext('2d'),W=c.width,Hh=c.height,t=performance.now()/1000;x.clearRect(0,0,W,Hh);
  const txt=String(sec);x.font='900 150px Cinzel, serif';x.textAlign='center';x.textBaseline='middle';const cy=hurry?92:118,tw=x.measureText(txt).width;
@@ -1483,8 +1483,8 @@ function update(dt){
  if(G.net==='client'){clientUpdate(dt);return}
  if(G.net==='host')hostNet(dt);
  if(G.transT>0){G.transT-=dt;if(G.falling&&G.glen)for(const p of players){if(!p.alive)continue;if((p.fallD-=dt)>0)continue;const a=Math.min(1,dt*5);p.x+=(G.exit.x-p.x)*a*.6;p.z+=(G.exit.z-p.z)*a*.6;p.fallV+=22*dt;p.fallY=Math.min(14,p.fallY+p.fallV*dt);if(p.local&&!p.ai)G.flash=0}
-  if(G.transT<=0){G.falling=false;for(const p of players){p.fallY=0;p.fallV=0}nextLevel();return}}
- if(G.treasure&&G.transT<=0&&!G.over){G.timer-=dt;treasureTimer(dt);if(G.timer<=0)timeUp()}
+  if(G.transT<=0){G.falling=false;for(const p of players){p.fallY=0;p.fallV=0}nextLevel();if(XR.tmr)XR.tmr.visible=false;return}}
+ if(G.treasure&&G.transT<=0&&!G.over){G.timer-=dt;treasureTimer(dt);if(G.timer<=0)timeUp()}else treasureTimer(dt);
  if((G.flowT-=dt)<=0){computeFlow();G.flowT=.25}
  buildBuckets();
  for(const p of players)updatePlayer(p,dt);heroSpace();
