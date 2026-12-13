@@ -584,7 +584,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261213112629',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261213113402',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -2693,6 +2693,9 @@ function h3dArms(R,on){const cal=on&&COMF.cal;if(!cal&&!R.armK)return;const B=n=
   la.getWorldPosition(_ik.d1);ra.getWorldPosition(_ik.d2);const sh=_ik.d1.distanceTo(_ik.d2),real=(cal.span-.16-sh)/2;k=clamp(real/(L||1),.8,1.25)}
  for(const sd of ['Left','Right']){const up=B(sd+'Arm'),hd=B(sd+'Hand');if(up)up.scale.setScalar(k);if(hd)hd.scale.setScalar(1/k)}R.armK=k===1?0:k;R.g.updateMatrixWorld(true)}
 const ELF_FIST=[['Index1',-0.5559,0.1097,0.0312,0.8234],['Index2',-0.5828,-0.0067,0.0069,0.8126],['Index3',-0.5831,0.0107,0.0076,0.8123],['Middle1',-0.6089,0.0143,0.0957,0.7873],['Middle2',-0.6419,0.0044,-0.0049,0.7667],['Middle3',-0.6429,0.0175,0.0077,0.7658],['Pinky1',-0.5496,-0.1145,0.1869,0.8062],['Pinky2',-0.6094,0.0005,-0.0071,0.7928],['Pinky3',-0.6084,-0.0018,0.0025,0.7936],['Ring1',-0.5977,-0.0655,0.1551,0.7839],['Ring2',-0.6463,-0.0121,-0.0050,0.7630],['Ring3',-0.6447,-0.0136,-0.0005,0.7643],['Thumb1',-0.2406,-0.0678,-0.2294,0.9407],['Thumb2',-0.0142,0.0561,0.3161,0.9470],['Thumb3',-0.0760,0.0048,0.3362,0.9387]];
+// the Barbarian's own fingers closed into a proper fist round his axe handles (worked out from his skeleton: each joint curls toward the palm)
+const BARB_FIST=[['RightHandIndex1',-0.0421,0.1197,0.6000,0.7899],['RightHandIndex2',0.4260,-0.3747,0.5676,0.5967],['RightHandIndex3',-0.4803,0.0000,-0.1391,0.8660],['RightHandMiddle1',0.3539,-0.4069,0.5100,0.6701],['RightHandMiddle2',0.6860,-0.1063,-0.1943,0.6931],['RightHandMiddle3',-0.4344,-0.0000,0.2476,0.8660],['RightHandRing1',-0.6162,0.7825,-0.0427,-0.0790],['RightHandRing2',-0.0560,0.1554,-0.7053,0.6893],['RightHandRing3',-0.0433,0.0000,0.4981,0.8660],['RightHandPinky1',-0.5238,0.7091,0.2669,0.3893],['RightHandPinky2',-0.4908,0.2897,-0.5312,0.6269],['RightHandPinky3',0.1339,-0.0000,0.4817,0.8660],['RightHandThumb1',0.1578,0.5461,0.3419,0.7483],['RightHandThumb2',-0.2948,-0.1254,0.0898,0.9430],['RightHandThumb3',-0.1906,0.0000,0.1025,0.9763],['LeftHandIndex1',-0.6058,0.0113,-0.0147,0.7954],['LeftHandIndex2',-0.7121,-0.0193,-0.1184,0.6917],['LeftHandIndex3',0.4913,-0.0000,0.0929,0.8660],['LeftHandMiddle1',-0.6179,-0.0069,0.0086,0.7862],['LeftHandMiddle2',-0.6914,-0.0242,-0.1913,0.6963],['LeftHandMiddle3',0.4772,0.0000,0.1493,0.8660],['LeftHandRing1',-0.6075,-0.0462,0.0593,0.7908],['LeftHandRing2',-0.6849,-0.0260,-0.2171,0.6950],['LeftHandRing3',0.4692,0.0000,0.1727,0.8660],['LeftHandPinky1',-0.5924,-0.0696,0.0918,0.7973],['LeftHandPinky2',-0.6546,-0.0368,-0.2680,0.7059],['LeftHandPinky3',0.4488,-0.0000,0.2204,0.8660],['LeftHandThumb1',-0.1955,0.0542,-0.2937,0.9341],['LeftHandThumb2',-0.2859,-0.0054,0.0000,0.9582],['LeftHandThumb3',-0.2161,0.0000,0.0123,0.9763]];
+function barbFist(R){if(!R.fistBB)R.fistBB=BARB_FIST.map(f=>[R.bones.find(b=>b.name===f[0]),f]).filter(x=>x[0]);for(const [b,f] of R.fistBB)b.quaternion.set(f[1],f[2],f[3],f[4])}
 function elfFist(R){if(!R.fistB)R.fistB=ELF_FIST.map(f=>[R.bones.find(b=>b.name==='LeftHand'+f[0]),f]).filter(x=>x[0]);for(const [b,f] of R.fistB)b.quaternion.set(f[1],f[2],f[3],f[4])}
 function handSize(R,k){const s=k/(R.armK||1);if(R._hk===s&&!R.armK)return;R._hk=s;for(const b of R.bones)if(b.name==='RightHand'||b.name==='LeftHand')b.scale.setScalar(s)}
 function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-(p.vrpAt||-9)>1||!p.alive||(p.swimY>.05)){R.ik=0;R.g.position.x=R.g.position.z=0;R.g.scale.setScalar(base);h3dArms(R,false);handSize(R,1);return}R.ik=1;const yw=p.yaw,cs=Math.cos(yw),sn=Math.sin(yw),root=p.body.root;const flying=p.flyH>.1;if(flying){R.g.position.y=0;R.g.updateMatrixWorld(true)}
@@ -2727,7 +2730,7 @@ function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-
  if(v[11])ikArm(R,'Left',W(v[3],v[4],v[5],new THREE.Vector3()),dn.clone().addScaledVector(out,.6));
  if(mine){if(XR.right&&v[12])ikHand(R,'Right',XR.right);if(XR.left&&v[11])ikHand(R,'Left',XR.left)}
  handSize(R,!mine?1:p.hero==='barbarian'?.62:p.hero==='wizard'?.8:1);
- if(mine&&p.hero==='elf'&&!p.xbow)elfFist(R);
+ if(mine&&p.hero==='elf'&&!p.xbow)elfFist(R);if(mine&&p.hero==='barbarian')barbFist(R);
  // your own body from inside: no head in your eyes
  if(hb)hb.scale.setScalar(mine?.001:1)}
 function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
