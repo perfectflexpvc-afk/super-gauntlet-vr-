@@ -570,7 +570,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261213071939',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261213075156',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -1432,7 +1432,7 @@ function elfShots(p){return p.aim3d||p.soul?3:p.holy?2:1}
 function fire(p){SFXK=p.local&&!p.ai?1:.3;try{fire0(p)}finally{SFXK=1}}
 function fire0(p){const t=p.tier,haste=(p.buff==='haste'&&p.buffT>0?.62:1)*(p.holy?.8:1);
  if(p.hero==='barbarian'){const o={speed:17+t*2,dmg:7+t*3,pierce:t,life:1.6+t*.15,r:.75+t*.08,knock:9,stun:.7,scale:1+t*.1};if(p.heliT>0)return;if(p.haxe){barbThrow(p,p.dualIn?'R':'auto');return}if(p.axe2){shoot(p,'axe',.1,o);shoot(p,'axe',-.1,Object.assign({},o))}else shoot(p,'axe',0,o);p.cool=p.H.rate*(1-.07*(t-1))*haste;sfx('axe')}
- else if(p.hero==='elf'&&p.xbow){const n=elfShots(p);for(let k=0;k<n;k++)shoot(p,'arrow',(k-(n-1)/2)*.07,{speed:54,dmg:(1.3+t*.4)*2,pierce:99,life:1,r:.55,knock:3,scale:1.35,tint:0xffd24a,glow:0xffe890,home:p.soul?1:0});p.cool=Math.max(.09,p.H.rate-.012*t)*1.3*haste;p.draw=0;sfx('swish')}
+ else if(p.hero==='elf'&&p.xbow){const n=elfShots(p);for(let k=0;k<n;k++)shoot(p,'arrow',(k-(n-1)/2)*.07,{speed:54,dmg:(1.3+t*.4)*2,pierce:99,life:1,r:.55,knock:3,scale:1.35,tint:0xffd24a,glow:0xffe890,home:p.xbSeek?1:0});/* heavenly bolts fly where you aim; they only hunt with the Seeking Bolts upgrade */p.cool=Math.max(.09,p.H.rate-.012*t)*1.3*haste;p.draw=0;sfx('swish')}
  else if(p.hero==='elf'){const n=elfShots(p);for(let k=0;k<n;k++)shoot(p,'arrow',(k-(n-1)/2)*.09,{speed:46,dmg:1.3+t*.4,pierce:t>=4?1:0,life:p.soul?1.3:.9,r:.5,knock:2,scale:1,home:p.soul?1:0});p.cool=Math.max(.09,p.H.rate-.012*t)*haste;p.draw=0;sfx('arrow')}
  else if(p.hero==='wizard'&&p.gat){gatFire(p)}
  else if(p.hero==='wizard'&&!p.holy){p.cd2=0;ability2(p);p.cool=.55}
@@ -2085,7 +2085,7 @@ function setPause(v){{const vb=$('#vrBack');if(vb)vb.hidden=!(v&&XRSUP.ok&&!rend
 const musicLbl=()=>{$('#musicBtn').textContent=$('#music2').textContent='Music: '+(musicOn?'on':'off')};
 $('#startBtn').addEventListener('click',()=>startGame(false));
 {const sv=loadSave(),sl=$('#startLv');if(sv&&sl){const o=document.createElement('option');o.value='save';o.textContent='Continue · Level '+sv.lv+' (you beat '+sv.boss+')';sl.insertBefore(o,sl.firstChild);sl.value='save';const b=document.createElement('button');b.type='button';b.id='clearSave';b.textContent='Delete save';b.style.cssText='margin-left:8px;padding:4px 10px;font-size:.85em;background:#5a1e1e;color:#fff;border:1px solid #a44;border-radius:6px;cursor:pointer';b.onclick=()=>{if(!b.sure){b.sure=1;b.dataset.t=b.textContent;b.textContent='Tap again to delete your save';clearTimeout(b.to);b.to=setTimeout(()=>{b.sure=0;b.textContent=b.dataset.t},4000);return}clearTimeout(b.to);try{localStorage.removeItem(SAVEK)}catch(e){}o.remove();sl.value='1';b.remove();menuMsg('Save deleted. You will start fresh from Level 1.')};sl.insertAdjacentElement('afterend',b)}}
-if(SHOWCASE){const sl=$('#startLv');if(sl&&sl.parentElement){const l=document.createElement('label');l.innerHTML='<input type="checkbox" id="showcase" checked> <b>Showcase</b>: every hero fully powered with their heavenly gear';l.style.cssText='display:block;margin:6px 0;color:#ffe08a';sl.parentElement.parentElement.insertBefore(l,sl.parentElement.nextSibling)}}
+if(SHOWCASE){const sl=$('#startLv');if(sl&&sl.parentElement){const l=document.createElement('label');l.innerHTML='<input type="checkbox" id="showcase"> <b>Showcase</b>: every hero fully powered with their heavenly gear';l.style.cssText='display:block;margin:6px 0;color:#ffe08a';sl.parentElement.parentElement.insertBefore(l,sl.parentElement.nextSibling)}}
 $('#vrBtn').addEventListener('click',enterVR);$('#vrReadyBtn').addEventListener('click',()=>{$('#vrReady').hidden=true;enterVR()});$('#vrReadyNo').addEventListener('click',()=>{$('#vrReady').hidden=true});$('#vrBack').addEventListener('click',()=>{setPause(false);enterVR()});
 $('#musicBtn').addEventListener('click',()=>{musicOn=!musicOn;musicLbl()});$('#music2').addEventListener('click',()=>{musicOn=!musicOn;musicLbl()});$('#micBtn').addEventListener('click',()=>setOpenMic(!VOICE.open));function howOpen(){const d=$('#howHelp');if(d&&!d.children.length){const src=document.querySelector('.help:not(#howHelp)');if(src)d.innerHTML=src.innerHTML}$('#howto').hidden=false}$('#howBtn').addEventListener('click',howOpen);$('#ctlBtn2').addEventListener('click',howOpen);$('#howClose').addEventListener('click',()=>{$('#howto').hidden=true});setOpenMic(VOICE.open);
 $('#quality').value=quality;$('#quality').addEventListener('change',e=>{quality=e.target.value;try{localStorage.setItem('sgvr-q',quality)}catch(x){}applyQuality()});
@@ -2364,7 +2364,7 @@ const BXB={m:null};
 function xbHold(m,p){const left=xbSwap(p),xh=left?XR.left:XR.right;if(m.parent!==xh)xh.add(m);m.scale.set(left?-.72:.72,.72,.72);m.position.set(0,.01,.03);m.visible=true;xbBend(m,p)}
 // Elf in his VR body with the bow: the bow rides your left controller the same way the VR-arms bow does (grip in your fist, string toward you),
 // and pulling your right hand back draws it and aims from the nock, exactly like the arms view
-const BBOW={m:null,src:null},BOW_M=[1.02410,0.86811,0.54781,0,0.25190,0.53763,-1.32288,0,-0.99512,1.02949,0.22890,0,-0.02508,-0.02014,0.01435,1];
+const BBOW={m:null,src:null},BOW_M=[1.02410,0.86811,0.54781,0,0.25190,0.53763,-1.32288,0,-0.99512,1.02949,0.22890,0,-0.02508,-0.05014,-0.07065,1];/* grip in the fist, just ahead of your wrist */
 function bodyBow(p){const R=p&&p.body&&p.body.h3,src=R&&R.ax&&R.ax[0];
  if(!p||p.hero!=='elf'||p.xbow||!XR.left||!XR.right||!src){if(BBOW.m)BBOW.m.visible=false;if(p&&p.hero==='elf')ELF.drawn=false;return}
  if(BBOW.src!==src){if(BBOW.m&&BBOW.m.parent)BBOW.m.parent.remove(BBOW.m);const m=new THREE.Mesh(src.geometry,src.material);m.morphTargetInfluences=src.morphTargetInfluences;m.morphTargetDictionary=src.morphTargetDictionary;m.frustumCulled=false;m.matrixAutoUpdate=false;m.matrix.fromArray(BOW_M);BBOW.m=m;BBOW.src=src}
@@ -2631,6 +2631,8 @@ function h3dArms(R,on){const cal=on&&COMF.cal;if(!cal&&!R.armK)return;const B=n=
   const up=B('RightArm'),lo=B('RightForeArm'),hd=B('RightHand');if(!up||!lo||!hd)return;up.getWorldPosition(_ik.a);lo.getWorldPosition(_ik.b);hd.getWorldPosition(_ik.c);const L=_ik.a.distanceTo(_ik.b)+_ik.b.distanceTo(_ik.c);
   la.getWorldPosition(_ik.d1);ra.getWorldPosition(_ik.d2);const sh=_ik.d1.distanceTo(_ik.d2),real=(cal.span-.16-sh)/2;k=clamp(real/(L||1),.8,1.25)}
  for(const sd of ['Left','Right']){const up=B(sd+'Arm'),hd=B(sd+'Hand');if(up)up.scale.setScalar(k);if(hd)hd.scale.setScalar(1/k)}R.armK=k===1?0:k;R.g.updateMatrixWorld(true)}
+const ELF_FIST=[['Index1',-0.5559,0.1097,0.0312,0.8234],['Index2',-0.5828,-0.0067,0.0069,0.8126],['Index3',-0.5831,0.0107,0.0076,0.8123],['Middle1',-0.6089,0.0143,0.0957,0.7873],['Middle2',-0.6419,0.0044,-0.0049,0.7667],['Middle3',-0.6429,0.0175,0.0077,0.7658],['Pinky1',-0.5496,-0.1145,0.1869,0.8062],['Pinky2',-0.6094,0.0005,-0.0071,0.7928],['Pinky3',-0.6084,-0.0018,0.0025,0.7936],['Ring1',-0.5977,-0.0655,0.1551,0.7839],['Ring2',-0.6463,-0.0121,-0.0050,0.7630],['Ring3',-0.6447,-0.0136,-0.0005,0.7643],['Thumb1',-0.2406,-0.0678,-0.2294,0.9407],['Thumb2',-0.0142,0.0561,0.3161,0.9470],['Thumb3',-0.0760,0.0048,0.3362,0.9387]];
+function elfFist(R){if(!R.fistB)R.fistB=ELF_FIST.map(f=>[R.bones.find(b=>b.name==='LeftHand'+f[0]),f]).filter(x=>x[0]);for(const [b,f] of R.fistB)b.quaternion.set(f[1],f[2],f[3],f[4])}
 function handSize(R,k){if(R._hk===k)return;R._hk=k;for(const b of R.bones)if(b.name==='RightHand'||b.name==='LeftHand')b.scale.setScalar(k)}
 function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-(p.vrpAt||-9)>1||!p.alive||(p.swimY>.05)){R.ik=0;R.g.position.x=R.g.position.z=0;R.g.scale.setScalar(base);h3dArms(R,false);handSize(R,1);return}R.ik=1;const yw=p.yaw,cs=Math.cos(yw),sn=Math.sin(yw),root=p.body.root;const flying=p.flyH>.1;if(flying){R.g.position.y=0;R.g.updateMatrixWorld(true)}
  // dolly space to world: rotate by the player's turn, then add their position
@@ -2663,7 +2665,8 @@ function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-
  if(v[12])ikArm(R,'Right',W(v[6],v[7],v[8],new THREE.Vector3()),dn.clone().addScaledVector(out,-.6));
  if(v[11])ikArm(R,'Left',W(v[3],v[4],v[5],new THREE.Vector3()),dn.clone().addScaledVector(out,.6));
  if(mine){if(XR.right&&v[12])ikHand(R,'Right',XR.right);if(XR.left&&v[11])ikHand(R,'Left',XR.left)}
- handSize(R,mine&&(p.hero==='barbarian'||p.hero==='wizard')?.8:1);
+ handSize(R,!mine?1:p.hero==='barbarian'?.62:p.hero==='wizard'?.8:1);
+ if(mine&&p.hero==='elf'&&!p.xbow)elfFist(R);
  // your own body from inside: no head in your eyes
  if(hb)hb.scale.setScalar(mine?.001:1)}
 function h3dTick(p,dt){const H=H3D[p.hero];if(!H)return;const b=p.body;
