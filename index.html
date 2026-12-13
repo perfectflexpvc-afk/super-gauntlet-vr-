@@ -570,7 +570,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261212200722',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261212204611',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -1597,7 +1597,7 @@ function updatePlayer(p,dt){
 function vrPose(p){if(!(p.i===0&&p.local&&renderer.xr.isPresenting)){if(p.local)p.vrp=null;return}const c=p.cam,q=v=>Math.round(v*100);
  _v.setFromMatrixColumn?_v.set(0,0,-1).applyQuaternion(c.quaternion):_v.set(0,0,-1);const hy=Math.atan2(-_v.x,-_v.z),hp=Math.asin(clamp(_v.y,-1,1));
  const L=XR.left,Rr=XR.right;p.vrp=[q(c.position.x),q(c.position.y),q(c.position.z),L?q(L.position.x):0,L?q(L.position.y):0,L?q(L.position.z):0,Rr?q(Rr.position.x):0,Rr?q(Rr.position.y):0,Rr?q(Rr.position.z):0,q(hy),q(hp),L?1:0,Rr?1:0];p.vrpAt=G.time}
-function syncPlayer(p,vr,dt){vrPose(p);let sy=0;if(vr&&COMF.seat){const hy=p.cam.position.y;if(hy>.3){p._hy=p._hy==null?hy:p._hy+(hy-p._hy)*Math.min(1,(dt||.016)*.2);sy=clamp(1.68-p._hy,0,1.2)}}else p._hy=null;if(vr)sy+=(COMF.hAdj||0)/100;p._sy=sy;p.flyH=(p.flyH||0)+(((p.flyT>0)?Math.min(2.1,WALLH-p.H.eye-.55):0)-(p.flyH||0))*Math.min(1,(dt||.016)*4);p.dolly.position.set(p.x,sy+swimTick(p,dt)+p.flyH-(p.fallY||0),p.z);p.dolly.rotation.y=p.yaw;
+function syncPlayer(p,vr,dt){vrPose(p);let sy=0;if(vr&&COMF.seat){const hy=p.cam.position.y;if(hy>.3){p._hy=p._hy==null?hy:p._hy+(hy-p._hy)*Math.min(1,(dt||.016)*.2);sy=clamp(1.68-p._hy,0,1.2)}}else p._hy=null;if(vr){sy+=(COMF.hAdj||0)/100+(p._lift||0)}else p._lift=null;p._sy=sy;p.flyH=(p.flyH||0)+(((p.flyT>0)?Math.min(2.1,WALLH-p.H.eye-.55):0)-(p.flyH||0))*Math.min(1,(dt||.016)*4);p.dolly.position.set(p.x,sy+swimTick(p,dt)+p.flyH-(p.fallY||0),p.z);p.dolly.rotation.y=p.yaw;
  if(!vr&&p.local){p.cam.rotation.x=p.pitch;const sh=p.shake*(SAFE.on?.06:.25);p.cam.position.set(rf(-sh,sh),p.H.eye+Math.sin(p.bob)*.05+rf(-sh,sh),0);const f=p.dash>0?88:75;if(Math.abs(p.cam.fov-f)>.1){p.cam.fov+=(f-p.cam.fov)*Math.min(1,dt*12);p.cam.updateProjectionMatrix()}p.vm.root.rotation.y=p.sway;p.vm.root.position.x=Math.sin(p.bob*.5)*.012}
  if(p.local){p.vm.update(p,G.time);p.vm.root.visible=vr||!FP_OK;if(!vr&&p._vmL!==p.tier){setLayer(p.vm.root,20+p.i);p._vmL=p.tier}}else p.vm.root.visible=false;/* allies' first-person weapons never show in the world */
  const b=p.body;b.root.position.set(p.x,(p.flyH>.02?p.flyH+Math.sin(G.time*4+p.i)*.06:p.swimY>.05?p.swimY+Math.sin(G.time*2.4+p.i)*.05:Math.abs(Math.sin(G.time*8))*.04*p.moving)-(p.fallY||0),p.z);if(p.hero==='valkyrie')wingTick(p,dt||.016);b.model.rotation.y=p.yaw+PI;b.anim(p.moving,G.time,p.anim);if(H3D[p.hero]&&G&&G.lg)h3dTick(p,dt||.016);
@@ -2122,7 +2122,7 @@ function calStart(mode){const p=players[0];if(!p||!renderer.xr.isPresenting)retu
 const CW={tall:0,arm:0,offer:0,hold:0,last:-999};
 function calWatch(p,now,dt){if(!COMF.cal||!XR.left||!XR.right||!p.alive)return;const t=G.time;
  if(CW.offer>0){CW.offer-=dt;if(now.g&&now.lg){CW.hold+=dt;if(CW.hold>2){CW.offer=0;CW.hold=0;calEnd();calStart('fit');return}}else CW.hold=0;if(CW.offer<=0)calEnd();return}
- const eye=p.cam.position.y+(p._sy||0),L=XR.left.position,Rr=XR.right.position,span=Math.hypot(L.x-Rr.x,L.y-Rr.y,L.z-Rr.z);
+ const eye=p.cam.position.y+(p._sy||0)-(p._lift||0),L=XR.left.position,Rr=XR.right.position,span=Math.hypot(L.x-Rr.x,L.y-Rr.y,L.z-Rr.z);
  // standing taller than the fit for a while, or hands spread clearly wider than the fitted arms can reach
  CW.tall=!COMF.seat&&eye>COMF.cal.eye+.13?CW.tall+dt:Math.max(0,CW.tall-dt*2);if(span>COMF.cal.span+.22)CW.arm+=dt;else CW.arm=Math.max(0,CW.arm-dt*.05);
  if((CW.tall>8||CW.arm>1.2)&&t-CW.last>180){CW.last=t;CW.tall=CW.arm=0;CW.offer=7;CW.hold=0;calPanel();calDraw(['Your body fit looks off.','Hold both grips for 2 seconds to fit it again,','or keep playing and this goes away.'],'#ffe0a0')}}
@@ -2133,7 +2133,7 @@ function calTick(p,now,dt){if(!renderer.xr.isPresenting){calEnd();return}
  if(CAL.doneT>0){CAL.doneT-=dt;if(CAL.doneT<=0){if(CAL.next){const n=CAL.next;CAL.next=null;calStart(n)}else calEnd()}return}
  if(CAL.mode==='pos'){if(CAL.hold===-1){if(!now.rt&&!now.lt)CAL.hold=0;return}if(now.rt||now.lt){const seat=!!now.lt&&!now.rt;setComf('seat',seat);setComf('posSet',true);p._hy=null;rumble(p,150,.5);calDraw([seat?'Seated play is on.':'Standing play is on.',seat?'You will see the world from standing height.':'The game uses your real height.','Change it, or the view height, in the pause menu.'],'#b8ffb0');CAL.doneT=2.2;CAL.next=COMF.cal?null:'fit'}return}
  if(!(now.rt&&now.lt)){CAL.hold=0;return}CAL.hold+=dt;if(CAL.hold<.35||!XR.left||!XR.right)return;CAL.hold=-9;
- const L=XR.left.position,Rr=XR.right.position,eye=p.cam.position.y+(p._sy||0),span=Math.hypot(L.x-Rr.x,L.y-Rr.y,L.z-Rr.z),hy=(L.y+Rr.y)/2;
+ const L=XR.left.position,Rr=XR.right.position,eye=p.cam.position.y+(p._sy||0)-(p._lift||0),span=Math.hypot(L.x-Rr.x,L.y-Rr.y,L.z-Rr.z),hy=(L.y+Rr.y)/2;
  // sanity: arms really out to the sides, at about shoulder height
  if(span<.8||span>2.6||eye<.9||eye>2.3||Math.abs(hy-(eye-.25))>.4){calDraw(['That didn’t look like arms straight out.','Stand tall, arms out level with your shoulders,','and pull both triggers again.'],'#ffb08a');rumble(p,120,.3);return}
  setComf('cal',{eye:+eye.toFixed(3),span:+span.toFixed(3)});p._eyeRef=null;rumble(p,250,.8);sfx('heal');
@@ -2633,7 +2633,7 @@ function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-
  const mine=p.i===0&&p.local&&renderer.xr.isPresenting;let byaw=hyaw;
  if(mine){
   // size: your calibrated standing eye height, or failing that the tallest you have stood lately (so crouching doesn't shrink you)
-  const eyeNow=v[1]/100+(p._sy||0);p._eyeRef=COMF.cal?COMF.cal.eye:Math.max(eyeNow,(p._eyeRef||eyeNow)-.0002);R.g.scale.setScalar(base*clamp(p._eyeRef/(H.h*.93),.5,1.25)*(R.fit||1));
+  const eyeNow=p._eyeNow=v[1]/100+(p._sy||0)-(p._lift||0);p._eyeRef=COMF.cal?COMF.cal.eye:Math.max(eyeNow,(p._eyeRef||eyeNow)-.0002);R.g.scale.setScalar(base);
   // the chest turns with your head and your hands, not the thumbstick
   let tgt=hyaw;if(v[11]&&v[12]){const m=W((v[3]+v[6])/2,0,(v[5]+v[8])/2,_ik.t);const hx=m.x-head.x,hz=m.z-head.z;if(Math.hypot(hx,hz)>.12){const d=angD(Math.atan2(-hx,-hz)-hyaw);if(Math.abs(d)<1.3)tgt=hyaw+d*.5}}
   p._byaw=p._byaw==null||Math.abs(angD(p._byaw-hyaw))>2?tgt:p._byaw+angD(tgt-p._byaw)*.15;const lim=.8,dd=angD(p._byaw-hyaw);if(Math.abs(dd)>lim)p._byaw=hyaw+Math.sign(dd)*lim;byaw=p._byaw;
@@ -2649,7 +2649,9 @@ function h3dIK(p,R){const v=p.vrp,H=H3D[p.hero],base=H.h/H.data.h;if(!v||G.time-
   R.g.position.x+=head.x-ex-fx*.06;R.g.position.z+=head.z-ez-fz*.06;R.g.position.y+=clamp(head.y-ey,-.7,0);R.g.updateMatrixWorld(true);
   // standing up straight: if his eyes sit below yours (his idle stance is a bit hunched), grow him until they meet, so looking down at yourself feels full height.
   // Only while you stand tall; crouching still sinks him as before
-  const tall=v[1]/100+(p._sy||0)>p._eyeRef-.07;if(tall&&!R.act){const gap=head.y-ey;R.fit=clamp((R.fit||1)*(1+clamp(gap,-.05,.05)*.06),.9,1.3)}}
+  // full hero height in VR: your view is lifted until your eyes sit in his eyes, at the same size the allies and other players see him.
+  // It learns while you stand tall (not crouching, flying or swimming); crouching still sinks him with you
+  const tall=p._eyeNow>p._eyeRef-.07;if(tall&&!R.act&&!(p.flyH>.1)&&!(p.swimY>.05)){const gap=ey-head.y;if(p._lift==null||p._liftHero!==p.hero){p._lift=clamp(gap,-.4,1.2);p._liftHero=p.hero}else p._lift=clamp(p._lift+clamp(gap,-.2,.2)*.06,-.4,1.2)}}
  h3dArms(R,mine);
  const out=new THREE.Vector3(Math.cos(byaw),0,-Math.sin(byaw)),dn=new THREE.Vector3(0,-1,0);
  if(v[12])ikArm(R,'Right',W(v[6],v[7],v[8],new THREE.Vector3()),dn.clone().addScaledVector(out,-.6));
