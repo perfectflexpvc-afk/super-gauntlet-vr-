@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261212175023',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261212175632',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -2077,7 +2077,7 @@ function bodyXb(p){if(!p||p.hero!=='elf'||!p.xbow||!XR.right){if(BXB.m)BXB.m.vis
 // a winged Valkyrie always uses her own 3D body in VR (her painted arms are only for before she earns her wings)
 const bodyOn=p=>COMF.body||(p&&p.hero==='valkyrie'&&!!p.wings);
 function bodyHands(p){return !!(p&&p.i===0&&p.local&&renderer.xr.isPresenting&&bodyOn(p)&&p.body&&p.body.h3&&p.body.h3.ik&&p.alive)}
-function vrArtTick(p){if(bodyHands(p)){vrArtHide();wizHide();if(p.vm)p.vm.root.visible=false;bodyXb(p);return}bodyXb(null);if(p.vm&&!VRART.on&&!p.vm.root.visible)p.vm.root.visible=true;if(!VRART.on||!p.alive||(G&&G.paused)){vrArtHide();wizHide();return}
+function vrArtTick(p){if(bodyHands(p)){vrArtHide();wizHide();hmHide(null);if(p.vm)p.vm.root.visible=false;bodyXb(p);return}bodyXb(null);if(p.vm&&!VRART.on&&!p.vm.root.visible)p.vm.root.visible=true;if(!VRART.on||!p.alive||(G&&G.paused)){vrArtHide();wizHide();return}
  if(p.hero==='wizard'&&XR.left&&XR.right){vrArtHide();hmHide('wizard');wizHandsTick(p);return}
  if(p.hero==='elf'&&XR.left&&XR.right){hmLoad('elf');if(HM.elf.state===2){vrArtHide();for(const k in WH)if(WH[k])WH[k].visible=false;hmHide('elf');elfModelTick(p);return}}
  if(p.hero==='barbarian'&&XR.left&&XR.right){hmLoad('barbarian');if(HM.barbarian.state===2){vrArtHide();for(const k in WH)if(WH[k])WH[k].visible=false;hmHide('barbarian');barbModelTick(p);return}}
