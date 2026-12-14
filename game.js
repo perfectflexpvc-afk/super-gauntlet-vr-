@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261213184427',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261213190310',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -447,14 +447,16 @@ function glenScreen(lg){const ex=G.exit,st=G.start;if(!ex||!st)return;const dx=s
  const gl=new THREE.PointLight(0xdfe6ff,.55,42,1.6);gl.position.set(0,B+SH*.4,8);g.add(gl);
  g.position.set(cx,0,cz);g.userData.home=new THREE.Vector3(cx,0,cz);g.traverse(c=>{c.frustumCulled=false});lg.add(g);G.glenScr=g}
 const _gs=new THREE.Vector3(),_gc=new THREE.Vector3();
-function glenScreenTick(){const v=GMV.v,g=G&&G.glenScr;
+function glenScreenTick(){try{glenScreenTick0()}catch(e){if(!GMV.err){GMV.err=1;console.warn('glen screen',e)}}}
+function glenScreenTick0(){const v=GMV.v,g=G&&G.glenScr;
  if(!v)return;const on=!!(g&&G.glen&&G.lg&&!G.over);
- if(on){// keep it inside the view distance (same look from anywhere in the Glen)
-  const me=players.find(q=>q.local&&!q.ai)||players[0];if(me&&me.cam){const cam=renderer.xr.isPresenting?renderer.xr.getCamera(me.cam):me.cam;cam.getWorldPosition(_gc);const h=g.userData.home;_gs.copy(h).sub(_gc);const d=_gs.length(),k=d>70?70/d:1;g.position.copy(_gc).addScaledVector(_gs,k);g.scale.setScalar(k)}}
- if(!on||!musicOn||bgmSrc!==GLEN_SONG||BGM.paused||CINE.on){if(!v.paused)v.pause();return}
+ // paused, menus, music off or out of the Glen: the film just holds its frame and nothing else is touched
+ if(!on||G.paused||!musicOn||bgmSrc!==GLEN_SONG||BGM.paused||CINE.on){if(!v.paused)v.pause();return}
+ // keep it inside the view distance (same look from anywhere in the Glen)
+ const me=players.find(q=>q.local&&!q.ai)||players[0];if(me&&me.cam){me.cam.getWorldPosition(_gc);const h=g.userData.home;_gs.copy(h).sub(_gc);const d=_gs.length(),k=d>70?70/d:1;g.position.copy(_gc).addScaledVector(_gs,k);g.scale.setScalar(k)}
  if(v.paused){const r=v.play();if(r&&r.catch)r.catch(()=>{})}
- // locked to the Glen song: if it drifts more than a few frames, jump to the song's spot
- const tgt=BGM.currentTime||0;if(v.readyState>=2&&!v.seeking&&Math.abs(v.currentTime-tgt)>.15){try{v.currentTime=tgt}catch(e){}}}
+ // locked to the Glen song: if it drifts more than a few frames, jump to the song's spot (not while a jump is still settling)
+ const tgt=BGM.currentTime||0,now=performance.now();if(v.readyState>=2&&!v.seeking&&now-(GMV.seekAt||0)>1000&&Math.abs(v.currentTime-tgt)>.15){GMV.seekAt=now;try{v.currentTime=tgt}catch(e){}}}
 // the night sky over the Glen and the mountain ranges ringing it. All of it must stay inside the players' 80 m view distance. They ride along with whichever eye is drawing (like a real
 // horizon, you never get closer to them), draw behind everything near, and take no fog: far range hazy and soft, then a mid range, then dark sharp near ridges
 let GLENSKY=null,GLENMT=null;
