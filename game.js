@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261213113402',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261213184427',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -425,6 +425,36 @@ function glenDress(lg,W,H,g){for(const c of lg.children.slice())if(c.isInstanced
  const n=60,pos=new Float32Array(n*3);for(let k=0;k<n;k++){pos[k*3]=15*T+rf(-22,22);pos[k*3+1]=rf(.6,3.5);pos[k*3+2]=15*T+rf(-22,22)}const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(pos,3));
  const ff=new THREE.Points(fg,new THREE.PointsMaterial({size:.22,map:haloTex(),color:0xd8ffb0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ff.frustumCulled=false;lg.add(ff);G.glenFF=ff;
  const moon=new THREE.PointLight(0xa8c8ff,.5,90,1.6);moon.position.set(15*T,14,15*T);lg.add(moon);glenSky(lg);glenHole(lg,W,H)}
+// ---------- the Glen's drive-in screen: an old outdoor movie screen standing up over the treetops behind where you wake, facing the angel,
+// so you only see it when you turn round. It plays the angel's music video, silent, locked to the Glen song you hear.
+// Beyond the 80 m view distance it slides in along your line of sight and shrinks to match, so it looks the same from anywhere in the Glen.
+const GMV={v:null,tex:null};
+function glenScreen(lg){const ex=G.exit,st=G.start;if(!ex||!st)return;const dx=st.x-ex.x,dz=st.z-ex.z,dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl;
+ const D=27,cx=st.x+ux*D,cz=st.z+uz*D,SW=36,SH=SW*9/16,B=12;   // 36 m wide, its bottom edge over the treetops
+ if(!GMV.v){const v=document.createElement('video');v.src=V('movies/glen_mv.mp4');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.crossOrigin='anonymous';v.preload='auto';GMV.v=v;
+  const t=new THREE.VideoTexture(v);t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;GMV.tex=t}
+ const g=new THREE.Group(),yaw=Math.atan2(-ux,-uz);g.rotation.y=yaw;
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshBasicMaterial({map:GMV.tex,color:0xffffff,fog:false,toneMapped:false}));scr.position.set(0,B+SH/2,0);g.add(scr);
+ // the old screen: weathered white frame, a dark back wall and the timber scaffold it stands on
+ const paint=new THREE.MeshStandardMaterial({color:0xcfc9b8,roughness:.9,fog:false}),wood=new THREE.MeshStandardMaterial({color:0x3a2c20,roughness:1,fog:false}),back=new THREE.MeshStandardMaterial({color:0x1c1a18,roughness:1,fog:false});
+ const box=(w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);g.add(b);return b};
+ const fw=.9;box(SW+fw*2,fw,.8,0,B-fw/2,-.3,paint);box(SW+fw*2,fw,.8,0,B+SH+fw/2,-.3,paint);box(fw,SH,.8,-SW/2-fw/2,B+SH/2,-.3,paint);box(fw,SH,.8,SW/2+fw/2,B+SH/2,-.3,paint);
+ box(SW+fw*2,SH+fw*2,.3,0,B+SH/2,-.75,back);
+ for(const x of [-SW/2+1.5,-SW/4,0,SW/4,SW/2-1.5]){box(.7,B+SH,.7,x,(B+SH)/2,-1.6,wood)}
+ for(const y of [B*.35,B*.75,B+SH*.5]){box(SW,.35,.35,0,y,-1.6,wood)}
+ for(const x of [-SW/2+1.5,SW/2-1.5]){const b=box(.5,B*1.15,.5,x,B*.55,-5,wood);b.rotation.x=-.42}
+ // a soft glow off the screen onto the trees in front of it
+ const gl=new THREE.PointLight(0xdfe6ff,.55,42,1.6);gl.position.set(0,B+SH*.4,8);g.add(gl);
+ g.position.set(cx,0,cz);g.userData.home=new THREE.Vector3(cx,0,cz);g.traverse(c=>{c.frustumCulled=false});lg.add(g);G.glenScr=g}
+const _gs=new THREE.Vector3(),_gc=new THREE.Vector3();
+function glenScreenTick(){const v=GMV.v,g=G&&G.glenScr;
+ if(!v)return;const on=!!(g&&G.glen&&G.lg&&!G.over);
+ if(on){// keep it inside the view distance (same look from anywhere in the Glen)
+  const me=players.find(q=>q.local&&!q.ai)||players[0];if(me&&me.cam){const cam=renderer.xr.isPresenting?renderer.xr.getCamera(me.cam):me.cam;cam.getWorldPosition(_gc);const h=g.userData.home;_gs.copy(h).sub(_gc);const d=_gs.length(),k=d>70?70/d:1;g.position.copy(_gc).addScaledVector(_gs,k);g.scale.setScalar(k)}}
+ if(!on||!musicOn||bgmSrc!==GLEN_SONG||BGM.paused||CINE.on){if(!v.paused)v.pause();return}
+ if(v.paused){const r=v.play();if(r&&r.catch)r.catch(()=>{})}
+ // locked to the Glen song: if it drifts more than a few frames, jump to the song's spot
+ const tgt=BGM.currentTime||0;if(v.readyState>=2&&!v.seeking&&Math.abs(v.currentTime-tgt)>.15){try{v.currentTime=tgt}catch(e){}}}
 // the night sky over the Glen and the mountain ranges ringing it. All of it must stay inside the players' 80 m view distance. They ride along with whichever eye is drawing (like a real
 // horizon, you never get closer to them), draw behind everything near, and take no fog: far range hazy and soft, then a mid range, then dark sharp near ridges
 let GLENSKY=null,GLENMT=null;
@@ -633,7 +663,7 @@ function buildLevel(){statLevel();
  const corrCells=cells.filter(c=>!L.rooms.some(r=>inR(c,r)));
  const used=new Set(),take=arr=>{for(let t=0;t<50;t++){const c=arr[rnd(arr.length)];const k=c[1]*W+c[0];if(!used.has(k)){used.add(k);return c}}return arr[rnd(arr.length)]};
  const wc=c=>[c[0]*T+T/2+rf(-.6,.6),c[1]*T+T/2+rf(-.6,.6)];
- const sx=L.start.cx*T+T/2,sz=L.start.cy*T+T/2;G.start={x:sx,z:sz};
+ const sx=L.start.cx*T+T/2,sz=L.start.cy*T+T/2;G.start={x:sx,z:sz};if(L.glen)glenScreen(lg);
  const put=(type,n,arr)=>{for(let k=0;k<n;k++){const p=wc(take(arr||cells));addItem(type,p[0],p[1])}};
  if(L.glen){}
  else if(tr){put('treasure',34,roomCells.length?roomCells:cells);put('food',3);put('charm',2);put('potion',2);put('key',3);for(let k=0;k<8;k++){const p=wc(take(cells));addChest(p[0],p[1])}for(let k=0;k<2;k++){const p=wc(take(roomCells.length?roomCells:cells));addBigChest(p[0],p[1])}G.timer=106;G.hurry=0;if(!G.demo)voice('treasure')}
@@ -1605,7 +1635,7 @@ renderer.setAnimationLoop(()=>{const now=performance.now(),gap=now-last,dt=Math.
  if(G&&renderer.xr.isPresenting)vrMenuTick();
  if(G&&G.paused&&G.net==='host'&&!G.over)hostNet(dt);
  if(G&&(!G.paused||G.net==='client'))update(dt);pressed.clear();TOUCH.dx=TOUCH.dy=0;TOUCH.e={};mouse.dx=mouse.dy=0;mouse.rp=mouse.mp=false;
- if(G&&G.lg)flushAll();hudTick(dt);music();render()});
+ if(G&&G.lg)flushAll();hudTick(dt);music();glenScreenTick();render()});
 addEventListener('resize',()=>{if(!renderer.xr.isPresenting)renderer.setSize(innerWidth,innerHeight);if(players.length)layoutHud()});
 
 // ---------- online co-op across devices (computer, headset, phone)
