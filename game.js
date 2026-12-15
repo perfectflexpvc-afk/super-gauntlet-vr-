@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261214180212',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261214185806',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -1654,7 +1654,7 @@ function render(){renderer.shadowMap.needsUpdate=true;
 let last=performance.now();
 renderer.setAnimationLoop(()=>{const now=performance.now(),gap=now-last,dt=Math.min(.05,gap/1000);last=now;if(gap>3000&&renderer.xr.isPresenting)autoPause();pollPads();
  if(G&&G.lg&&!G.demo&&!G.paused){poolTick(dt);floodTick(dt);tsTick(dt);UNI.dt=dt;if(G.lava){uniTick(dt);lavamRiseTick(dt);if(G.net!=='client')lavamRegrowTick(dt);lcrTick(dt)}if(G.wet)wetTick(dt);if(G.market||G.portals.length)marketTick(dt)}
- if(G&&renderer.xr.isPresenting){vrMenuTick();headsetWatch(dt);if(players[0]&&!G.paused)kneelTick(players[0],dt)}
+ if(G&&renderer.xr.isPresenting){vrMenuTick();if(HSW_ON)headsetWatch(dt);if(players[0]&&!G.paused)kneelTick(players[0],dt)}
  if(G&&G.paused&&G.net==='host'&&!G.over)hostNet(dt);
  if(G&&(!G.paused||G.net==='client'))update(dt);pressed.clear();TOUCH.dx=TOUCH.dy=0;TOUCH.e={};mouse.dx=mouse.dy=0;mouse.rp=mouse.mp=false;
  if(G&&G.lg)flushAll();hudTick(dt);music();glenScreenTick();render()});
@@ -1918,6 +1918,8 @@ function autoPause(){if(running()&&!G.paused){setPause(true);autoPaused=true;cle
 // Headset taken off: the Quest often keeps the game running with no signal at all, so watch the headset itself. A head is never perfectly still;
 // a headset set down on a table barely moves. Still for 4 seconds while playing = auto pause; picked back up = the pause menu comes up in front of you
 const HSW={ap:null,aq:null,t:0},HSW_SAFE=1,HSW_PAUSE=2.5;
+// headset-off auto pause: parked until the game is ready for the VR store (set HSW_ON=true to bring it back)
+const HSW_ON=false;
 function headsetWatch(dt){const p=players[0];if(!renderer.xr.isPresenting||!p||!p.cam||!G||G.demo||!G.lg){HSW.ap=null;HSW.t=0;if(p)p._hsSafe=false;return}
  const c=p.cam;if(!HSW.ap){HSW.ap=c.position.clone();HSW.aq=c.quaternion.clone();HSW.t=0;return}
  const moved=c.position.distanceTo(HSW.ap)>.004||Math.abs(c.quaternion.x*HSW.aq.x+c.quaternion.y*HSW.aq.y+c.quaternion.z*HSW.aq.z+c.quaternion.w*HSW.aq.w)<.99998;
