@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261213192422',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261214165600',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -376,8 +376,8 @@ function shotLights(){let k=0;if(G&&G.proj)for(let i=G.proj.length-1;i>=0&&k<SHL
  for(;k<SHL.length;k++)SHL[k].intensity=0}
 
 // ---------- level generation
-// flood levels: an easy one at 7, then 22, 29, 36 ...; the angel's spring: every other level 10-16, then on the level right after each flood (and 31, just after the Troll Spider)
-const isFlood=l=>l===7||l>=22&&(l-15)%7===0,angelLv=l=>l>=10&&l<=16?l%2===0:l>16&&l!==30&&(l===31||isFlood(l-1));
+// flood levels: an easy one at 7, then 22, 29, 36 ...; the angel's spring: every 8th level
+const isFlood=l=>(l===7||l>=22&&(l-15)%7===0)&&!(l>=8&&l%8===0),angelLv=l=>l===41||(l>=8&&l%8===0&&l!==40);/* the angel's spring and market: every 8th level (8, 16, 24, 32 ...); level 40 is a boss lair, so that one comes on 41 */
 // ---------- stair spires: after level 32, every 3 or 4 levels (never a flood, angel or boss level) has extra floors joined by spire stairwells
 // a spire: a round stone stairwell tower. Walk into it and you come out of its partner on the next floor up or down; monsters follow the same way
 const floorOfX=x=>G&&G.floors?Math.max(0,Math.min(G.floors.n-1,Math.floor(x/T/(G.floors.w+G.floors.gap)))):0;
