@@ -584,7 +584,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261214185806',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261219110754',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -705,6 +705,19 @@ function glenDress(lg,W,H,g){for(const c of lg.children.slice())if(c.isInstanced
 // so you only see it when you turn round. It plays the angel's music video, silent, locked to the Glen song you hear.
 // Beyond the 80 m view distance it slides in along your line of sight and shrinks to match, so it looks the same from anywhere in the Glen.
 const GMV={v:null,tex:null};
+// TEMP (for a look-over): the new 3D angel hovering in the Glen, 11 m ahead of where you wake and 6 m to the right, facing you.
+// Fixed pose for now: arms a little down and forward, leaning about 15 degrees into flight, with a slow hover bob and sway.
+const ANG3D={g:null};
+function glenAngel3d(lg){const st=G.start,ex=G.exit;if(!st||!ex)return;const dx=ex.x-st.x,dz=ex.z-st.z,dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl;
+ const x=st.x+ux*11-uz*6,z=st.z+uz*11+ux*6,g=new THREE.Group();g.position.set(x,1.1,z);g.rotation.y=Math.atan2(st.x-x,st.z-z);lg.add(g);ANG3D.g=g;ANG3D.tilt=null;
+ const L=new THREE.PointLight(0xffe6c0,.9,9,2);L.position.set(0,2.4,1.4);g.add(L);
+ fetch(V('fp/angel3d.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{if(ANG3D.g!==g)return;const geo=wmPart(b64buf(t)).angel;
+  const tl=(n,lin)=>{const x=texLoader.load('fp/'+n+'.jpg');if(!lin)x.encoding=THREE.sRGBEncoding;return x},map=tl('angel3d');
+  const mat=new THREE.MeshStandardMaterial({map,normalMap:tl('angel3d_n',1),roughnessMap:tl('angel3d_rm',1),roughness:1,metalness:.15,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.22,side:THREE.DoubleSide});
+  const pa=geo.attributes.position.array,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<pa.length;i++){const k=i%3;if(pa[i]<lo[k])lo[k]=pa[i];if(pa[i]>hi[k])hi[k]=pa[i]}
+  const s=2.1/(hi[1]-lo[1]),m=new THREE.Mesh(geo,mat);m.scale.setScalar(s);m.position.set(-(hi[0]+lo[0])/2*s,-lo[1]*s,-(hi[2]+lo[2])/2*s);m.castShadow=true;
+  const tilt=new THREE.Group();tilt.rotation.x=.26;tilt.add(m);g.add(tilt);ANG3D.tilt=tilt}).catch(()=>{})}
+function glenAngel3dTick(){const g=ANG3D.g;if(!g||!G||!G.glen)return;const t=G.time||0;g.position.y=1.1+Math.sin(t*1.3)*.18;if(ANG3D.tilt)ANG3D.tilt.rotation.z=Math.sin(t*.7)*.04}
 function glenScreen(lg){const ex=G.exit,st=G.start;if(!ex||!st)return;const dx=st.x-ex.x,dz=st.z-ex.z,dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl;
  if(!GMV.v){const v=document.createElement('video');v.src=V('movies/glen_mv.mp4');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.crossOrigin='anonymous';v.preload='auto';GMV.v=v;
   const t=new THREE.VideoTexture(v);t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;GMV.tex=t}
@@ -943,7 +956,7 @@ function buildLevel(){statLevel();
  const corrCells=cells.filter(c=>!L.rooms.some(r=>inR(c,r)));
  const used=new Set(),take=arr=>{for(let t=0;t<50;t++){const c=arr[rnd(arr.length)];const k=c[1]*W+c[0];if(!used.has(k)){used.add(k);return c}}return arr[rnd(arr.length)]};
  const wc=c=>[c[0]*T+T/2+rf(-.6,.6),c[1]*T+T/2+rf(-.6,.6)];
- const sx=L.start.cx*T+T/2,sz=L.start.cy*T+T/2;G.start={x:sx,z:sz};if(L.glen)glenScreen(lg);
+ const sx=L.start.cx*T+T/2,sz=L.start.cy*T+T/2;G.start={x:sx,z:sz};if(L.glen){glenScreen(lg);glenAngel3d(lg)}
  const put=(type,n,arr)=>{for(let k=0;k<n;k++){const p=wc(take(arr||cells));addItem(type,p[0],p[1])}};
  if(L.glen){}
  else if(tr){put('treasure',34,roomCells.length?roomCells:cells);put('food',3);put('charm',2);put('potion',2);put('key',3);for(let k=0;k<8;k++){const p=wc(take(cells));addChest(p[0],p[1])}for(let k=0;k<2;k++){const p=wc(take(roomCells.length?roomCells:cells));addBigChest(p[0],p[1])}G.timer=106;G.hurry=0;if(!G.demo)voice('treasure')}
@@ -1933,7 +1946,7 @@ renderer.setAnimationLoop(()=>{const now=performance.now(),gap=now-last,dt=Math.
  if(G&&renderer.xr.isPresenting){vrMenuTick();if(HSW_ON)headsetWatch(dt);if(players[0]&&!G.paused)kneelTick(players[0],dt)}
  if(G&&G.paused&&G.net==='host'&&!G.over)hostNet(dt);
  if(G&&(!G.paused||G.net==='client'))update(dt);pressed.clear();TOUCH.dx=TOUCH.dy=0;TOUCH.e={};mouse.dx=mouse.dy=0;mouse.rp=mouse.mp=false;
- if(G&&G.lg)flushAll();hudTick(dt);music();glenScreenTick();render()});
+ if(G&&G.lg)flushAll();hudTick(dt);music();glenScreenTick();glenAngel3dTick();render()});
 addEventListener('resize',()=>{if(!renderer.xr.isPresenting)renderer.setSize(innerWidth,innerHeight);if(players.length)layoutHud()});
 
 // ---------- online co-op across devices (computer, headset, phone)
