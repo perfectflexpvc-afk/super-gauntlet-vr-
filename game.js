@@ -308,7 +308,7 @@ const POOLS={
 const D=new THREE.Object3D();D.rotation.order='YXZ';const TC=new THREE.Color();
 
 // ---------- sound
-const BUILD='20261219183309',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
+const BUILD='20261219184121',V=u=>u+(u.indexOf('?')<0?'?':'&')+'v='+BUILD;
 let AC=null,musicOn=true,musicT=0,step=0,nb=null;const lastS={};
 function initAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=b}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 let SFXK=1;/* sounds made for someone else's shot play quieter */
@@ -432,6 +432,82 @@ const GMV={v:null,tex:null};
 // TEMP (for a look-over): the new 3D angel hovering in the Glen beside the hole (right side; the sprite angel stands on the left), facing the way you come in.
 // Fixed pose for now: arms a little down and forward, leaning about 15 degrees into flight, with a slow hover bob and sway.
 const ANG3D={g:null};
+// her model is loaded once and shared by the Glen and the flood levels
+const ANGM={geo:null,mat:null,wait:[]};
+function angelModel(cb){if(ANGM.geo){cb(ANGM);return}ANGM.wait.push(cb);if(ANGM.wait.length>1)return;
+ fetch(V('fp/angel3d.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const geo=wmPart(b64buf(t)).angel;
+  const tl=(n,lin)=>{const x=texLoader.load('fp/'+n+'.jpg');if(!lin)x.encoding=THREE.sRGBEncoding;return x},map=tl('angel3d');
+  ANGM.mat=new THREE.MeshStandardMaterial({map,normalMap:tl('angel3d_n',1),roughnessMap:tl('angel3d_rm',1),roughness:1,metalness:.15,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.22,side:THREE.DoubleSide});
+  const pa=geo.attributes.position.array,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<pa.length;i++){const k=i%3;if(pa[i]<lo[k])lo[k]=pa[i];if(pa[i]>hi[k])hi[k]=pa[i]}
+  ANGM.geo=geo;ANGM.lo=lo;ANGM.hi=hi;const w=ANGM.wait;ANGM.wait=[];for(const f of w)try{f(ANGM)}catch(e){}}).catch(()=>{ANGM.wait=[]})}
+// a body for her, h metres tall, feet at the group's origin, leaning forward on an inner pivot
+function angelBody(h){const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);g.userData.tilt=tilt;
+ angelModel(M=>{const s=h/(M.hi[1]-M.lo[1]),m=new THREE.Mesh(M.geo,M.mat);m.scale.setScalar(s);m.position.set(-(M.hi[0]+M.lo[0])/2*s,-M.lo[1]*s,-(M.hi[2]+M.lo[2])/2*s);m.frustumCulled=false;tilt.add(m)});return g}
+
+// ---------- The Angel joins the fight: on every flood level after the Dark Unicorn (43, 50, 57 ...) she appears beside you,
+// shoots bolts of golden light at whatever she can see, and when it's quiet flies ahead along the way out, leaving a trail
+// of gold sparkles. She waits if you fall behind, comes back if you wander off, and always keeps above the water.
+const ALLY={reach:15,cd:.45,ahead:3,leash:16};
+const allyOn=()=>!!(G&&G.flood&&!G.treasure&&!G.glen&&!G.demo&&G.level>40);
+function allyLeaders(){return players.filter(p=>!p.ai&&p.alive)}
+// distance (in tiles) to the exit through anything but solid rock, so she can lead you to the doors you still have to open
+function allyExitField(){const W=G.W,H=G.H,g=G.g,d=new Uint16Array(W*H).fill(65535),q=new Int32Array(W*H);if(!G.exit)return d;
+ const i0=Math.floor(G.exit.x/T),j0=Math.floor(G.exit.z/T);let h=0,t=0;d[j0*W+i0]=0;q[t++]=j0*W+i0;
+ const SL=G.spireLink&&G.spireLink.size?G.spireLink:null;
+ while(h<t){const k=q[h++],i=k%W,j=(k/W)|0,v=d[k]+1;if(SL){const o=SL.get(k);if(o!==undefined&&d[o]>v){d[o]=v;q[t++]=o}}for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=W||nj>=H)continue;const n=nj*W+ni;if(g[n]===1||d[n]<=v)continue;d[n]=v;q[t++]=n}}return d}
+function allyCellD(x,z){const i=Math.floor(x/T),j=Math.floor(z/T);return(i<0||j<0||i>=G.W||j>=G.H||!G.agd)?65535:G.agd[j*G.W+i]}
+// the next tile centre downhill on a field, from (x,z)
+function allyStep(f,x,z){const W=G.W,i=Math.floor(x/T),j=Math.floor(z/T);if(!f||i<0||j<0||i>=W||j>=G.H)return null;let best=f[j*W+i],bi=-1,bj=-1;
+ const SL=G.spireLink&&G.spireLink.size?G.spireLink:null,o=SL?SL.get(j*W+i):undefined;if(o!==undefined&&f[o]<best)return{x:(o%W)*T+T/2,z:((o/W)|0)*T+T/2,jump:1};
+ for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=W||nj>=G.H)continue;if(a&&b&&(G.g[j*W+ni]===1||G.g[nj*W+i]===1))continue;const v=f[nj*W+ni];if(v<best){best=v;bi=ni;bj=nj}}
+ return bi<0?null:{x:bi*T+T/2,z:bj*T+T/2}}
+function allySpawn(){const L=allyLeaders();if(!L.length)return;const p=L[0];let x=p.x,z=p.z;
+ for(const [ox,oz] of [[1.8,1.2],[-1.8,1.2],[1.8,-1.2],[-1.8,-1.2],[0,1.8]]){if(!blockedAt(p.x+ox,p.z+oz,.4)){x=p.x+ox;z=p.z+oz;break}}
+ G.agd=allyExitField();G.ally={x,z,y:1.4,yaw:p.yaw||0,lean:0,vx:0,vz:0,cool:1.2,mode:'fight',t:0,arrived:0,tgt:null};
+ G.flash=Math.max(G.flash,.45);burst(x,2,z,0xfff0b0,36,5);sfx('up');
+ for(const q of players)if(q.local&&!q.ai)pmsg(q,'The Angel has come to fight beside you! Follow her golden light to the way out');say('The Angel is here! Follow her light!',true)}
+// host: think and move
+function allyThink(dt){const A=G.ally,L=allyLeaders();if(!A||!L.length)return;A.t+=dt;A.cool-=dt;A.wait=0;
+ let lead=L[0],ld=1e9;for(const p of L){const d=Math.hypot(p.x-A.x,p.z-A.z);if(d<ld){ld=d;lead=p}}
+ // a target: the closest enemy she can see
+ let tg=null,td=ALLY.reach;for(const e of G.enemies){if(e.dead||e.hp<=0)continue;const d=Math.hypot(e.x-A.x,e.z-A.z);if(d<td&&los(A.x,A.z,e.x,e.z)){td=d;tg=e}}
+ A.tgt=tg;let gx=A.x,gz=A.z,sp=8.5;
+ if(tg){A.mode='fight';
+  // stay close to her friends, a little to the side, between them and the enemy
+  const dx=tg.x-lead.x,dz=tg.z-lead.z,dl=Math.hypot(dx,dz)||1;gx=lead.x+dx/dl*2.2-dz/dl*1.6;gz=lead.z+dz/dl*2.2+dx/dl*1.6;
+  if(blockedAt(gx,gz,.4)||!los(lead.x,lead.z,gx,gz)){gx=lead.x-dz/dl*1.6;gz=lead.z+dx/dl*1.6;if(blockedAt(gx,gz,.4)){gx=lead.x;gz=lead.z}}
+  if(A.cool<=0){A.cool=ALLY.cd;const hy=A.y+1.25,ex=tg.x-A.x,ez=tg.z-A.z,ey=((tg.y||0)+1)-hy,el=Math.hypot(ex,ey,ez)||1,v=34,lv=G.level;
+   G.proj.push({kind:'bolt',x:A.x+ex/el*.5,y:hy,z:A.z+ez/el*.5,vx:ex/el*v,vy:ey/el*v,vz:ez/el*v,owner:lead,hit:null,spin:0,tint:0xfff2c0,glow:0xffe08a,tier:5,speed:v,dmg:6+(lv-40)*.15,pierce:1,life:1.1,r:.6,knock:2,scale:1.5,stun:0,ally:1});
+   sfx('magic')}
+  A.yaw=Math.atan2(tg.x-A.x,tg.z-A.z)}
+ else{
+  // quiet: lead the way out, but never more than a few tiles ahead of whoever is furthest along
+  const dA=allyCellD(A.x,A.z);let dL=65535;for(const p of L)dL=Math.min(dL,allyCellD(p.x,p.z));
+  if(ld>ALLY.leash||dL>=65535){A.mode='return';const st=allyStep(G.hdist,A.x,A.z);if(st&&st.jump){A.x=st.x;A.z=st.z;A.vx=A.vz=0;burst(A.x,2,A.z,0xfff0b0,14,3)}else if(st){gx=st.x;gz=st.z}else{gx=lead.x;gz=lead.z}sp=11}
+  else if(dA>dL-ALLY.ahead||dA>=65535){A.mode='lead';const st=allyStep(G.agd,A.x,A.z);if(st&&st.jump){burst(A.x,2,A.z,0xfff0b0,14,3);A.x=st.x;A.z=st.z;A.vx=A.vz=0;burst(A.x,2,A.z,0xfff0b0,14,3)}else if(st){gx=st.x;gz=st.z}}
+  else{A.mode='lead';A.wait=1;gx=A.x;gz=A.z;A.yaw+=wrapA(Math.atan2(lead.x-A.x,lead.z-A.z)-A.yaw)*Math.min(1,dt*3)}
+  if(dA<=1&&G.exit){gx=G.exit.x;gz=G.exit.z}}
+ // steer
+ const dx=gx-A.x,dz=gz-A.z,d=Math.hypot(dx,dz),want=d>.4?Math.min(sp,d*2.4):0,tvx=d>1e-3?dx/d*want:0,tvz=d>1e-3?dz/d*want:0,k=Math.min(1,dt*3.2);
+ A.vx+=(tvx-A.vx)*k;A.vz+=(tvz-A.vz)*k;let nx=A.x+A.vx*dt,nz=A.z+A.vz*dt;
+ const rock=(x,z)=>{const i=Math.floor(x/T),j=Math.floor(z/T);return i<0||j<0||i>=G.W||j>=G.H||G.g[j*G.W+i]===1};
+ if(rock(nx,nz)){if(!rock(nx,A.z))nz=A.z;else if(!rock(A.x,nz))nx=A.x;else{nx=A.x;nz=A.z}}
+ A.x=nx;A.z=nz;const spd=Math.hypot(A.vx,A.vz);if(!tg&&!A.wait&&spd>.6)A.yaw+=wrapA(Math.atan2(A.vx,A.vz)-A.yaw)*Math.min(1,dt*4);
+ A.lean+=((Math.min(.3,spd*.045))-A.lean)*Math.min(1,dt*3);
+ // float: above the water, under the ceiling
+ const fh=G.flood?G.flood.h:0,base=Math.max(1.4,fh+.45);A.y+=((Math.min(base,WALLH-2.05))-A.y)*Math.min(1,dt*2.5)}
+// everyone: draw her, her glow and her sparkle trail
+function allyTick(dt){if(!G)return;
+ if(G.net!=='client'){if(allyOn()&&!G.ally&&!G.allyGone&&G.time>1.2)allySpawn();if(G.ally&&!allyOn())G.ally=null;if(G.ally)allyThink(dt)}
+ const A=G.ally;
+ if(!A){if(G.allyM){if(G.allyM.parent)G.allyM.parent.remove(G.allyM);G.allyM=null}return}
+ if(A.net&&A.nx!==undefined){const k=Math.min(1,dt*10);A.x+=(A.nx-A.x)*k;A.z+=(A.nz-A.z)*k;A.y+=(A.ny-A.y)*k;A.yaw+=wrapA(A.nyaw-A.yaw)*k;A.lean+=(A.nlean-A.lean)*k}
+ if(!G.allyM||G.allyM.parent!==G.lg){if(G.allyM&&G.allyM.parent)G.allyM.parent.remove(G.allyM);const g=angelBody(1.85),Lt=new THREE.PointLight(0xffe6b8,1.3,13,1.6);Lt.position.set(0,1.6,.5);g.add(Lt);G.lg.add(g);G.allyM=g;
+  if(G.net==='client'&&!A.arrived){A.arrived=1;burst(A.x,2,A.z,0xfff0b0,30,5);for(const q of players)if(q.local&&!q.ai)pmsg(q,'The Angel has come to fight beside you! Follow her golden light to the way out')}}
+ const g=G.allyM,t=G.time||0;g.position.set(A.x,A.y+Math.sin(t*1.6)*.12,A.z);g.rotation.y=A.yaw;const tl=g.userData.tilt;if(tl){tl.rotation.x=A.lean;tl.rotation.z=Math.sin(t*.9)*.035}
+ if(A.mode==='lead'&&Math.random()<dt*7)spark(A.x+rf(-.4,.4),A.y+rf(.4,1.6),A.z+rf(-.4,.4),Math.random()<.6?0xffe08a:0xfff8e0,.8);
+ if(A.tgt&&Math.random()<dt*4)spark(A.x,A.y+1.3,A.z,0xfff2c0,.5)}
+
 function glenAngel3d(lg){const st=G.start,ex=G.exit;if(!st||!ex)return;const dx=ex.x-st.x,dz=ex.z-st.z,dl=Math.hypot(dx,dz)||1,ux=dx/dl,uz=dz/dl;
  const x=ex.x+5.2,z=ex.z+.9,g=new THREE.Group();g.position.set(x,1.1,z);g.rotation.y=Math.atan2(st.x-x,st.z-z);lg.add(g);ANG3D.g=g;ANG3D.tilt=null;
  const L=new THREE.PointLight(0xffe6c0,.9,9,2);L.position.set(0,2.4,1.4);g.add(L);
@@ -643,7 +719,7 @@ function buildLevel(){statLevel();
  const lg=G.lg=new THREE.Group();scene.add(lg);
  if(G.net!=='client')G.seed=(Math.random()*2e9)|0;RNG=mulberry(G.seed);G.genId=0;G.chestId=0;
  const tr=G.treasure,lv=G.level,L=G.glen?genGlen():((lv===30||lv===40)&&!tr)?genLair(lv===40):genLevel(lv,tr),W=L.W,H=L.H,g=L.g,Wd=L.Wd||W;
- Object.assign(G,{W,H,Wd,g,market:null,mktGo:0,mktSeen:0,portals:[],envM:undefined,env0:null,enemies:[],proj:[],eproj:[],rocks:[],items:[],gens:[],chests:[],parts:[],fx:[],sconces:[],doorMesh:new Map(),doorHp:new Map(),crack:new Map(),flood:null,deathCalm:false,boss:null,tsSeen:0,tsAwake:false,hammer:null,arena:null,wet:null,wetRooms:null,waves:[],orbs:[],remains:[],exitLocked:false,tsNet:null,tsOrb:null,tsRem:null,pools:[],secret:L.secret||null,secretOpen:false,transT:0,flowT:0,lightT:0});
+ Object.assign(G,{W,H,Wd,g,market:null,mktGo:0,mktSeen:0,portals:[],envM:undefined,env0:null,enemies:[],proj:[],eproj:[],rocks:[],items:[],gens:[],chests:[],parts:[],fx:[],sconces:[],doorMesh:new Map(),doorHp:new Map(),crack:new Map(),flood:null,deathCalm:false,boss:null,tsSeen:0,tsAwake:false,hammer:null,arena:null,wet:null,wetRooms:null,waves:[],orbs:[],remains:[],exitLocked:false,tsNet:null,tsOrb:null,tsRem:null,ally:null,allyGone:false,agd:null,pools:[],secret:L.secret||null,secretOpen:false,transT:0,flowT:0,lightT:0});
  G.dist=new Uint16Array(W*H);G.hdist=new Uint16Array(W*H);G.q=new Int32Array(W*H);G.head=new Int32Array(W*H);
  G.fire=null;G.floors=L.floors||null;G.spires=[];G.spireLink=new Map();
  if(L.spires){for(const sp of L.spires){const o=L.spires[sp.to];G.spireLink.set(sp.j*W+sp.i,o.j*W+o.i)}
@@ -1555,7 +1631,7 @@ function update(dt){
  for(const p of players)updatePlayer(p,dt);heroSpace();
  spawnFromGens(dt);updateEnemies(dt);updateProj(dt);updateParts(dt);animItems(dt);
  G.enemies=G.enemies.filter(e=>!e.dead);for(const b of G.proj)if(b.glim&&!b.glimDone&&(b.dead||b.life<.04)){b.glimDone=1;b.dead=true;if(G.net!=='client'&&b.owner){const x=b.x-b.vx*.03,z=b.z-b.vz*.03;glimmer(b.owner,x,z)}}G.proj=G.proj.filter(b=>!b.dead);G.eproj=G.eproj.filter(b=>!b.dead);G.rocks=G.rocks.filter(r=>!r.dead);if(G.items.length>40)G.items=G.items.filter(i=>!i.gone);
- G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);cloneDraw();spireTick();if(G.net!=='client')for(const q of players)doorTouch(q);
+ G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);cloneDraw();spireTick();allyTick(dt);if(G.net!=='client')for(const q of players)doorTouch(q);
  const hs=players.filter(p=>!p.ai);if(!G.over&&hs.length&&hs.every(p=>!p.alive))gameOver();
 }
 const ITEMGLOW={potion:[.25,.45,1],key:[.9,.7,.25],treasure:[.9,.7,.2],charm:[1,.3,.6],food:[.5,.3,.1]};
@@ -1701,6 +1777,7 @@ function hostSnap(){const rem=players.filter(p=>p.net&&p.alive);let E=G.enemies.
  {const R=[];E.forEach((e,i)=>{if(e.type==='ratbat')R.push([i,Math.round((e.y||0)*10),Math.max(0,RATST.indexOf(e.st))])});if(R.length)s.Ry=R}
  if(G.quake)s.Qz={w:(G.warns||[]).map(w=>[Math.round(w.x*10),Math.round(w.z*10),Math.round(w.k*100)]),q:(G.quakes||[]).map(k=>[Math.round(k.x*10),Math.round(k.z*10),Math.round(k.t*100)])};
  if(G.clones&&G.clones.length)s.Gl=G.clones.map(c=>[Math.round(c.x*10),Math.round(c.z*10),Math.round(c.t*10),Math.round(c.rot*100),c.tier]);
+ if(G.ally){const A=G.ally;s.Ag=[Math.round(A.x*10),Math.round(A.z*10),Math.round(A.y*10),Math.round(A.yaw*100),Math.round(A.lean*100),A.mode==='lead'?1:0]}
  return s}
 function removePlayer(p){scene.remove(p.dolly);scene.remove(p.body.root);scene.remove(p.light);if(p.bubble)scene.remove(p.bubble);players=players.filter(q=>q!==p)}
 function advertise(){if(!NET.room)return;try{const r=NET.room.presence({host:NET.mode==='host'&&G&&!G.demo&&!G.over?{code:NET.code,dv:DEV,lv:G.level,n:players.length,vis:NET.vis,lan:LAN.h}:null});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
@@ -1745,7 +1822,7 @@ function applySnap(s){if(!s||typeof s!=='object')return;
  const NE=unpack(s.E,v=>({x:(v>>>21)/8,z:((v>>>10)&2047)/8,rot:((v>>>7)&7)/8*TAU,type:ET[(v>>>2)&31]||'ghost',flash:v&2?.1:0,hidden:!!(v&1)}));
  const old=G.enemies;G.enemies=NE.map((n,i)=>{const o=old[i];if(o&&o.type===n.type&&Math.hypot(o.x-n.x,o.z-n.z)<3){o.tx=n.x;o.tz=n.z;o.rot=n.rot;o.flash=n.flash;if(o.hidden&&!n.hidden&&EDEF[o.type].water)surface(o);o.hidden=n.hidden;return o}return Object.assign(n,{tx:n.x,tz:n.z,ph:Math.random()*6,moving:0})});
  if(s.Qz&&typeof s.Qz==='object'){G.quake=true;G.warns=(s.Qz.w||[]).map(w=>({x:w[0]/10,z:w[1]/10,k:w[2]/100}));const old=G.quakes||[];G.quakes=(s.Qz.q||[]).map(q=>{const x=q[0]/10,z=q[1]/10,o=old.find(k=>Math.abs(k.x-x)<.2&&Math.abs(k.z-z)<.2);return Object.assign(o||{x,z},{t:q[2]/100})})}else if(G.quake){G.quake=false;G.warns=[];G.quakes=[]}
- G.clones=(Array.isArray(s.Gl)?s.Gl:[]).map(g=>({glim:1,x:g[0]/10,z:g[1]/10,t:g[2]/10,rot:g[3]/100,tier:g[4]}));
+ G.clones=(Array.isArray(s.Gl)?s.Gl:[]).map(g=>({glim:1,x:g[0]/10,z:g[1]/10,t:g[2]/10,rot:g[3]/100,tier:g[4]}));if(Array.isArray(s.Ag)){const a=s.Ag,A=G.ally||(G.ally={x:a[0]/10,z:a[1]/10,y:a[2]/10,yaw:a[3]/100,lean:0,net:1,arrived:0});A.nx=a[0]/10;A.nz=a[1]/10;A.ny=a[2]/10;A.nyaw=a[3]/100;A.nlean=a[4]/100;A.mode=a[5]?'lead':'fight'}else if(G.ally&&G.ally.net)G.ally=null;
  for(const r of Array.isArray(s.Ry)?s.Ry:[]){const e=G.enemies[r[0]];if(e&&e.type==='ratbat'){e.ty=r[1]/10;e.st=RATST[r[2]]||'crawl';if(e.y===undefined)e.y=e.ty}}
  G.proj=unpack(s.J,v=>{const k=(v>>>7)&7,d=((v>>>1)&63)/64*TAU,kind=PK[k];return{kind:kind.replace('5',''),tier:kind.endsWith('5')?5:(v&1?3:1),x:(v>>>21)/8,z:((v>>>10)&2047)/8,y:k===7?1.6:1.25,vx:Math.sin(d)*PSPD[k],vz:Math.cos(d)*PSPD[k],spin:Math.random()*6,scale:1.2,tint:k===5?0xbfe4ff:0xffffff,glow:v&1?0x9fe8ff:0}});if(typeof s.Jy==='string')G.proj.forEach((b,i)=>{const c=s.Jy.charCodeAt(i);if(c>=48)b.y=(c-48)/10});
  const NI=unpack(s.I,v=>({x:(v>>>21)/8,z:((v>>>10)&2047)/8,type:IT[v&7]||'treasure'}));
@@ -1780,7 +1857,7 @@ function clientUpdate(dt){const nr=NET.nr;let hp=null;
  for(const p of players){if(p.puppet){const k=Math.min(1,dt*12);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;syncPlayer(p,false,dt)}else updatePlayer(p,dt)}heroSpace();
  for(const e of G.enemies){if(e.tx===undefined)continue;const k=Math.min(1,dt*14),ox=e.x,oz=e.z;if(e.ty!==undefined)e.y+=(e.ty-e.y)*k;e.x+=(e.tx-e.x)*k;e.z+=(e.tz-e.z)*k;e.moving+=((Math.hypot(e.x-ox,e.z-oz)>dt*.4?1:0)-e.moving)*Math.min(1,dt*6)}
  for(const b of G.proj){b.x+=b.vx*dt;b.z+=b.vz*dt;b.spin+=dt*16}
- updateParts(dt);animItems(dt);G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);cloneDraw();spireTick();if(G.net!=='client')for(const q of players)doorTouch(q);
+ updateParts(dt);animItems(dt);G.flash=Math.max(0,G.flash-dt*2.2);soulFx(dt);cloneDraw();spireTick();allyTick(dt);if(G.net!=='client')for(const q of players)doorTouch(q);
  treasureTimer(dt);
 }
 function lobbyHosts(peers){return peers.filter(p=>!p.sameTab&&p.presence&&p.presence.host&&typeof p.presence.host.code==='string'&&/^g[a-z0-9]{1,12}$/.test(p.presence.host.code)).map(p=>p.presence.host)
